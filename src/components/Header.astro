@@ -49,6 +49,10 @@ const appearanceClasses: Record<Appearance, string> = {
 };
 const initialAppearance = appearanceClasses[scrollingAppearance];
 const finalAppearanceClasses = appearanceClasses[finalAppearance];
+const headerClassBinding =
+	initialAppearance === finalAppearanceClasses
+		? `{ '${initialAppearance}': true }`
+		: `{ '${initialAppearance}': appearance === '${scrollingAppearance}', '${finalAppearanceClasses}': appearance !== '${scrollingAppearance}' }`;
 const pageChromeTarget = resolvePageChromeFieldTarget(pageData, pageChromePath, "header");
 const lightForegroundAppearances = ["transparent-adaptive", "transparent-light", "opaque-dark"];
 const controlAppearance = (appearance: string) =>
@@ -91,13 +95,13 @@ const getLocalizedPath = (targetLang: string) => {
   x-init="scrolled = window.scrollY > 50; window.addEventListener('scroll', () => { scrolled = window.scrollY > 50 }, { passive: true })"
 >
   <header
-    class:list={[mode === "fixed" ? "fixed" : "relative", "top-0 left-0 right-0 z-50 transition-all duration-300"]}
+    class:list={[mode === "fixed" ? "fixed" : "relative", "top-0 left-0 right-0 z-50 transition-all duration-300", initialAppearance]}
     data-header-style={headerStyle}
     data-chrome-mode={mode}
     data-chrome-at-final={finalAppearance}
     data-chrome-scrolling={scrollingAppearance}
     data-tina-field={pageChromeTarget ? tinaField(pageChromeTarget.data, pageChromeTarget.field) : undefined}
-    x-bind:class={`appearance === '${scrollingAppearance}' ? '${initialAppearance}' : '${finalAppearanceClasses}'`}
+    x-bind:class={headerClassBinding}
     x-effect="appearance = scrolled ? finalAppearance : scrollingAppearance"
   >
     <nav
@@ -190,6 +194,20 @@ const getLocalizedPath = (targetLang: string) => {
 <style>
   [x-cloak] {
     display: none !important;
+  }
+
+  header.text-white,
+  header.text-white a:not(.lang-menu__item),
+  header.text-white button,
+  header.text-white :global(.brand-mark) {
+    color: #ffffff;
+  }
+
+  header.text-gray-900,
+  header.text-gray-900 a:not(.lang-menu__item),
+  header.text-gray-900 button,
+  header.text-gray-900 :global(.brand-mark) {
+    color: #111827;
   }
 
   .lang-dropdown {
