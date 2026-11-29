@@ -4,6 +4,7 @@ export const prerender = true;
 
 import R2Picture from "../../../components/R2Picture.astro";
 import Base from "../../../layouts/Base.astro";
+import { resolveConsultationBookingUrl } from "../../../utils/agent-inquiry.mjs";
 import { getSiteConfig } from "../../../utils/site-config";
 
 type Lang = "es" | "ca" | "en";
@@ -12,7 +13,7 @@ const rawLang = Astro.params.lang ?? "es";
 const lang: Lang = rawLang === "ca" || rawLang === "en" ? rawLang : "es";
 
 const site = await getSiteConfig();
-const rawBookingUrl = site.contact?.consultationBookingUrl?.trim() ?? "";
+const rawBookingUrl = resolveConsultationBookingUrl(site.contact, lang);
 let bookingUrl = "";
 if (rawBookingUrl) {
 	try {

@@ -6,7 +6,7 @@ import type { APIRoute } from "astro";
 import {
 	DEFAULT_BOOKING_URL,
 	extractRichText,
-	stripCalcomEmbedParams,
+	resolveAllConsultationBookingUrls,
 } from "../../utils/agent-inquiry.mjs";
 import { getSiteConfig } from "../../utils/site-config";
 
@@ -26,9 +26,10 @@ export const GET: APIRoute = async () => {
 
 	const defaultLocale = site.defaultLocale;
 	const siteUrl = site.siteUrl.replace(/\/+$/, "");
-	const bookingUrl =
-		stripCalcomEmbedParams(site.contact.consultationBookingUrl) ||
-		DEFAULT_BOOKING_URL;
+	const bookingUrls = resolveAllConsultationBookingUrls(site.contact);
+	const defaultLang =
+		defaultLocale === "ca" || defaultLocale === "en" ? defaultLocale : "es";
+	const bookingUrl = bookingUrls[defaultLang] || DEFAULT_BOOKING_URL;
 	const whatsappNumber = (
 		site.contact.phoneLink ||
 		site.contact.phone ||
@@ -106,6 +107,7 @@ export const GET: APIRoute = async () => {
 			},
 			booking: {
 				url: bookingUrl,
+				bookingUrls,
 				prefillParams: {
 					name: "Client full name",
 					email: "Client email address",
@@ -127,6 +129,7 @@ export const GET: APIRoute = async () => {
 					"90-minute strategic session with a written roadmap delivered within 72 hours. 100% credited toward integral or rebranding projects.",
 				url: `${siteUrl}/${defaultLocale}/methods/consultation`,
 				bookingUrl,
+				bookingUrls,
 			},
 			{
 				id: "decorative-restyling",
@@ -161,6 +164,7 @@ export const GET: APIRoute = async () => {
 			inquirySchema: "GET /api/inquiry",
 			inquirySubmit: "POST /api/inquiry",
 			booking: bookingUrl,
+			bookingUrls,
 		},
 	};
 

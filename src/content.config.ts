@@ -317,6 +317,13 @@ const siteConfig = defineCollection({
 			phone: z.string(),
 			phoneLink: z.string().optional(),
 			consultationBookingUrl: z.string().optional(),
+			consultationBookingUrls: z
+				.object({
+					es: z.string().optional(),
+					ca: z.string().optional(),
+					en: z.string().optional(),
+				})
+				.optional(),
 			location: z.object({
 				city: z.string(),
 				country: z.string(),
