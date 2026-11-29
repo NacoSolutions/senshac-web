@@ -41,6 +41,7 @@ const lang = Astro.url.pathname.split("/")[1] || "es";
 const translations = variant === "phase-scroll" ? await getTranslations(lang) : null;
 const previousSlideLabel = translations?.accessibility.previousSlide ?? "";
 const nextSlideLabel = translations?.accessibility.nextSlide ?? "";
+const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F]?$/u, "");
 ---
 
 {variant === "phase-scroll" ? (
@@ -141,7 +142,7 @@ const nextSlideLabel = translations?.accessibility.nextSlide ?? "";
             <div>
               <div data-tina-field={tinaField(tinaData.items[index], 'text')} class="[&>p]:m-0 [&>p]:text-base [&>p]:leading-[1.45]"><RichText content={item.text} /></div>
               {item.ctaText && item.href && (
-                <a data-tina-field={tinaField(tinaData.items[index], 'ctaText')} href={item.href} class="editorial-link mt-6 inline-flex">{item.ctaText}</a>
+                <a data-tina-field={tinaField(tinaData.items[index], 'ctaText')} href={item.href} class="editorial-link mt-6 inline-flex">{stripTrailingArrow(item.ctaText)}</a>
               )}
             </div>
           </article>

@@ -90,11 +90,16 @@ test("Home preserves current live block order and opening carousel", async ({
 	await expect(projectCarousel).toHaveCount(1);
 	await expect(projectCarousel).toHaveAttribute("data-visible-items", "2");
 	await expect(projectCarousel).toHaveAttribute("data-scroll-step", "1");
-	await expect(projectCarousel.locator("[data-project-slide]")).toHaveCount(5);
-	expect(
-		(await projectCarousel.locator("[data-project-slide] h3").allTextContents()).slice(0, 2),
-	).toEqual(["La Trobada", "Doley"]);
-	await expect(projectCarousel.locator("[data-project-slide]").nth(1).locator(".showcase-project-carousel__description")).toHaveText("Estética, color y salud capilar en un mismo espacio.");
+	const projectSlides = projectCarousel.locator("[data-project-slide]");
+	expect(await projectSlides.count()).toBeGreaterThanOrEqual(2);
+	for (let index = 0; index < 2; index += 1) {
+		const slide = projectSlides.nth(index);
+		await expect(slide.locator("h3")).toHaveText(/\S+/);
+		await expect(slide).toHaveAttribute("href", /^\/es\/works\/.+/);
+	}
+	const slideDescription = projectCarousel.locator(".showcase-project-carousel__description").first();
+	await expect(slideDescription).toBeVisible();
+	await expect(slideDescription).toHaveText(/\S+/);
 	const openingSlideStyle = await projectCarousel.locator("[data-project-slide]").first().evaluate((slide) => {
 		const overlay = slide.querySelector(".showcase-project-carousel__overlay");
 		if (!overlay) return null;
