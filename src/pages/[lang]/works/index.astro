@@ -9,23 +9,63 @@ import R2Picture from "../../../components/R2Picture.astro";
 import Base from "../../../layouts/Base.astro";
 
 type Locale = "es" | "ca" | "en";
-type CardSpan = "full" | "left-5" | "right-7" | "left-7" | "right-5";
 
-interface EditorialCard {
-	id: string;
+interface CardBadge {
+	primary: string;
+	secondary?: string;
+}
+
+interface CarouselSlide {
 	mediaId: string;
-	span: CardSpan;
+	alt: string;
+}
+
+interface FullBlock {
+	type: "full";
+	id: string;
+	slug: string;
+	mediaId: string;
 	category: string;
 	title: string;
 	description?: string;
-	href?: string;
-	badge?: {
-		primary: string;
-		secondary?: string;
-	};
+	badge?: CardBadge;
 	lightSurface?: boolean;
 	eager?: boolean;
 }
+
+interface SplitHeroCard {
+	id: string;
+	slug: string;
+	mediaId: string;
+	category: string;
+	title: string;
+	description?: string;
+	badge?: CardBadge;
+	lightSurface?: boolean;
+	eager?: boolean;
+}
+
+interface SplitSmallCard {
+	id: string;
+	category: string;
+	title: string;
+	description?: string;
+	badge?: CardBadge;
+	lightSurface?: boolean;
+	videoUrl?: string;
+	posterUrl?: string;
+	slides?: CarouselSlide[];
+}
+
+interface SplitBlock {
+	type: "split";
+	id: string;
+	layout: "small-left" | "big-left";
+	hero: SplitHeroCard;
+	small: SplitSmallCard;
+}
+
+type WorksBlock = FullBlock | SplitBlock;
 
 const rawLang = Astro.params.lang ?? "es";
 const lang: Locale =
@@ -50,17 +90,50 @@ const IN_PROGRESS: Record<Locale, string> = {
 	en: "IN PROGRESS",
 };
 
-const CARDS_BY_LOCALE: Record<Locale, EditorialCard[]> = {
+const CAROUSEL_I18N: Record<
+	Locale,
+	{
+		prev: string;
+		next: string;
+		dots: string;
+		slideOf: (index: number, total: number) => string;
+		region: (label: string) => string;
+	}
+> = {
+	es: {
+		prev: "Imagen anterior",
+		next: "Imagen siguiente",
+		dots: "Seleccionar imagen",
+		slideOf: (index, total) => `Ir a la imagen ${index} de ${total}`,
+		region: (label) => `Galería de imágenes: ${label}`,
+	},
+	ca: {
+		prev: "Imatge anterior",
+		next: "Imatge següent",
+		dots: "Seleccionar imatge",
+		slideOf: (index, total) => `Anar a la imatge ${index} de ${total}`,
+		region: (label) => `Galeria d'imatges: ${label}`,
+	},
+	en: {
+		prev: "Previous image",
+		next: "Next image",
+		dots: "Select image",
+		slideOf: (index, total) => `Go to image ${index} of ${total}`,
+		region: (label) => `Image gallery: ${label}`,
+	},
+};
+
+const BLOCKS_BY_LOCALE: Record<Locale, WorksBlock[]> = {
 	es: [
 		{
+			type: "full",
 			id: "calma-hero",
+			slug: "calma",
 			mediaId: "projects/index/calma-hero",
-			span: "full",
 			category: "CONCURSO INTERCIDEC 26",
 			title: "CALMA",
 			description:
 				"Diseño para una habitación familiar de hotel concebida para disfrutar en familia o entre amigos, donde compartir es fácil, y descansar también. En colaboración con Noordstudio_",
-			href: "/es/works/calma",
 			badge: {
 				primary: "2º ACCÉSIT EN LOS PREMIOS INTERCIDEC 2026",
 				secondary: "Family Room Experience",
@@ -68,101 +141,125 @@ const CARDS_BY_LOCALE: Record<Locale, EditorialCard[]> = {
 			eager: true,
 		},
 		{
-			id: "doley-desk",
-			mediaId: "projects/index/doley-desk",
-			span: "left-5",
-			category: "recepción",
-			title: "DOLEY",
-			href: "/es/works/doley",
+			type: "split",
+			id: "doley-row",
+			layout: "small-left",
+			small: {
+				id: "doley-desk",
+				category: "recepción",
+				title: "DOLEY",
+				slides: [
+					{ mediaId: "projects/index/doley-desk", alt: "Recepción de DOLEY" },
+					{ mediaId: "projects/doley/intro-detail", alt: "Detalle de interior en DOLEY" },
+					{ mediaId: "projects/doley/material-01-stucco", alt: "Textura de estuco en DOLEY" },
+					{ mediaId: "projects/doley/material-05-terrazzo", alt: "Pavimento de terrazo en DOLEY" },
+					{ mediaId: "projects/doley/storefront-night", alt: "Fachada nocturna de DOLEY" },
+				],
+			},
+			hero: {
+				id: "doley-salon",
+				slug: "doley",
+				mediaId: "projects/index/doley-salon",
+				category: "SALÓN DE BELLEZA",
+				title: "DOLEY",
+				description:
+					"Transformación de una peluquería de traspaso al universo Doley: Estética, color y salud capilar en un mismo espacio.",
+			},
 		},
 		{
-			id: "doley-salon",
-			mediaId: "projects/index/doley-salon",
-			span: "right-7",
-			category: "SALÓN DE BELLEZA",
-			title: "DOLEY",
-			description:
-				"Transformación de una peluquería de traspaso al universo Doley: Estética, color y salud capilar en un mismo espacio.",
-			href: "/es/works/doley",
+			type: "split",
+			id: "cinquanta-nou-row",
+			layout: "big-left",
+			hero: {
+				id: "cinquanta-nou-main",
+				slug: "cinquanta-nou",
+				mediaId: "projects/index/cinquanta-nou-main",
+				category: "salchichería",
+				title: "cinquanta-nou",
+				description:
+					"Transformación de un bar corriente a una salchichería de referencia en un área en crecimiento.",
+				badge: { primary: IN_PROGRESS.es },
+			},
+			small: {
+				id: "cinquanta-nou-carta",
+				category: "carta",
+				title: "cinquanta-nou",
+				badge: { primary: IN_PROGRESS.es },
+				slides: [
+					{ mediaId: "projects/index/cinquanta-nou-carta", alt: "Carta de cinquanta-nou" },
+				],
+			},
 		},
 		{
-			id: "cinquanta-nou-main",
-			mediaId: "projects/index/cinquanta-nou-main",
-			span: "left-7",
-			category: "salchichería",
-			title: "cinquanta-nou",
-			description:
-				"Transformación de un bar corriente a una salchichería de referencia en un área en crecimiento.",
-			href: "/es/works/cinquanta-nou",
-			badge: { primary: IN_PROGRESS.es },
-		},
-		{
-			id: "cinquanta-nou-carta",
-			mediaId: "projects/index/cinquanta-nou-carta",
-			span: "right-5",
-			category: "carta",
-			title: "cinquanta-nou",
-			href: "/es/works/cinquanta-nou",
-			badge: { primary: IN_PROGRESS.es },
-		},
-		{
+			type: "full",
 			id: "o-optica-sketch",
+			slug: "o-optica",
 			mediaId: "projects/index/o-optica-sketch",
-			span: "full",
 			category: "tienda de gafas de marca",
 			title: "o-optica",
 			description:
 				"Gafas de culto, espíritu de biblioteca. Un guiño a esos nerds que saben lo que buscan. Naming, concepto espacial e interiorismo.",
-			href: "/es/works/o-optica",
 			lightSurface: true,
 		},
 		{
-			id: "rude-identity",
-			mediaId: "projects/index/rude-identity",
-			span: "left-5",
-			category: "Identidad",
-			title: "rude",
-			href: "/es/works/rude",
+			type: "split",
+			id: "rude-row",
+			layout: "small-left",
+			small: {
+				id: "rude-identity",
+				category: "Identidad",
+				title: "rude",
+				slides: [
+					{ mediaId: "projects/index/rude-identity", alt: "Identidad visual de rude" },
+				],
+			},
+			hero: {
+				id: "rude-store",
+				slug: "rude",
+				mediaId: "projects/index/rude-store",
+				category: "Tienda de ropa",
+				title: "rude",
+				description:
+					"Branding y retail design con actitud: marca y espacio creados para mujeres con carácter.",
+			},
 		},
 		{
-			id: "rude-store",
-			mediaId: "projects/index/rude-store",
-			span: "right-7",
-			category: "Tienda de ropa",
-			title: "rude",
-			description:
-				"Branding y retail design con actitud: marca y espacio creados para mujeres con carácter.",
-			href: "/es/works/rude",
-		},
-		{
-			id: "la-trobada-bar",
-			mediaId: "projects/index/la-trobada-bar",
-			span: "left-7",
-			category: "BAR",
-			title: "LA TROBADA",
-			description:
-				"Transformación de bar de barrio en un punto de encuentro con sabor mediterráneo.",
-			href: "/es/works/la-trobada",
-		},
-		{
-			id: "la-trobada-carta",
-			mediaId: "projects/index/la-trobada-carta",
-			span: "right-5",
-			category: "carta",
-			title: "LA TROBADA",
-			href: "/es/works/la-trobada",
+			type: "split",
+			id: "la-trobada-row",
+			layout: "big-left",
+			hero: {
+				id: "la-trobada-bar",
+				slug: "la-trobada",
+				mediaId: "projects/index/la-trobada-bar",
+				category: "BAR",
+				title: "LA TROBADA",
+				description:
+					"Transformación de bar de barrio en un punto de encuentro con sabor mediterráneo.",
+			},
+			small: {
+				id: "la-trobada-carta",
+				category: "carta",
+				title: "LA TROBADA",
+				slides: [
+					{ mediaId: "projects/index/la-trobada-carta", alt: "Carta de LA TROBADA" },
+					{ mediaId: "projects/la-trobada/intro-ceramic", alt: "Detalle cerámico en LA TROBADA" },
+					{ mediaId: "projects/la-trobada/concept-materials", alt: "Paleta de materiales de LA TROBADA" },
+					{ mediaId: "projects/la-trobada/celosia-materials", alt: "Celosía y materiales en LA TROBADA" },
+					{ mediaId: "projects/la-trobada/strategy-bar", alt: "Barra de LA TROBADA" },
+				],
+			},
 		},
 	],
 	ca: [
 		{
+			type: "full",
 			id: "calma-hero",
+			slug: "calma",
 			mediaId: "projects/index/calma-hero",
-			span: "full",
 			category: "CONCURS INTERCIDEC 26",
 			title: "CALMA",
 			description:
 				"Disseny per a una habitació familiar d'hotel concebuda per gaudir en família o entre amics, on compartir és fàcil, i descansar també. En col·laboració amb Noordstudio_",
-			href: "/ca/works/calma",
 			badge: {
 				primary: "2n ACCÈSSIT ALS PREMIS INTERCIDEC 2026",
 				secondary: "Family Room Experience",
@@ -170,101 +267,125 @@ const CARDS_BY_LOCALE: Record<Locale, EditorialCard[]> = {
 			eager: true,
 		},
 		{
-			id: "doley-desk",
-			mediaId: "projects/index/doley-desk",
-			span: "left-5",
-			category: "recepció",
-			title: "DOLEY",
-			href: "/ca/works/doley",
+			type: "split",
+			id: "doley-row",
+			layout: "small-left",
+			small: {
+				id: "doley-desk",
+				category: "recepció",
+				title: "DOLEY",
+				slides: [
+					{ mediaId: "projects/index/doley-desk", alt: "Recepció de DOLEY" },
+					{ mediaId: "projects/doley/intro-detail", alt: "Detall interior a DOLEY" },
+					{ mediaId: "projects/doley/material-01-stucco", alt: "Textura d'estuc a DOLEY" },
+					{ mediaId: "projects/doley/material-05-terrazzo", alt: "Paviment de terratzo a DOLEY" },
+					{ mediaId: "projects/doley/storefront-night", alt: "Façana nocturna de DOLEY" },
+				],
+			},
+			hero: {
+				id: "doley-salon",
+				slug: "doley",
+				mediaId: "projects/index/doley-salon",
+				category: "SALÓ DE BELLESA",
+				title: "DOLEY",
+				description:
+					"Transformació d'una perruqueria de traspàs a l'univers Doley: estètica, color i salut capil·lar en un mateix espai.",
+			},
 		},
 		{
-			id: "doley-salon",
-			mediaId: "projects/index/doley-salon",
-			span: "right-7",
-			category: "SALÓ DE BELLESA",
-			title: "DOLEY",
-			description:
-				"Transformació d'una perruqueria de traspàs a l'univers Doley: estètica, color i salut capil·lar en un mateix espai.",
-			href: "/ca/works/doley",
+			type: "split",
+			id: "cinquanta-nou-row",
+			layout: "big-left",
+			hero: {
+				id: "cinquanta-nou-main",
+				slug: "cinquanta-nou",
+				mediaId: "projects/index/cinquanta-nou-main",
+				category: "salsitxeria",
+				title: "cinquanta-nou",
+				description:
+					"Transformació d'un bar corrent en una salsitxeria de referència en una àrea en creixement.",
+				badge: { primary: IN_PROGRESS.ca },
+			},
+			small: {
+				id: "cinquanta-nou-carta",
+				category: "carta",
+				title: "cinquanta-nou",
+				badge: { primary: IN_PROGRESS.ca },
+				slides: [
+					{ mediaId: "projects/index/cinquanta-nou-carta", alt: "Carta de cinquanta-nou" },
+				],
+			},
 		},
 		{
-			id: "cinquanta-nou-main",
-			mediaId: "projects/index/cinquanta-nou-main",
-			span: "left-7",
-			category: "salsitxeria",
-			title: "cinquanta-nou",
-			description:
-				"Transformació d'un bar corrent en una salsitxeria de referència en una àrea en creixement.",
-			href: "/ca/works/cinquanta-nou",
-			badge: { primary: IN_PROGRESS.ca },
-		},
-		{
-			id: "cinquanta-nou-carta",
-			mediaId: "projects/index/cinquanta-nou-carta",
-			span: "right-5",
-			category: "carta",
-			title: "cinquanta-nou",
-			href: "/ca/works/cinquanta-nou",
-			badge: { primary: IN_PROGRESS.ca },
-		},
-		{
+			type: "full",
 			id: "o-optica-sketch",
+			slug: "o-optica",
 			mediaId: "projects/index/o-optica-sketch",
-			span: "full",
 			category: "botiga d'ulleres de marca",
 			title: "o-optica",
 			description:
 				"Ulleres de culte, esperit de biblioteca. Un gest cap a aquells nerds que saben el que busquen. Naming, concepte espacial i interiorisme.",
-			href: "/ca/works/o-optica",
 			lightSurface: true,
 		},
 		{
-			id: "rude-identity",
-			mediaId: "projects/index/rude-identity",
-			span: "left-5",
-			category: "Identitat",
-			title: "rude",
-			href: "/ca/works/rude",
+			type: "split",
+			id: "rude-row",
+			layout: "small-left",
+			small: {
+				id: "rude-identity",
+				category: "Identitat",
+				title: "rude",
+				slides: [
+					{ mediaId: "projects/index/rude-identity", alt: "Identitat visual de rude" },
+				],
+			},
+			hero: {
+				id: "rude-store",
+				slug: "rude",
+				mediaId: "projects/index/rude-store",
+				category: "Botiga de roba",
+				title: "rude",
+				description:
+					"Branding i retail design amb actitud: marca i espai creats per a dones amb caràcter.",
+			},
 		},
 		{
-			id: "rude-store",
-			mediaId: "projects/index/rude-store",
-			span: "right-7",
-			category: "Botiga de roba",
-			title: "rude",
-			description:
-				"Branding i retail design amb actitud: marca i espai creats per a dones amb caràcter.",
-			href: "/ca/works/rude",
-		},
-		{
-			id: "la-trobada-bar",
-			mediaId: "projects/index/la-trobada-bar",
-			span: "left-7",
-			category: "BAR",
-			title: "LA TROBADA",
-			description:
-				"Transformació de bar de barri en un punt de trobada amb sabor mediterrani.",
-			href: "/ca/works/la-trobada",
-		},
-		{
-			id: "la-trobada-carta",
-			mediaId: "projects/index/la-trobada-carta",
-			span: "right-5",
-			category: "carta",
-			title: "LA TROBADA",
-			href: "/ca/works/la-trobada",
+			type: "split",
+			id: "la-trobada-row",
+			layout: "big-left",
+			hero: {
+				id: "la-trobada-bar",
+				slug: "la-trobada",
+				mediaId: "projects/index/la-trobada-bar",
+				category: "BAR",
+				title: "LA TROBADA",
+				description:
+					"Transformació de bar de barri en un punt de trobada amb sabor mediterrani.",
+			},
+			small: {
+				id: "la-trobada-carta",
+				category: "carta",
+				title: "LA TROBADA",
+				slides: [
+					{ mediaId: "projects/index/la-trobada-carta", alt: "Carta de LA TROBADA" },
+					{ mediaId: "projects/la-trobada/intro-ceramic", alt: "Detall ceràmic a LA TROBADA" },
+					{ mediaId: "projects/la-trobada/concept-materials", alt: "Paleta de materials de LA TROBADA" },
+					{ mediaId: "projects/la-trobada/celosia-materials", alt: "Gelosia i materials a LA TROBADA" },
+					{ mediaId: "projects/la-trobada/strategy-bar", alt: "Barra de LA TROBADA" },
+				],
+			},
 		},
 	],
 	en: [
 		{
+			type: "full",
 			id: "calma-hero",
+			slug: "calma",
 			mediaId: "projects/index/calma-hero",
-			span: "full",
 			category: "INTERCIDEC 26 COMPETITION",
 			title: "CALMA",
 			description:
 				"Design for a family hotel room conceived to enjoy with family or friends, where sharing is easy and resting is too. In collaboration with Noordstudio_",
-			href: "/en/works/calma",
 			badge: {
 				primary: "2ND RUNNER-UP AT INTERCIDEC 2026 AWARDS",
 				secondary: "Family Room Experience",
@@ -272,103 +393,126 @@ const CARDS_BY_LOCALE: Record<Locale, EditorialCard[]> = {
 			eager: true,
 		},
 		{
-			id: "doley-desk",
-			mediaId: "projects/index/doley-desk",
-			span: "left-5",
-			category: "reception",
-			title: "DOLEY",
-			href: "/en/works/doley",
+			type: "split",
+			id: "doley-row",
+			layout: "small-left",
+			small: {
+				id: "doley-desk",
+				category: "reception",
+				title: "DOLEY",
+				slides: [
+					{ mediaId: "projects/index/doley-desk", alt: "DOLEY reception desk" },
+					{ mediaId: "projects/doley/intro-detail", alt: "DOLEY interior detail" },
+					{ mediaId: "projects/doley/material-01-stucco", alt: "DOLEY stucco texture" },
+					{ mediaId: "projects/doley/material-05-terrazzo", alt: "DOLEY terrazzo flooring" },
+					{ mediaId: "projects/doley/storefront-night", alt: "DOLEY night storefront" },
+				],
+			},
+			hero: {
+				id: "doley-salon",
+				slug: "doley",
+				mediaId: "projects/index/doley-salon",
+				category: "BEAUTY SALON",
+				title: "DOLEY",
+				description:
+					"Transformation of a takeover hair salon into the Doley universe: aesthetics, color, and hair health in a single space.",
+			},
 		},
 		{
-			id: "doley-salon",
-			mediaId: "projects/index/doley-salon",
-			span: "right-7",
-			category: "BEAUTY SALON",
-			title: "DOLEY",
-			description:
-				"Transformation of a takeover hair salon into the Doley universe: aesthetics, color, and hair health in a single space.",
-			href: "/en/works/doley",
+			type: "split",
+			id: "cinquanta-nou-row",
+			layout: "big-left",
+			hero: {
+				id: "cinquanta-nou-main",
+				slug: "cinquanta-nou",
+				mediaId: "projects/index/cinquanta-nou-main",
+				category: "sausage bar",
+				title: "cinquanta-nou",
+				description:
+					"Transformation of an everyday bar into a benchmark sausage bar in a growing neighborhood.",
+				badge: { primary: IN_PROGRESS.en },
+			},
+			small: {
+				id: "cinquanta-nou-carta",
+				category: "menu",
+				title: "cinquanta-nou",
+				badge: { primary: IN_PROGRESS.en },
+				slides: [
+					{ mediaId: "projects/index/cinquanta-nou-carta", alt: "cinquanta-nou menu" },
+				],
+			},
 		},
 		{
-			id: "cinquanta-nou-main",
-			mediaId: "projects/index/cinquanta-nou-main",
-			span: "left-7",
-			category: "sausage bar",
-			title: "cinquanta-nou",
-			description:
-				"Transformation of an everyday bar into a benchmark sausage bar in a growing neighborhood.",
-			href: "/en/works/cinquanta-nou",
-			badge: { primary: IN_PROGRESS.en },
-		},
-		{
-			id: "cinquanta-nou-carta",
-			mediaId: "projects/index/cinquanta-nou-carta",
-			span: "right-5",
-			category: "menu",
-			title: "cinquanta-nou",
-			href: "/en/works/cinquanta-nou",
-			badge: { primary: IN_PROGRESS.en },
-		},
-		{
+			type: "full",
 			id: "o-optica-sketch",
+			slug: "o-optica",
 			mediaId: "projects/index/o-optica-sketch",
-			span: "full",
 			category: "designer eyewear store",
 			title: "o-optica",
 			description:
 				"Cult eyewear, library spirit. A nod to those nerds who know what they are looking for. Naming, spatial concept, and interior design.",
-			href: "/en/works/o-optica",
 			lightSurface: true,
 		},
 		{
-			id: "rude-identity",
-			mediaId: "projects/index/rude-identity",
-			span: "left-5",
-			category: "Identity",
-			title: "rude",
-			href: "/en/works/rude",
+			type: "split",
+			id: "rude-row",
+			layout: "small-left",
+			small: {
+				id: "rude-identity",
+				category: "Identity",
+				title: "rude",
+				slides: [
+					{ mediaId: "projects/index/rude-identity", alt: "rude visual identity" },
+				],
+			},
+			hero: {
+				id: "rude-store",
+				slug: "rude",
+				mediaId: "projects/index/rude-store",
+				category: "Clothing store",
+				title: "rude",
+				description:
+					"Branding and retail design with attitude: brand and space created for women with character.",
+			},
 		},
 		{
-			id: "rude-store",
-			mediaId: "projects/index/rude-store",
-			span: "right-7",
-			category: "Clothing store",
-			title: "rude",
-			description:
-				"Branding and retail design with attitude: brand and space created for women with character.",
-			href: "/en/works/rude",
-		},
-		{
-			id: "la-trobada-bar",
-			mediaId: "projects/index/la-trobada-bar",
-			span: "left-7",
-			category: "BAR",
-			title: "LA TROBADA",
-			description:
-				"Transformation of a neighborhood bar into a meeting point with Mediterranean flavor.",
-			href: "/en/works/la-trobada",
-		},
-		{
-			id: "la-trobada-carta",
-			mediaId: "projects/index/la-trobada-carta",
-			span: "right-5",
-			category: "menu",
-			title: "LA TROBADA",
-			href: "/en/works/la-trobada",
+			type: "split",
+			id: "la-trobada-row",
+			layout: "big-left",
+			hero: {
+				id: "la-trobada-bar",
+				slug: "la-trobada",
+				mediaId: "projects/index/la-trobada-bar",
+				category: "BAR",
+				title: "LA TROBADA",
+				description:
+					"Transformation of a neighborhood bar into a meeting point with Mediterranean flavor.",
+			},
+			small: {
+				id: "la-trobada-carta",
+				category: "menu",
+				title: "LA TROBADA",
+				slides: [
+					{ mediaId: "projects/index/la-trobada-carta", alt: "LA TROBADA menu" },
+					{ mediaId: "projects/la-trobada/intro-ceramic", alt: "LA TROBADA ceramic detail" },
+					{ mediaId: "projects/la-trobada/concept-materials", alt: "LA TROBADA material palette" },
+					{ mediaId: "projects/la-trobada/celosia-materials", alt: "LA TROBADA lattice and materials" },
+					{ mediaId: "projects/la-trobada/strategy-bar", alt: "LA TROBADA bar counter" },
+				],
+			},
 		},
 	],
 };
 
-const SIZES_BY_SPAN: Record<CardSpan, string> = {
+const SIZES = {
 	full: "(min-width: 768px) 88vw, 100vw",
-	"left-7": "(min-width: 768px) 52vw, 100vw",
-	"right-7": "(min-width: 768px) 52vw, 100vw",
-	"left-5": "(min-width: 768px) 37vw, 100vw",
-	"right-5": "(min-width: 768px) 37vw, 100vw",
-};
+	big: "(min-width: 768px) 52vw, 100vw",
+	small: "(min-width: 768px) 37vw, 100vw",
+} as const;
 
 const heading = HEADINGS[lang];
-const cards = CARDS_BY_LOCALE[lang];
+const blocks = BLOCKS_BY_LOCALE[lang];
+const controls = CAROUSEL_I18N[lang];
 const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
 ---
 
@@ -380,71 +524,413 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
       </h1>
 
       <div class="works-index__list">
-        {cards.map((card) => {
-          const cardLabel = `${card.category} / ${card.title}`;
-          const ariaLabel = card.description ? `${cardLabel}. ${card.description}` : cardLabel;
-          const mediaContent = (
-            <>
-              <div class="works-index__media">
-                <R2Picture
-                  id={card.mediaId}
-                  alt={cardLabel}
-                  class="w-full h-full object-cover"
-                  mediaSlot="content"
-                  sizes={SIZES_BY_SPAN[card.span]}
-                  eager={card.eager}
-                />
-              </div>
+        {blocks.map((block) => {
+          if (block.type === "full") {
+            const label = `${block.category} / ${block.title}`;
+            const ariaLabel = block.description ? `${label}. ${block.description}` : label;
+            const href = `/${lang}/works/${block.slug}`;
 
-              {card.badge && (
-                <div class="works-index__badge">
-                  <p class="works-index__badge-primary">{card.badge.primary}</p>
-                  {card.badge.secondary && (
-                    <p class="works-index__badge-secondary">{card.badge.secondary}</p>
-                  )}
-                </div>
-              )}
-
-              <div class="works-index__overlay">
-                <div class="works-index__overlay-bar">
-                  {card.description && (
-                    <p class="works-index__overlay-description">{card.description}</p>
-                  )}
-                  <div class="works-index__overlay-meta">
-                    <span class="works-index__overlay-category">{card.category}</span>
-                    <span aria-hidden="true">/</span>
-                    <h2 class="works-index__overlay-title">{card.title}</h2>
+            return (
+              <article
+                class:list={[
+                  "works-index__card",
+                  "works-index__card--full",
+                  { "works-index__card--light": block.lightSurface },
+                ]}
+                data-works-block="full"
+                data-works-card={block.id}
+              >
+                <a href={href} class="works-index__surface" aria-label={ariaLabel}>
+                  <div class="works-index__media">
+                    <R2Picture
+                      id={block.mediaId}
+                      alt={label}
+                      class="w-full h-full object-cover"
+                      mediaSlot="content"
+                      sizes={SIZES.full}
+                      eager={block.eager}
+                    />
                   </div>
-                </div>
-              </div>
-            </>
-          );
 
-          return (
+                  {block.badge && (
+                    <div class="works-index__badge">
+                      <p class="works-index__badge-primary">{block.badge.primary}</p>
+                      {block.badge.secondary && (
+                        <p class="works-index__badge-secondary">{block.badge.secondary}</p>
+                      )}
+                    </div>
+                  )}
+
+                  <div class="works-index__overlay">
+                    <div class="works-index__overlay-bar">
+                      {block.description && (
+                        <p class="works-index__overlay-description">{block.description}</p>
+                      )}
+                      <div class="works-index__overlay-meta">
+                        <span class="works-index__overlay-category">{block.category}</span>
+                        <span aria-hidden="true">/</span>
+                        <h2 class="works-index__overlay-title">{block.title}</h2>
+                      </div>
+                    </div>
+                  </div>
+                </a>
+              </article>
+            );
+          }
+
+          const heroSpan = block.layout === "small-left" ? "right-7" : "left-7";
+          const smallSpan = block.layout === "small-left" ? "left-5" : "right-5";
+
+          const heroLabel = `${block.hero.category} / ${block.hero.title}`;
+          const heroAriaLabel = block.hero.description
+            ? `${heroLabel}. ${block.hero.description}`
+            : heroLabel;
+          const heroHref = `/${lang}/works/${block.hero.slug}`;
+
+          const smallLabel = `${block.small.category} / ${block.small.title}`;
+          const smallAriaLabel = block.small.description
+            ? `${smallLabel}. ${block.small.description}`
+            : smallLabel;
+          const slides = block.small.slides ?? [];
+          const hasVideo = Boolean(block.small.videoUrl);
+          const isCarousel = !hasVideo && slides.length > 1;
+
+          const heroCard = (
             <article
               class:list={[
                 "works-index__card",
-                `works-index__card--${card.span}`,
-                { "works-index__card--light": card.lightSurface },
+                `works-index__card--${heroSpan}`,
+                { "works-index__card--light": block.hero.lightSurface },
               ]}
-              data-works-card={card.id}
+              data-works-block="split-hero"
+              data-works-card={block.hero.id}
             >
-              {card.href ? (
-                <a href={card.href} class="works-index__surface" aria-label={ariaLabel}>
-                  {mediaContent}
-                </a>
+              <a href={heroHref} class="works-index__surface" aria-label={heroAriaLabel}>
+                <div class="works-index__media">
+                  <R2Picture
+                    id={block.hero.mediaId}
+                    alt={heroLabel}
+                    class="w-full h-full object-cover"
+                    mediaSlot="content"
+                    sizes={SIZES.big}
+                    eager={block.hero.eager}
+                  />
+                </div>
+
+                {block.hero.badge && (
+                  <div class="works-index__badge">
+                    <p class="works-index__badge-primary">{block.hero.badge.primary}</p>
+                    {block.hero.badge.secondary && (
+                      <p class="works-index__badge-secondary">{block.hero.badge.secondary}</p>
+                    )}
+                  </div>
+                )}
+
+                <div class="works-index__overlay">
+                  <div class="works-index__overlay-bar">
+                    {block.hero.description && (
+                      <p class="works-index__overlay-description">{block.hero.description}</p>
+                    )}
+                    <div class="works-index__overlay-meta">
+                      <span class="works-index__overlay-category">{block.hero.category}</span>
+                      <span aria-hidden="true">/</span>
+                      <h2 class="works-index__overlay-title">{block.hero.title}</h2>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </article>
+          );
+
+          const smallCard = (
+            <article
+              class:list={[
+                "works-index__card",
+                `works-index__card--${smallSpan}`,
+                { "works-index__card--light": block.small.lightSurface },
+              ]}
+              data-works-block="split-small"
+              data-works-card={block.small.id}
+            >
+              {hasVideo ? (
+                <div class="works-index__surface" tabindex="0" role="group" aria-label={smallAriaLabel}>
+                  <div class="works-index__media">
+                    <video
+                      src={block.small.videoUrl}
+                      autoplay
+                      muted
+                      loop
+                      playsinline
+                      preload="metadata"
+                      poster={block.small.posterUrl}
+                      class="w-full h-full object-cover"
+                      aria-label={smallLabel}
+                    />
+                  </div>
+
+                  {block.small.badge && (
+                    <div class="works-index__badge">
+                      <p class="works-index__badge-primary">{block.small.badge.primary}</p>
+                      {block.small.badge.secondary && (
+                        <p class="works-index__badge-secondary">{block.small.badge.secondary}</p>
+                      )}
+                    </div>
+                  )}
+
+                  <div class="works-index__overlay">
+                    <div class="works-index__overlay-bar">
+                      {block.small.description && (
+                        <p class="works-index__overlay-description">{block.small.description}</p>
+                      )}
+                      <div class="works-index__overlay-meta">
+                        <span class="works-index__overlay-category">{block.small.category}</span>
+                        <span aria-hidden="true">/</span>
+                        <h2 class="works-index__overlay-title">{block.small.title}</h2>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : isCarousel ? (
+                <div
+                  class="works-index__surface works-index__carousel"
+                  data-works-mini-carousel
+                  data-carousel-count={slides.length}
+                  tabindex="0"
+                  role="region"
+                  aria-roledescription="carousel"
+                  aria-label={controls.region(smallLabel)}
+                >
+                  <div class="works-index__carousel-slides">
+                    {slides.map((slide, index) => (
+                      <div
+                        class="works-index__carousel-slide works-index__media"
+                        data-carousel-slide={index}
+                        data-active={index === 0 ? "true" : "false"}
+                        aria-hidden={index === 0 ? "false" : "true"}
+                      >
+                        <R2Picture
+                          id={slide.mediaId}
+                          alt={slide.alt}
+                          class="w-full h-full object-cover"
+                          mediaSlot="content"
+                          sizes={SIZES.small}
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  {block.small.badge && (
+                    <div class="works-index__badge">
+                      <p class="works-index__badge-primary">{block.small.badge.primary}</p>
+                      {block.small.badge.secondary && (
+                        <p class="works-index__badge-secondary">{block.small.badge.secondary}</p>
+                      )}
+                    </div>
+                  )}
+
+                  <div class="works-index__overlay">
+                    <div class="works-index__overlay-bar">
+                      {block.small.description && (
+                        <p class="works-index__overlay-description">{block.small.description}</p>
+                      )}
+                      <div class="works-index__overlay-meta">
+                        <span class="works-index__overlay-category">{block.small.category}</span>
+                        <span aria-hidden="true">/</span>
+                        <h2 class="works-index__overlay-title">{block.small.title}</h2>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="works-index__carousel-btn works-index__carousel-btn--prev"
+                    data-carousel-prev
+                    aria-label={controls.prev}
+                  >
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="works-index__carousel-btn works-index__carousel-btn--next"
+                    data-carousel-next
+                    aria-label={controls.next}
+                  >
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+
+                  <div class="works-index__carousel-dots" role="tablist" aria-label={controls.dots}>
+                    {slides.map((_, index) => (
+                      <button
+                        type="button"
+                        class="works-index__carousel-dot"
+                        data-carousel-dot={index}
+                        aria-label={controls.slideOf(index + 1, slides.length)}
+                        aria-current={index === 0 ? "true" : "false"}
+                      />
+                    ))}
+                  </div>
+                </div>
               ) : (
-                <div class="works-index__surface" tabindex="0" role="group" aria-label={ariaLabel}>
-                  {mediaContent}
+                <div class="works-index__surface" tabindex="0" role="group" aria-label={smallAriaLabel}>
+                  {slides[0] && (
+                    <div class="works-index__media">
+                      <R2Picture
+                        id={slides[0].mediaId}
+                        alt={slides[0].alt}
+                        class="w-full h-full object-cover"
+                        mediaSlot="content"
+                        sizes={SIZES.small}
+                      />
+                    </div>
+                  )}
+
+                  {block.small.badge && (
+                    <div class="works-index__badge">
+                      <p class="works-index__badge-primary">{block.small.badge.primary}</p>
+                      {block.small.badge.secondary && (
+                        <p class="works-index__badge-secondary">{block.small.badge.secondary}</p>
+                      )}
+                    </div>
+                  )}
+
+                  <div class="works-index__overlay">
+                    <div class="works-index__overlay-bar">
+                      {block.small.description && (
+                        <p class="works-index__overlay-description">{block.small.description}</p>
+                      )}
+                      <div class="works-index__overlay-meta">
+                        <span class="works-index__overlay-category">{block.small.category}</span>
+                        <span aria-hidden="true">/</span>
+                        <h2 class="works-index__overlay-title">{block.small.title}</h2>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               )}
             </article>
+          );
+
+          return block.layout === "small-left" ? (
+            <>
+              {smallCard}
+              {heroCard}
+            </>
+          ) : (
+            <>
+              {heroCard}
+              {smallCard}
+            </>
           );
         })}
       </div>
     </div>
   </main>
 </Base>
+
+<script is:inline>
+(() => {
+	const initMiniCarousels = () => {
+		const carousels = document.querySelectorAll("[data-works-mini-carousel]");
+		for (const root of carousels) {
+			if (root.dataset.carouselReady === "true") continue;
+			root.dataset.carouselReady = "true";
+
+			const slides = Array.from(root.querySelectorAll("[data-carousel-slide]"));
+			const dots = Array.from(root.querySelectorAll("[data-carousel-dot]"));
+			const prevBtn = root.querySelector("[data-carousel-prev]");
+			const nextBtn = root.querySelector("[data-carousel-next]");
+			const total = slides.length;
+			if (total < 2) continue;
+
+			let current = 0;
+
+			const goTo = (index) => {
+				current = ((index % total) + total) % total;
+				for (let i = 0; i < total; i += 1) {
+					const active = i === current;
+					slides[i].dataset.active = active ? "true" : "false";
+					slides[i].setAttribute("aria-hidden", active ? "false" : "true");
+					if (dots[i]) {
+						dots[i].setAttribute("aria-current", active ? "true" : "false");
+					}
+				}
+			};
+
+			prevBtn?.addEventListener("click", (event) => {
+				event.stopPropagation();
+				goTo(current - 1);
+			});
+
+			nextBtn?.addEventListener("click", (event) => {
+				event.stopPropagation();
+				goTo(current + 1);
+			});
+
+			for (let i = 0; i < dots.length; i += 1) {
+				dots[i].addEventListener("click", (event) => {
+					event.stopPropagation();
+					goTo(i);
+				});
+			}
+
+			root.addEventListener("keydown", (event) => {
+				if (event.key === "ArrowLeft") {
+					event.preventDefault();
+					goTo(current - 1);
+				} else if (event.key === "ArrowRight") {
+					event.preventDefault();
+					goTo(current + 1);
+				} else if (event.key === "Home") {
+					event.preventDefault();
+					goTo(0);
+				} else if (event.key === "End") {
+					event.preventDefault();
+					goTo(total - 1);
+				}
+			});
+
+			let touchStartX = 0;
+			let touchStartY = 0;
+			root.addEventListener(
+				"touchstart",
+				(event) => {
+					const touch = event.changedTouches[0];
+					if (!touch) return;
+					touchStartX = touch.clientX;
+					touchStartY = touch.clientY;
+				},
+				{ passive: true },
+			);
+
+			root.addEventListener(
+				"touchend",
+				(event) => {
+					const touch = event.changedTouches[0];
+					if (!touch) return;
+					const dx = touch.clientX - touchStartX;
+					const dy = touch.clientY - touchStartY;
+					if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+						goTo(dx < 0 ? current + 1 : current - 1);
+					}
+				},
+				{ passive: true },
+			);
+		}
+	};
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initMiniCarousels, { once: true });
+	} else {
+		initMiniCarousels();
+	}
+	document.addEventListener("astro:page-load", initMiniCarousels);
+})();
+</script>
 
 <style>
 .works-index {
@@ -526,17 +1012,132 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
 
 .works-index__media,
 .works-index__media :global(picture),
-.works-index__media :global(img) {
+.works-index__media :global(img),
+.works-index__media :global(video) {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
+.works-index__carousel-slides {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.works-index__carousel-slide {
+  opacity: 0;
+  transform: scale(1.015);
+  pointer-events: none;
+  transition: opacity 420ms ease, transform 420ms ease;
+}
+
+.works-index__carousel-slide[data-active="true"] {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+  z-index: 1;
+}
+
+.works-index__carousel-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 9999px;
+  background: rgba(15, 15, 15, 0.45);
+  backdrop-filter: blur(4px);
+  color: #fff;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 220ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.works-index__carousel-btn svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.works-index__carousel-btn--prev {
+  left: 0.9rem;
+}
+
+.works-index__carousel-btn--next {
+  right: 0.9rem;
+}
+
+.works-index__carousel-btn:hover {
+  background: rgba(15, 15, 15, 0.72);
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+.works-index__carousel-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  opacity: 1;
+}
+
+.works-index__carousel:hover .works-index__carousel-btn,
+.works-index__carousel:focus-visible .works-index__carousel-btn,
+.works-index__carousel:focus-within .works-index__carousel-btn {
+  opacity: 1;
+}
+
+.works-index__carousel-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 0.9rem;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 9999px;
+  background: rgba(15, 15, 15, 0.35);
+  backdrop-filter: blur(4px);
+  transform: translateX(-50%);
+}
+
+.works-index__carousel-dot {
+  position: relative;
+  width: 0.4rem;
+  height: 0.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.48);
+  cursor: pointer;
+  transition: width 220ms ease, background-color 220ms ease;
+}
+
+.works-index__carousel-dot::after {
+  content: "";
+  position: absolute;
+  inset: -0.35rem;
+}
+
+.works-index__carousel-dot[aria-current="true"] {
+  width: 1.15rem;
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.works-index__carousel-dot:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
 .works-index__badge {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -647,6 +1248,10 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
 }
 
 @media (hover: none) {
+  .works-index__carousel-btn {
+    opacity: 0.9;
+  }
+
   .works-index__overlay {
     align-items: flex-end;
     background: linear-gradient(
@@ -655,6 +1260,10 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
       rgba(10, 10, 10, 0.72) 100%
     );
     opacity: 1;
+  }
+
+  .works-index__carousel .works-index__overlay {
+    padding-bottom: 2.75rem;
   }
 
   .works-index__overlay-bar {
@@ -721,8 +1330,15 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
 
 @media (prefers-reduced-motion: reduce) {
   .works-index__badge,
-  .works-index__overlay {
+  .works-index__overlay,
+  .works-index__carousel-slide,
+  .works-index__carousel-btn,
+  .works-index__carousel-dot {
     transition: none;
+  }
+
+  .works-index__carousel-slide {
+    transform: none;
   }
 }
 </style>
