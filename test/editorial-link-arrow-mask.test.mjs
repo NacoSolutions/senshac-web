@@ -4,6 +4,7 @@ import test from "node:test";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 const unoConfig = await read("../uno.config.ts");
+const cta = await read("../src/components/sections/editorial/Cta.astro");
 const hero = await read("../src/components/sections/editorial/Hero.astro");
 const rows = await read("../src/components/sections/editorial/Rows.astro");
 const showcase = await read("../src/components/sections/editorial/Showcase.astro");
@@ -29,5 +30,11 @@ test("editorial-link CTAs strip trailing unicode arrows and Hero suppresses ::af
 	assert.match(rows, /stripTrailingArrow\(item\.ctaText\)/);
 	assert.match(showcase, /stripTrailingArrow\(item\.ctaText\)/);
 	assert.match(showcase, /stripTrailingArrow\(ctaText\)/);
+	assert.match(cta, /stripTrailingArrow\(text\)/);
 	assert.match(hero, /&::after\s*\{\s*display:\s*none;\s*content:\s*none;\s*\}/s);
+});
+
+test("Cta.astro uses the base64 editorial-link-arrow-mask rule with no unencoded utf8 SVG mask", () => {
+	assert.doesNotMatch(cta, /data:image\/svg\+xml;utf8,/);
+	assert.match(cta, /after:shrink-0\s+after:bg-current\s+after:editorial-link-arrow-mask/);
 });
