@@ -90,7 +90,7 @@ test("Home preserves current live block order and opening carousel", async ({
 	await expect(projectCarousel).toHaveCount(1);
 	await expect(projectCarousel).toHaveAttribute("data-visible-items", "2");
 	await expect(projectCarousel).toHaveAttribute("data-scroll-step", "1");
-	await expect(projectCarousel.locator("[data-project-slide]")).toHaveCount(5);
+	await expect(projectCarousel.locator("[data-project-slide]")).toHaveCount(7);
 	expect(
 		(await projectCarousel.locator("[data-project-slide] h3").allTextContents()).slice(0, 2),
 	).toEqual(["La Trobada", "Doley"]);
