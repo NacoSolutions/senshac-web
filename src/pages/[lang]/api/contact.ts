@@ -110,6 +110,11 @@ export const POST: APIRoute = async ({ request, params }) => {
 			);
 		}
 		const formData = parsedBody.formData;
+		const turnstileToken =
+			formData
+				.getAll("cf-turnstile-response")
+				.map((v) => String(v ?? "").trim())
+				.find(Boolean) ?? "";
 		const mode = String(formData.get("mode") ?? "").trim();
 		if (mode === "consultation") {
 			const consultationUrl = safeReturnUrl(
@@ -136,10 +141,9 @@ export const POST: APIRoute = async ({ request, params }) => {
 				return redirectConsultation(error);
 			}
 
-			const token = String(formData.get("cf-turnstile-response") ?? "");
 			if (
 				!(await verifyTurnstile(
-					token,
+					turnstileToken,
 					request.headers.get("CF-Connecting-IP"),
 					getRuntimeEnv("TURNSTILE_SECRET_KEY"),
 				))
@@ -204,10 +208,9 @@ export const POST: APIRoute = async ({ request, params }) => {
 						: "missingFields";
 				return redirect(error);
 			}
-			const token = String(formData.get("cf-turnstile-response") ?? "");
 			if (
 				!(await verifyTurnstile(
-					token,
+					turnstileToken,
 					request.headers.get("CF-Connecting-IP"),
 					getRuntimeEnv("TURNSTILE_SECRET_KEY"),
 				))
@@ -299,10 +302,9 @@ export const POST: APIRoute = async ({ request, params }) => {
 						: "missingFields";
 			return redirect(error, false, businessSituation, desiredService);
 		}
-		const token = String(formData.get("cf-turnstile-response") ?? "");
 		if (
 			!(await verifyTurnstile(
-				token,
+				turnstileToken,
 				request.headers.get("CF-Connecting-IP"),
 				getRuntimeEnv("TURNSTILE_SECRET_KEY"),
 			))

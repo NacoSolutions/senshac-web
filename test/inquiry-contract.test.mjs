@@ -593,3 +593,26 @@ test("validateDirectContactPayload rejects missing, malformed, duplicate, or unk
 	duplicate.append("email", "other@example.com");
 	assert.equal(validateDirectContactPayload(duplicate).error, "duplicate-field");
 });
+
+test("accepts duplicate cf-turnstile-response entries injected by Turnstile widget", async () => {
+	const direct = payload({
+		mode: "direct",
+		name: "Ester García",
+		email: "ester@example.com",
+		message: "Hola",
+		privacy: "accepted",
+	});
+	direct.append("cf-turnstile-response", "");
+	direct.append("cf-turnstile-response", "turnstile-token-123");
+	assert.equal(validateDirectContactPayload(direct).ok, true);
+
+	const consultation = payload(validConsultationEntries());
+	consultation.append("cf-turnstile-response", "");
+	consultation.append("cf-turnstile-response", "turnstile-token-123");
+	assert.equal((await validateConsultationPayload(consultation)).ok, true);
+
+	const inquiry = payload(validEntries());
+	inquiry.append("cf-turnstile-response", "");
+	inquiry.append("cf-turnstile-response", "turnstile-token-123");
+	assert.equal((await validateInquiryPayload(paths, inquiry)).ok, true);
+});
