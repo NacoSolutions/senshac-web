@@ -270,7 +270,17 @@ export const POST: APIRoute = async ({ request }) => {
 		console.error(
 			"Agent inquiry delivery configuration is incomplete; inquiry rejected.",
 		);
-		return jsonResponse({ ok: false, error: "delivery-unavailable" }, 503);
+		return jsonResponse(
+			{
+				ok: false,
+				error: "delivery-unavailable",
+				missing: [
+					...(!apiKey ? ["RESEND_API_KEY"] : []),
+					...(!recipient ? ["CONTACT_EMAIL"] : []),
+				],
+			},
+			503,
+		);
 	}
 
 	const lines = [
