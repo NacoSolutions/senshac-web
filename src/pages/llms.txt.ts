@@ -4,7 +4,7 @@ import { getCollection } from "astro:content";
 import type { APIRoute } from "astro";
 import {
 	DEFAULT_BOOKING_URL,
-	stripCalcomEmbedParams,
+	resolveAllConsultationBookingUrls,
 } from "../utils/agent-inquiry.mjs";
 import { getSiteConfig } from "../utils/site-config";
 
@@ -19,9 +19,10 @@ export const GET: APIRoute = async () => {
 	const projects = await getCollection("projects");
 	const defaultLocale = site.defaultLocale;
 	const siteUrl = site.siteUrl.replace(/\/+$/, "");
-	const bookingUrl =
-		stripCalcomEmbedParams(site.contact.consultationBookingUrl) ||
-		DEFAULT_BOOKING_URL;
+	const bookingUrls = resolveAllConsultationBookingUrls(site.contact);
+	const defaultLang =
+		defaultLocale === "ca" || defaultLocale === "en" ? defaultLocale : "es";
+	const bookingUrl = bookingUrls[defaultLang] || DEFAULT_BOOKING_URL;
 	const whatsappNumber = (
 		site.contact.phoneLink ||
 		site.contact.phone ||
@@ -60,7 +61,11 @@ ${site.company.name} is a ${site.contact.location.city}-based interior design st
 - Location: ${site.contact.location.city}, ${site.contact.location.country}
 - Direct Contact: ${siteUrl}/${defaultLocale}/contact
 - Guided Questionnaire: ${siteUrl}/${defaultLocale}/contact?mode=guided (supports optional query params \`?situation=first-space|existing-space|growth&service=integral|decorative-restyling|strategic-consultation|other-challenge\`)
-- Strategic Consultation Booking (Cal.com): ${bookingUrl} (supports prefill params \`?name=...&email=...&notes=...\`)
+- Strategic Consultation Booking (Cal.com):
+  - ES: ${bookingUrls.es}
+  - CA: ${bookingUrls.ca}
+  - EN: ${bookingUrls.en}
+  (supports prefill params \`?name=...&email=...&notes=...\`)
 
 ## Pages
 
@@ -90,7 +95,7 @@ ${socialLinks}
 - Agent Discovery JSON: \`GET ${siteUrl}/api/agent.json\`
 - Inquiry JSON Schema & Examples: \`GET ${siteUrl}/api/inquiry\`
 - Submit JSON Inquiry: \`POST ${siteUrl}/api/inquiry\` (\`Content-Type: application/json\`, modes: \`direct\`, \`guided\`, \`consultation\`)
-- Cal.com Prefill Booking: \`${bookingUrl}?name=<Name>&email=<Email>&notes=<Summary>\`
+- Cal.com Prefill Booking: \`${bookingUrl}?name=<Name>&email=<Email>&notes=<Summary>\` (ES: ${bookingUrls.es} | CA: ${bookingUrls.ca} | EN: ${bookingUrls.en})
 
 ## Technical
 

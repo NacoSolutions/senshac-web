@@ -8,7 +8,8 @@ import {
 	AGENT_INQUIRY_MODES,
 	buildCalcomPrefillUrl,
 	DEFAULT_BOOKING_URL,
-	stripCalcomEmbedParams,
+	resolveAllConsultationBookingUrls,
+	resolveConsultationBookingUrl,
 	validateAgentInquiryJson,
 } from "../../utils/agent-inquiry.mjs";
 import { resolveContactRecipient } from "../../utils/contact-recipient.mjs";
@@ -87,14 +88,18 @@ export const OPTIONS: APIRoute = () =>
 	});
 
 export const GET: APIRoute = async () => {
-	let bookingUrl = DEFAULT_BOOKING_URL;
+	let bookingUrls = resolveAllConsultationBookingUrls(null);
+	let bookingUrl = bookingUrls.es;
 	let siteUrl = "https://senshac.com";
 	try {
 		const site = await getSiteConfig();
 		siteUrl = site.siteUrl.replace(/\/+$/, "");
-		bookingUrl =
-			stripCalcomEmbedParams(site.contact.consultationBookingUrl) ||
-			DEFAULT_BOOKING_URL;
+		bookingUrls = resolveAllConsultationBookingUrls(site.contact);
+		const defaultLang =
+			site.defaultLocale === "ca" || site.defaultLocale === "en"
+				? site.defaultLocale
+				: "es";
+		bookingUrl = bookingUrls[defaultLang] || DEFAULT_BOOKING_URL;
 	} catch {
 		// Fall back to defaults if site config cannot be loaded
 	}
@@ -107,6 +112,7 @@ export const GET: APIRoute = async () => {
 			maxBodyBytes: MAX_BODY_BYTES,
 			booking: {
 				url: bookingUrl,
+				bookingUrls,
 				prefillParams: ["name", "email", "notes"],
 			},
 			schema: {
@@ -327,8 +333,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	let bookingUrl: string | null = null;
 	try {
 		const site = await getSiteConfig();
-		const configuredBookingUrl =
-			site.contact?.consultationBookingUrl?.trim() ?? "";
+		const configuredBookingUrl = resolveConsultationBookingUrl(
+			site.contact,
+			data.lang,
+		);
 		if (configuredBookingUrl) {
 			const prefilled = buildCalcomPrefillUrl(configuredBookingUrl, {
 				name: data.name,

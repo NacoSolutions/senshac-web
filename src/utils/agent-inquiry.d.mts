@@ -48,6 +48,20 @@ export function validateAgentInquiryJson(
 	payload: unknown,
 ): AgentInquiryValidationResult;
 
+export interface ConsultationBookingContact {
+	consultationBookingUrl?: string | null;
+	consultationBookingUrls?: Partial<Record<AgentInquiryLang, string | null>> | null;
+}
+
+export function resolveConsultationBookingUrl(
+	contact?: ConsultationBookingContact | null,
+	lang?: AgentInquiryLang | string,
+): string;
+
+export function resolveAllConsultationBookingUrls(
+	contact?: ConsultationBookingContact | null,
+): Record<AgentInquiryLang, string>;
+
 export function stripCalcomEmbedParams(baseUrl?: string | null): string;
 
 export function buildCalcomPrefillUrl(
