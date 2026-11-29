@@ -9,6 +9,7 @@ import {
 	validateInquiryPayload,
 } from "../../../utils/inquiry-contract.mjs";
 import { resolveContactRecipient } from "../../../utils/contact-recipient.mjs";
+import { getRuntimeEnv } from "../../../utils/runtime-env";
 
 const MAX_REQUEST_BYTES = 12 * 1024 * 1024;
 
@@ -70,15 +71,10 @@ function safeReturnUrl(
 	}
 }
 
-export const POST: APIRoute = async ({ request, params, locals }) => {
-	const runtimeEnv = (
-		locals as { runtime?: { env?: Record<string, string | undefined> } }
-	)?.runtime?.env;
-	const getEnv = (key: string): string | undefined =>
-		runtimeEnv?.[key] ??
-		(import.meta.env as Record<string, string | undefined>)[key];
+export const POST: APIRoute = async ({ request, params }) => {
 	const sender =
-		getEnv("CONTACT_FROM")?.trim() || "Senshac Web <noreply@senshac.com>";
+		getRuntimeEnv("CONTACT_FROM")?.trim() ||
+		"Senshac Web <noreply@senshac.com>";
 	const lang = params.lang || "es";
 	const translations = await getEntry("translations", lang);
 	if (!translations)
@@ -145,14 +141,14 @@ export const POST: APIRoute = async ({ request, params, locals }) => {
 				!(await verifyTurnstile(
 					token,
 					request.headers.get("CF-Connecting-IP"),
-					getEnv("TURNSTILE_SECRET_KEY"),
+					getRuntimeEnv("TURNSTILE_SECRET_KEY"),
 				))
 			) {
 				return redirectConsultation("turnstileFailed");
 			}
 
-			const apiKey = getEnv("RESEND_API_KEY");
-			const recipient = resolveContactRecipient(getEnv("CONTACT_EMAIL"));
+			const apiKey = getRuntimeEnv("RESEND_API_KEY");
+			const recipient = resolveContactRecipient(getRuntimeEnv("CONTACT_EMAIL"));
 			if (!apiKey || !recipient) {
 				console.error(
 					"Contact delivery configuration is incomplete; consultation brief rejected.",
@@ -213,7 +209,7 @@ export const POST: APIRoute = async ({ request, params, locals }) => {
 				!(await verifyTurnstile(
 					token,
 					request.headers.get("CF-Connecting-IP"),
-					getEnv("TURNSTILE_SECRET_KEY"),
+					getRuntimeEnv("TURNSTILE_SECRET_KEY"),
 				))
 			) {
 				return redirect("turnstileFailed");
@@ -228,8 +224,8 @@ export const POST: APIRoute = async ({ request, params, locals }) => {
 				`Message: ${validated.message}`,
 				`Language: ${lang}`,
 			].join("\n");
-			const apiKey = getEnv("RESEND_API_KEY");
-			const recipient = resolveContactRecipient(getEnv("CONTACT_EMAIL"));
+			const apiKey = getRuntimeEnv("RESEND_API_KEY");
+			const recipient = resolveContactRecipient(getRuntimeEnv("CONTACT_EMAIL"));
 			if (!apiKey || !recipient) {
 				console.error(
 					"Contact delivery configuration is incomplete; direct message rejected.",
@@ -308,7 +304,7 @@ export const POST: APIRoute = async ({ request, params, locals }) => {
 			!(await verifyTurnstile(
 				token,
 				request.headers.get("CF-Connecting-IP"),
-				getEnv("TURNSTILE_SECRET_KEY"),
+				getRuntimeEnv("TURNSTILE_SECRET_KEY"),
 			))
 		) {
 			return redirect(
@@ -354,8 +350,8 @@ export const POST: APIRoute = async ({ request, params, locals }) => {
 			...answerLines,
 			`Language: ${lang}`,
 		].join("\n");
-		const apiKey = getEnv("RESEND_API_KEY");
-		const recipient = resolveContactRecipient(getEnv("CONTACT_EMAIL"));
+		const apiKey = getRuntimeEnv("RESEND_API_KEY");
+		const recipient = resolveContactRecipient(getRuntimeEnv("CONTACT_EMAIL"));
 		if (!apiKey || !recipient) {
 			console.error("Contact delivery configuration is incomplete; inquiry rejected.");
 			return new Response("Contact delivery unavailable", { status: 503 });
