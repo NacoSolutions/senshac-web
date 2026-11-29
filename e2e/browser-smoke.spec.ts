@@ -248,9 +248,10 @@ test.describe("Senshac browser smoke contract", () => {
 			await expect
 				.poll(() =>
 					track.evaluate(
-						(element) =>
-							element.scrollLeft > scrollBeforeNext ||
+						(element, prevScroll) =>
+							element.scrollLeft > prevScroll ||
 							element.scrollLeft + element.clientWidth >= element.scrollWidth - 2,
+						scrollBeforeNext,
 					),
 				)
 				.toBe(true);
