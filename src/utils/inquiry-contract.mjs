@@ -107,6 +107,7 @@ async function validateFiles(entries, existingFiles = []) {
 
 export function validateDirectContactPayload(formData) {
 	for (const name of directContactFields) {
+		if (name === "cf-turnstile-response") continue;
 		if (formData.getAll(name).length > 1) {
 			return { ok: false, error: "duplicate-field" };
 		}
@@ -217,14 +218,7 @@ export async function validateInquiryPayload(inquiryPaths, formData) {
 		: path.fields;
 	if (!Array.isArray(fields) || !fields.length)
 		return { ok: false, error: "invalid-config" };
-	for (const name of [
-		"name",
-		"company",
-		"email",
-		"phone",
-		"privacy",
-		"cf-turnstile-response",
-	]) {
+	for (const name of ["name", "company", "email", "phone", "privacy"]) {
 		if (formData.getAll(name).length > 1)
 			return { ok: false, error: "duplicate-field" };
 	}
@@ -288,7 +282,6 @@ export async function validateConsultationPayload(formData) {
 		"company",
 		"message",
 		"privacy",
-		"cf-turnstile-response",
 	]) {
 		if (formData.getAll(name).length > 1) {
 			return { ok: false, error: "duplicate-field" };
