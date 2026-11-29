@@ -143,8 +143,11 @@ const { title, description, chrome, blocks } = page.data as {
     .services-page [data-block-template="list"]:nth-child(3) article .editorial-link {
       margin-top: 1.25rem;
       font-size: 0.9rem;
-      text-decoration: underline;
-      text-underline-offset: 0.2em;
+      text-decoration: none;
+    }
+
+    .services-page [data-block-template="list"]:nth-child(3) article .editorial-link:hover {
+      text-decoration: none;
     }
 
     /* Child 5: 4-step process heading & items */
