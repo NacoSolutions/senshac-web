@@ -5,7 +5,7 @@ import type { APIRoute } from "astro";
 import {
 	DEFAULT_BOOKING_URL,
 	extractRichText,
-	stripCalcomEmbedParams,
+	resolveAllConsultationBookingUrls,
 } from "../utils/agent-inquiry.mjs";
 import { getSiteConfig } from "../utils/site-config";
 
@@ -136,9 +136,10 @@ export const GET: APIRoute = async () => {
 
 	const defaultLocale = site.defaultLocale;
 	const siteUrl = site.siteUrl.replace(/\/+$/, "");
-	const bookingUrl =
-		stripCalcomEmbedParams(site.contact.consultationBookingUrl) ||
-		DEFAULT_BOOKING_URL;
+	const bookingUrls = resolveAllConsultationBookingUrls(site.contact);
+	const defaultLang =
+		defaultLocale === "ca" || defaultLocale === "en" ? defaultLocale : "es";
+	const bookingUrl = bookingUrls[defaultLang] || DEFAULT_BOOKING_URL;
 	const whatsappNumber = (
 		site.contact.phoneLink ||
 		site.contact.phone ||
@@ -190,7 +191,11 @@ ${site.company.name} is a ${site.contact.location.city}-based interior design st
 - Location: ${site.contact.location.city}, ${site.contact.location.country}
 - Direct Contact: ${siteUrl}/${defaultLocale}/contact
 - Guided Questionnaire: ${siteUrl}/${defaultLocale}/contact?mode=guided (supports \`?situation=first-space|existing-space|growth&service=integral|decorative-restyling|strategic-consultation|other-challenge\`)
-- Strategic Consultation Booking (Cal.com): ${bookingUrl} (supports prefill params \`?name=...&email=...&notes=...\`)
+- Strategic Consultation Booking (Cal.com):
+  - ES: ${bookingUrls.es}
+  - CA: ${bookingUrls.ca}
+  - EN: ${bookingUrls.en}
+  (supports prefill params \`?name=...&email=...&notes=...\`)
 
 ## Strategic Consultation
 
@@ -198,7 +203,10 @@ ${site.company.name} is a ${site.contact.location.city}-based interior design st
 - Offering: Consultoría Estratégica — 360 € + IVA
 - Format: 90-minute strategic session + written strategic roadmap delivered within 72 hours
 - Credit: 100% credited toward integral or rebranding projects if hired afterwards
-- Direct Booking URL: ${bookingUrl}
+- Direct Booking URLs:
+  - ES: ${bookingUrls.es}
+  - CA: ${bookingUrls.ca}
+  - EN: ${bookingUrls.en}
 - Prefill Parameters: \`?name=<Full Name>&email=<Email>&notes=<Project Summary>\`
 
 ## Core Pages
@@ -221,7 +229,7 @@ ${projectList}
 - Agent Discovery JSON: \`GET ${siteUrl}/api/agent.json\`
 - Inquiry JSON Schema & Examples: \`GET ${siteUrl}/api/inquiry\`
 - Submit JSON Inquiry: \`POST ${siteUrl}/api/inquiry\` (\`Content-Type: application/json\`, supports \`mode\`: \`direct\` | \`guided\` | \`consultation\`)
-- Cal.com Prefill Booking: \`${bookingUrl}?name=<Name>&email=<Email>&notes=<Summary>\`
+- Cal.com Prefill Booking: \`${bookingUrl}?name=<Name>&email=<Email>&notes=<Summary>\` (ES: ${bookingUrls.es} | CA: ${bookingUrls.ca} | EN: ${bookingUrls.en})
 
 ## Languages Supported
 

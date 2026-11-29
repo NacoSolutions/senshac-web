@@ -159,6 +159,34 @@ export function validateAgentInquiryJson(payload) {
 	};
 }
 
+export function resolveConsultationBookingUrl(contact, lang = "es") {
+	const normalizedLang =
+		typeof lang === "string" ? lang.trim().toLowerCase() : "es";
+	const localized = contact?.consultationBookingUrls?.[normalizedLang];
+	if (typeof localized === "string" && localized.trim()) {
+		return localized.trim();
+	}
+	const fallback = contact?.consultationBookingUrl;
+	if (typeof fallback === "string" && fallback.trim()) {
+		return fallback.trim();
+	}
+	return "";
+}
+
+export function resolveAllConsultationBookingUrls(contact) {
+	return {
+		es:
+			stripCalcomEmbedParams(resolveConsultationBookingUrl(contact, "es")) ||
+			DEFAULT_BOOKING_URL,
+		ca:
+			stripCalcomEmbedParams(resolveConsultationBookingUrl(contact, "ca")) ||
+			DEFAULT_BOOKING_URL,
+		en:
+			stripCalcomEmbedParams(resolveConsultationBookingUrl(contact, "en")) ||
+			DEFAULT_BOOKING_URL,
+	};
+}
+
 export function stripCalcomEmbedParams(baseUrl) {
 	if (typeof baseUrl !== "string" || !baseUrl.trim()) return "";
 	try {

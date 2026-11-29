@@ -157,6 +157,18 @@ const siteConfigFields: TinaField[] = [
 			},
 			{
 				type: "object" as const,
+				name: "consultationBookingUrls",
+				label: "Localized Consultation Booking URLs (Cal.com)",
+				description:
+					"Optional per-locale HTTPS booking URLs for ES, CA, and EN consultation pages (overrides Consultation Booking URL when set).",
+				fields: [
+					{ name: "es", label: "Spanish (ES)", type: "string" },
+					{ name: "ca", label: "Catalan (CA)", type: "string" },
+					{ name: "en", label: "English (EN)", type: "string" },
+				],
+			},
+			{
+				type: "object" as const,
 				name: "location",
 				label: "Location",
 				fields: [

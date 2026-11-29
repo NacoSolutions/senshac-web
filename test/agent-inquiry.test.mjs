@@ -3,7 +3,10 @@ import test from "node:test";
 import {
 	AGENT_INQUIRY_LIMITS,
 	buildCalcomPrefillUrl,
+	DEFAULT_BOOKING_URL,
 	extractRichText,
+	resolveAllConsultationBookingUrls,
+	resolveConsultationBookingUrl,
 	stripCalcomEmbedParams,
 	validateAgentInquiryJson,
 } from "../src/utils/agent-inquiry.mjs";
@@ -207,6 +210,80 @@ test("buildCalcomPrefillUrl rejects non-https or invalid URLs", () => {
 	assert.equal(buildCalcomPrefillUrl("http://cal.com/senshac"), "");
 	assert.equal(buildCalcomPrefillUrl("not a url"), "");
 	assert.equal(buildCalcomPrefillUrl(""), "");
+});
+
+test("resolveConsultationBookingUrl resolves localized URL with fallback to default", () => {
+	const contact = {
+		consultationBookingUrl:
+			"  https://cal.com/senshac/consultoria-estrategica?embed=true&theme=light  ",
+		consultationBookingUrls: {
+			es: " https://cal.com/senshac/consultoria-estrategica-es?embed=true ",
+			ca: "https://cal.com/senshac/consultoria-estrategica-ca?embed=true",
+			en: "   ",
+		},
+	};
+
+	assert.equal(
+		resolveConsultationBookingUrl(contact),
+		"https://cal.com/senshac/consultoria-estrategica-es?embed=true",
+	);
+	assert.equal(
+		resolveConsultationBookingUrl(contact, "ca"),
+		"https://cal.com/senshac/consultoria-estrategica-ca?embed=true",
+	);
+	assert.equal(
+		resolveConsultationBookingUrl(contact, "CA"),
+		"https://cal.com/senshac/consultoria-estrategica-ca?embed=true",
+	);
+	assert.equal(
+		resolveConsultationBookingUrl(contact, "en"),
+		"https://cal.com/senshac/consultoria-estrategica?embed=true&theme=light",
+	);
+	assert.equal(
+		resolveConsultationBookingUrl(contact, "fr"),
+		"https://cal.com/senshac/consultoria-estrategica?embed=true&theme=light",
+	);
+	assert.equal(resolveConsultationBookingUrl({}, "es"), "");
+	assert.equal(resolveConsultationBookingUrl(null, "en"), "");
+});
+
+test("resolveAllConsultationBookingUrls returns stripped localized URLs with fallbacks", () => {
+	const contact = {
+		consultationBookingUrl:
+			"https://cal.com/senshac/consultoria-estrategica?embed=true&theme=light",
+		consultationBookingUrls: {
+			es: "https://cal.com/senshac/consultoria-estrategica?embed=true&theme=light",
+			ca: "https://cal.com/senshac/consultoria-estrategica-ca?embed=true&theme=dark",
+			en: "https://cal.com/senshac/strategic-consultation?embed=true&theme=light",
+		},
+	};
+
+	assert.deepEqual(resolveAllConsultationBookingUrls(contact), {
+		es: "https://cal.com/senshac/consultoria-estrategica",
+		ca: "https://cal.com/senshac/consultoria-estrategica-ca",
+		en: "https://cal.com/senshac/strategic-consultation",
+	});
+
+	assert.deepEqual(
+		resolveAllConsultationBookingUrls({
+			consultationBookingUrl:
+				"https://cal.com/senshac/default-event?embed=true",
+			consultationBookingUrls: {
+				ca: "https://cal.com/senshac/ca-event?theme=light",
+			},
+		}),
+		{
+			es: "https://cal.com/senshac/default-event",
+			ca: "https://cal.com/senshac/ca-event",
+			en: "https://cal.com/senshac/default-event",
+		},
+	);
+
+	assert.deepEqual(resolveAllConsultationBookingUrls(null), {
+		es: DEFAULT_BOOKING_URL,
+		ca: DEFAULT_BOOKING_URL,
+		en: DEFAULT_BOOKING_URL,
+	});
 });
 
 test("extractRichText converts Tina rich-text AST and plain strings", () => {
