@@ -1,6 +1,7 @@
 // src/middleware.ts
 import { defineMiddleware } from "astro:middleware";
 import { NodeHtmlMarkdown } from "node-html-markdown";
+import { appendResponseHeader } from "./utils/middleware-response.mjs";
 
 export const onRequest = defineMiddleware(async (context, next) => {
 	const url = new URL(context.request.url);
@@ -29,14 +30,17 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	const edgeCache = (
 		globalThis as typeof globalThis & { caches?: { default?: any } }
 	).caches?.default;
-	const edgeCacheUrl = new URL(context.request.url);
-	edgeCacheUrl.searchParams.set(
-		"__senshac_deployment",
-		import.meta.env.SENSHAC_DEPLOYMENT_VERSION ?? "development",
-	);
-	const edgeCacheKey = new Request(edgeCacheUrl, context.request);
-
+	let edgeCacheKey: Request | undefined;
 	if (canUseEdgeCache && edgeCache) {
+		const edgeCacheUrl = new URL(context.request.url);
+		edgeCacheUrl.searchParams.set(
+			"__senshac_deployment",
+			import.meta.env.SENSHAC_DEPLOYMENT_VERSION ?? "development",
+		);
+		edgeCacheKey = new Request(edgeCacheUrl, {
+			method: "GET",
+			headers: context.request.headers,
+		});
 		const cached = await edgeCache.match(edgeCacheKey);
 		if (cached) {
 			const headers = new Headers(cached.headers);
@@ -86,7 +90,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	}
 
 	// Add Link headers for agent discovery (RFC 8288) to all responses
-	response.headers.append("Link", '</llms.txt>; rel="describedby"');
+	response = appendResponseHeader(
+		response,
+		"Link",
+		'</llms.txt>; rel="describedby"',
+	);
 
 	if (
 		context.request.method === "GET" &&
@@ -165,6 +173,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	if (
 		canUseEdgeCache &&
 		edgeCache &&
+		edgeCacheKey &&
 		response.status === 200 &&
 		isPublicHtmlGet
 	) {
