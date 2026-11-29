@@ -239,14 +239,21 @@ test.describe("Senshac browser smoke contract", () => {
 				const railBounds = rail.getBoundingClientRect();
 				return cardBounds.left >= railBounds.left - 1 && cardBounds.right <= railBounds.right + 1;
 			});
+		const atMaxScroll = () =>
+			track.evaluate((element) => element.scrollLeft + element.clientWidth >= element.scrollWidth - 2);
 		for (let attempt = 0; attempt < 5; attempt += 1) {
-			if (await fifthCardVisible()) break;
-			await expect(next).toBeEnabled();
+			if ((await fifthCardVisible()) || (await atMaxScroll()) || (await next.isDisabled())) break;
 			const scrollBeforeNext = await track.evaluate((element) => element.scrollLeft);
 			await next.click();
 			await expect
-				.poll(() => track.evaluate((element) => element.scrollLeft))
-				.toBeGreaterThan(scrollBeforeNext);
+				.poll(() =>
+					track.evaluate(
+						(element) =>
+							element.scrollLeft > scrollBeforeNext ||
+							element.scrollLeft + element.clientWidth >= element.scrollWidth - 2,
+					),
+				)
+				.toBe(true);
 		}
 		await expect.poll(fifthCardVisible).toBe(true);
 		await expect(next).toBeDisabled();
