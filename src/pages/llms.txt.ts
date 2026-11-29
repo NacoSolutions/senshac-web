@@ -1,34 +1,50 @@
 // src/pages/llms.txt.ts
 
-import { getCollection, getEntry } from "astro:content";
+import { getCollection } from "astro:content";
 import type { APIRoute } from "astro";
+import {
+	DEFAULT_BOOKING_URL,
+	stripCalcomEmbedParams,
+} from "../utils/agent-inquiry.mjs";
+import { getSiteConfig } from "../utils/site-config";
 
 export const GET: APIRoute = async () => {
-	const siteConfig = await getEntry("site-config", "site");
-	if (!siteConfig) {
+	let site: Awaited<ReturnType<typeof getSiteConfig>>;
+	try {
+		site = await getSiteConfig();
+	} catch {
 		return new Response("Site config not found", { status: 500 });
 	}
 
-	const site = siteConfig.data;
 	const projects = await getCollection("projects");
+	const defaultLocale = site.defaultLocale;
+	const siteUrl = site.siteUrl.replace(/\/+$/, "");
+	const bookingUrl =
+		stripCalcomEmbedParams(site.contact.consultationBookingUrl) ||
+		DEFAULT_BOOKING_URL;
+	const whatsappNumber = (
+		site.contact.phoneLink ||
+		site.contact.phone ||
+		""
+	).replace(/\D/g, "");
 
-	// Get unique project slugs (use default locale as primary)
+	// Published projects only (default locale as primary)
 	const projectList = projects
-		.filter((p) => p.id.startsWith(`${site.defaultLocale}/`))
+		.filter((p) => p.id.startsWith(`${defaultLocale}/`) && !p.data.draft)
 		.map(
 			(p) =>
-				`- [${p.data.title}](${site.siteUrl}/${site.defaultLocale}/works/${p.data.slug})`,
+				`- [${p.data.title}](${siteUrl}/${defaultLocale}/works/${p.data.slug})`,
 		)
 		.join("\n");
 
-	// Build social links section from socialLinks array
+	// Filter out hidden Houzz social links
 	const socialLinks = site.socialLinks
+		.filter((link) => link.name.toLowerCase() !== "houzz")
 		.map((link) => `- [${link.name}](${link.url})`)
 		.join("\n");
 
-	// Build languages section
 	const languageLinks = site.locales
-		.map((locale) => `- ${locale.toUpperCase()}: ${site.siteUrl}/${locale}/`)
+		.map((locale) => `- ${locale.toUpperCase()}: ${siteUrl}/${locale}/`)
 		.join("\n");
 
 	const llmsTxt = `# ${site.company.name} - ${site.company.description}
@@ -40,16 +56,21 @@ ${site.company.name} is a ${site.contact.location.city}-based interior design st
 ## Contact
 
 - Email: ${site.contact.email}
-- Phone: ${site.contact.phone}
+- Phone: ${site.contact.phone}${whatsappNumber ? `\n- WhatsApp: https://wa.me/${whatsappNumber}` : ""}
 - Location: ${site.contact.location.city}, ${site.contact.location.country}
+- Direct Contact: ${siteUrl}/${defaultLocale}/contact
+- Guided Questionnaire: ${siteUrl}/${defaultLocale}/contact?mode=guided (supports optional query params \`?situation=first-space|existing-space|growth&service=integral|decorative-restyling|strategic-consultation|other-challenge\`)
+- Strategic Consultation Booking (Cal.com): ${bookingUrl} (supports prefill params \`?name=...&email=...&notes=...\`)
 
 ## Pages
 
-- [Home](${site.siteUrl}/${site.defaultLocale}/)
-- [Studio](${site.siteUrl}/${site.defaultLocale}/studio)
-- [Methods](${site.siteUrl}/${site.defaultLocale}/methods)
-- [Works](${site.siteUrl}/${site.defaultLocale}/works)
-- [Contact](${site.siteUrl}/${site.defaultLocale}/contact)
+- [Home](${siteUrl}/${defaultLocale}/)
+- [Studio](${siteUrl}/${defaultLocale}/studio)
+- [Methods & Services](${siteUrl}/${defaultLocale}/methods)
+- [Consultoría Estratégica — 360 € + IVA](${siteUrl}/${defaultLocale}/methods/consultation) — 90 min strategic session, 72h written roadmap, 100% credited toward integral or rebranding projects. Book directly: ${bookingUrl}
+- [Works](${siteUrl}/${defaultLocale}/works)
+- [Contact (Direct)](${siteUrl}/${defaultLocale}/contact)
+- [Contact (Guided Questionnaire)](${siteUrl}/${defaultLocale}/contact?mode=guided)
 
 ## Projects
 
@@ -63,11 +84,21 @@ ${languageLinks}
 
 ${socialLinks}
 
+## Agent & Machine-Readable API
+
+- Markdown Content Negotiation: Send \`Accept: text/markdown\` (or append \`.md\`) on any HTML page to receive clean YAML-frontmatter Markdown.
+- Agent Discovery JSON: \`GET ${siteUrl}/api/agent.json\`
+- Inquiry JSON Schema & Examples: \`GET ${siteUrl}/api/inquiry\`
+- Submit JSON Inquiry: \`POST ${siteUrl}/api/inquiry\` (\`Content-Type: application/json\`, modes: \`direct\`, \`guided\`, \`consultation\`)
+- Cal.com Prefill Booking: \`${bookingUrl}?name=<Name>&email=<Email>&notes=<Summary>\`
+
 ## Technical
 
-- Full LLMs Directory: ${site.siteUrl}/llms-full.txt
-- Sitemap: ${site.siteUrl}/sitemap.xml
-- Robots: ${site.siteUrl}/robots.txt
+- Full LLMs Directory: ${siteUrl}/llms-full.txt
+- Agent Discovery: ${siteUrl}/api/agent.json
+- Inquiry API: ${siteUrl}/api/inquiry
+- Sitemap: ${siteUrl}/sitemap.xml
+- Robots: ${siteUrl}/robots.txt
 `;
 
 	return new Response(llmsTxt, {

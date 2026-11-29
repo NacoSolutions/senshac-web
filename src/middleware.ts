@@ -56,22 +56,23 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		? context.request.headers.get("Accept") || ""
 		: "";
 
+	const isApiRoute = url.pathname.startsWith("/api/");
 	let isMarkdownExt = false;
 	let originalPath = url.pathname;
 
-	// Handle /.md or /index.md
-	if (url.pathname.endsWith(".md")) {
+	// Handle /.md or /index.md (never rewrite /api/* routes)
+	if (!isApiRoute && url.pathname.endsWith(".md")) {
 		isMarkdownExt = true;
 		// Strip .md or index.md to get the actual HTML route
 		originalPath = url.pathname.replace(/(\/index)?\.md$/, "");
 		if (originalPath === "") originalPath = "/";
-	} else if (url.pathname.endsWith(".md/")) {
+	} else if (!isApiRoute && url.pathname.endsWith(".md/")) {
 		isMarkdownExt = true;
 		originalPath = url.pathname.replace(/(\/index)?\.md\/$/, "");
 		if (originalPath === "") originalPath = "/";
 	}
 
-	const isMarkdownAccept = acceptHeader.includes("text/markdown");
+	const isMarkdownAccept = !isApiRoute && acceptHeader.includes("text/markdown");
 	const shouldServeMarkdown = isMarkdownExt || isMarkdownAccept;
 
 	let response: Response;
@@ -86,6 +87,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 	// Add Link headers for agent discovery (RFC 8288) to all responses
 	response.headers.append("Link", '</llms.txt>; rel="describedby"');
+
+	if (
+		context.request.method === "GET" &&
+		(url.pathname === "/api/agent.json" || url.pathname === "/api/inquiry") &&
+		!response.headers.has("Access-Control-Allow-Origin")
+	) {
+		response.headers.set("Access-Control-Allow-Origin", "*");
+	}
 
 	if (
 		shouldServeMarkdown &&
