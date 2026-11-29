@@ -13,6 +13,7 @@ import {
 	validateAgentInquiryJson,
 } from "../../utils/agent-inquiry.mjs";
 import { resolveContactRecipient } from "../../utils/contact-recipient.mjs";
+import { getRuntimeEnv } from "../../utils/runtime-env";
 import { getSiteConfig } from "../../utils/site-config";
 
 const MAX_BODY_BYTES = 16384;
@@ -224,7 +225,7 @@ export const GET: APIRoute = async () => {
 	);
 };
 
-export const POST: APIRoute = async ({ request, locals }) => {
+export const POST: APIRoute = async ({ request }) => {
 	const contentType = request.headers.get("content-type") ?? "";
 	if (!contentType.toLowerCase().includes("application/json")) {
 		return jsonResponse(
@@ -259,17 +260,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
 	const { data } = validated;
 
-	const runtimeEnv = (
-		locals as { runtime?: { env?: Record<string, string | undefined> } }
-	)?.runtime?.env;
-	const getEnv = (key: string): string | undefined =>
-		runtimeEnv?.[key] ??
-		(import.meta.env as Record<string, string | undefined>)[key];
-
-	const apiKey = getEnv("RESEND_API_KEY");
-	const recipient = resolveContactRecipient(getEnv("CONTACT_EMAIL"));
+	const apiKey = getRuntimeEnv("RESEND_API_KEY");
+	const recipient = resolveContactRecipient(getRuntimeEnv("CONTACT_EMAIL"));
 	const sender =
-		getEnv("CONTACT_FROM")?.trim() || "Senshac Web <noreply@senshac.com>";
+		getRuntimeEnv("CONTACT_FROM")?.trim() ||
+		"Senshac Web <noreply@senshac.com>";
 
 	if (!apiKey || !recipient) {
 		console.error(
