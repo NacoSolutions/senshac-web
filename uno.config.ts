@@ -7,6 +7,9 @@ import presetWind4 from "@unocss/preset-wind4";
 import transformerDirectives from "@unocss/transformer-directives";
 import { defineConfig, presetTypography } from "unocss";
 
+const EDITORIAL_LINK_ARROW_SVG_BASE64 =
+	"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik03IDE3TDE3IDciLz48cGF0aCBkPSJNNyA3aDEwdjEwIi8+PC9zdmc+";
+
 export default defineConfig({
 	presets: [
 		presetWind4(),
@@ -86,6 +89,21 @@ export default defineConfig({
 			"5xl": ["clamp(3rem, 6vw + 1rem, 6rem)", "1.1"], // 48-96px - banner title
 		},
 	},
+	rules: [
+		[
+			"editorial-link-arrow-mask",
+			{
+				"mask-image": `url("data:image/svg+xml;base64,${EDITORIAL_LINK_ARROW_SVG_BASE64}")`,
+				"-webkit-mask-image": `url("data:image/svg+xml;base64,${EDITORIAL_LINK_ARROW_SVG_BASE64}")`,
+				"mask-repeat": "no-repeat",
+				"-webkit-mask-repeat": "no-repeat",
+				"mask-position": "center",
+				"-webkit-mask-position": "center",
+				"mask-size": "contain",
+				"-webkit-mask-size": "contain",
+			},
+		],
+	],
 	shortcuts: {
 		// Structural
 		"container-content": "max-w-[1440px] mx-auto px-[15px]",
@@ -145,7 +163,7 @@ export default defineConfig({
 
 		// Link
 		"editorial-link":
-			"inline-flex w-max items-center gap-[0.25em] mt-8 border-b border-current pb-[0.1em] text-[0.95rem] uppercase decoration-none no-underline hover:no-underline transition-opacity duration-200 hover:opacity-70 after:content-empty after:inline-block after:w-[1.1em] after:h-[1.1em] after:bg-current after:[mask:url(\"data:image/svg+xml;utf8,<svg_xmlns='http://www.w3.org/2000/svg'_width='24'_height='24'_viewBox='0_0_24_24'_fill='none'_stroke='currentColor'_stroke-width='1.5'_stroke-linecap='round'_stroke-linejoin='round'><path_d='M7_17L17_7'/><path_d='M7_7h10v10'/></svg>\")_no-repeat_center/contain] after:[-webkit-mask:url(\"data:image/svg+xml;utf8,<svg_xmlns='http://www.w3.org/2000/svg'_width='24'_height='24'_viewBox='0_0_24_24'_fill='none'_stroke='currentColor'_stroke-width='1.5'_stroke-linecap='round'_stroke-linejoin='round'><path_d='M7_17L17_7'/><path_d='M7_7h10v10'/></svg>\")_no-repeat_center/contain]",
+			"inline-flex w-max items-center gap-[0.25em] mt-8 border-b border-current pb-[0.1em] text-[0.95rem] uppercase decoration-none no-underline hover:no-underline transition-opacity duration-200 hover:opacity-70 after:content-empty after:inline-block after:w-[1.1em] after:h-[1.1em] after:shrink-0 after:bg-current after:editorial-link-arrow-mask",
 
 		// Common patterns
 		"flex-center": "flex items-center justify-center",
