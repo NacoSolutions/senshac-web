@@ -28,10 +28,19 @@ test("works page uses the 6-row 12-column editorial layout with localized cards 
 	}
 
 	for (const href of [
+		"/es/works/calma",
 		"/es/works/doley",
+		"/es/works/cinquanta-nou",
+		"/es/works/o-optica",
 		"/es/works/rude",
 		"/es/works/la-trobada",
+		"/ca/works/calma",
 		"/ca/works/doley",
+		"/ca/works/cinquanta-nou",
+		"/ca/works/o-optica",
+		"/en/works/calma",
+		"/en/works/cinquanta-nou",
+		"/en/works/o-optica",
 		"/en/works/rude",
 	]) {
 		assert.ok(works.includes(href), `missing case-study href ${href}`);

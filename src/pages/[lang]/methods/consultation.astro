@@ -433,9 +433,7 @@ const copy = content[lang];
 							{bookingUrl ? (
 								<div class="overflow-hidden rounded-[1.25rem] border border-black/10 bg-white">
 									<iframe
-										id="consultation-booking-iframe"
 										src={bookingUrl}
-										data-google-src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ2KBk1mkbGEHdjxqAUB1O_vZxsrdQWx7V_sqZe5Hlz9sr7pgnenPRZ7EMVaEVvCcv16eHFQpn2m?gv=true"
 										title={copy.calendarTitle}
 										loading="lazy"
 										class="min-h-[680px] w-full border-0"
@@ -617,14 +615,6 @@ const copy = content[lang];
 			const fileList = document.getElementById("consultation-file-list");
 
 			const params = new URLSearchParams(window.location.search);
-			const bookingIframe = document.getElementById("consultation-booking-iframe");
-			if (
-				params.get("booking") === "google" &&
-				bookingIframe &&
-				bookingIframe.dataset.googleSrc
-			) {
-				bookingIframe.src = bookingIframe.dataset.googleSrc;
-			}
 			if (params.get("contact_success") === "1" && successBanner) {
 				successBanner.hidden = false;
 				if (form) form.hidden = true;
