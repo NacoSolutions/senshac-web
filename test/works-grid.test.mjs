@@ -7,14 +7,64 @@ const works = await readFile(
 	"utf8",
 );
 
-test("works page uses the 6-row 12-column editorial layout with localized cards and R2Picture", () => {
+test("works page models full and split blocks with mini-carousel, video slot, hero links, and R2Picture", () => {
 	assert.match(works, /import R2Picture from "\.\.\/\.\.\/\.\.\/components\/R2Picture\.astro";/);
 	assert.match(works, /mediaSlot="content"/);
 	assert.match(works, /class="w-full h-full object-cover"/);
 
+	// Two explicit block types
+	assert.match(works, /interface FullBlock\b/);
+	assert.match(works, /interface SplitBlock\b/);
+	assert.match(works, /data-works-block="full"/);
+	assert.match(works, /data-works-block="split-hero"/);
+	assert.match(works, /data-works-block="split-small"/);
+
+	// Mini-carousel support and localized controls
+	assert.match(works, /data-works-mini-carousel/);
+	assert.match(works, /data-carousel-prev/);
+	assert.match(works, /data-carousel-next/);
+	assert.match(works, /data-carousel-dot/);
+	assert.match(works, /<script is:inline>/);
+	for (const label of [
+		"Imagen anterior",
+		"Imatge anterior",
+		"Previous image",
+		"Imagen siguiente",
+		"Imatge següent",
+		"Next image",
+	]) {
+		assert.ok(works.includes(label), `missing localized carousel label ${label}`);
+	}
+
+	// Video slot support on split small side
+	assert.match(works, /videoUrl\?: string/);
+	assert.match(
+		works,
+		/<video[\s\S]*?autoplay[\s\S]*?muted[\s\S]*?loop[\s\S]*?playsinline[\s\S]*?preload="metadata"[\s\S]*?poster=\{block\.small\.posterUrl\}/,
+	);
+
+	// All 6 projects link to /{lang}/works/{slug} from full or split hero
+	assert.match(works, /`\/\$\{lang\}\/works\/\$\{block\.slug\}`/);
+	assert.match(works, /`\/\$\{lang\}\/works\/\$\{block\.hero\.slug\}`/);
+	for (const slug of [
+		'slug: "calma"',
+		'slug: "doley"',
+		'slug: "cinquanta-nou"',
+		'slug: "o-optica"',
+		'slug: "rude"',
+		'slug: "la-trobada"',
+	]) {
+		assert.ok(works.includes(slug), `missing hero project ${slug}`);
+	}
+
+	// All 18 live media IDs (index + carousel detail slides)
 	for (const mediaId of [
 		"projects/index/calma-hero",
 		"projects/index/doley-desk",
+		"projects/doley/intro-detail",
+		"projects/doley/material-01-stucco",
+		"projects/doley/material-05-terrazzo",
+		"projects/doley/storefront-night",
 		"projects/index/doley-salon",
 		"projects/index/cinquanta-nou-main",
 		"projects/index/cinquanta-nou-carta",
@@ -23,29 +73,15 @@ test("works page uses the 6-row 12-column editorial layout with localized cards 
 		"projects/index/rude-store",
 		"projects/index/la-trobada-bar",
 		"projects/index/la-trobada-carta",
+		"projects/la-trobada/intro-ceramic",
+		"projects/la-trobada/concept-materials",
+		"projects/la-trobada/celosia-materials",
+		"projects/la-trobada/strategy-bar",
 	]) {
 		assert.ok(works.includes(mediaId), `missing mediaId ${mediaId}`);
 	}
 
-	for (const href of [
-		"/es/works/calma",
-		"/es/works/doley",
-		"/es/works/cinquanta-nou",
-		"/es/works/o-optica",
-		"/es/works/rude",
-		"/es/works/la-trobada",
-		"/ca/works/calma",
-		"/ca/works/doley",
-		"/ca/works/cinquanta-nou",
-		"/ca/works/o-optica",
-		"/en/works/calma",
-		"/en/works/cinquanta-nou",
-		"/en/works/o-optica",
-		"/en/works/rude",
-	]) {
-		assert.ok(works.includes(href), `missing case-study href ${href}`);
-	}
-
+	// Responsive 12-column desktop grid, 1-column mobile stack, and 88vw header/footer rail
 	assert.match(
 		works,
 		/\.works-index__list\s*\{[^}]*grid-template-columns:\s*repeat\(12,\s*minmax\(0,\s*1fr\)\)/s,
