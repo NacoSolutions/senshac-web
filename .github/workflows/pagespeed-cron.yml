@@ -1,0 +1,69 @@
+name: PageSpeed Insights (Weekly)
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pagespeed:
+    name: PageSpeed Insights Audit
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Run PageSpeed Insights checks
+        env:
+          PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const urls = [
+              "https://cutover.senshac.com/es/",
+              "https://cutover.senshac.com/es/methods",
+              "https://cutover.senshac.com/es/works",
+              "https://cutover.senshac.com/es/contact",
+            ];
+            const apiKey = process.env.PAGESPEED_API_KEY;
+            const summary = [
+              "## Weekly PageSpeed Insights (Mobile)",
+              "",
+              "| URL | Performance | Accessibility | Best Practices | SEO |",
+              "| --- | ---: | ---: | ---: | ---: |",
+            ];
+
+            (async () => {
+              for (const url of urls) {
+                const endpoint = new URL("https://www.googleapis.com/pagespeedonline/v5/runPagespeed");
+                endpoint.searchParams.set("url", url);
+                endpoint.searchParams.set("strategy", "mobile");
+                for (const cat of ["performance", "accessibility", "best-practices", "seo"]) {
+                  endpoint.searchParams.append("category", cat);
+                }
+                if (apiKey) endpoint.searchParams.set("key", apiKey);
+
+                try {
+                  const res = await fetch(endpoint);
+                  if (!res.ok) {
+                    summary.push(`| ${url} | HTTP ${res.status} | - | - | - |`);
+                    continue;
+                  }
+                  const data = await res.json();
+                  const cats = data.lighthouseResult?.categories ?? {};
+                  const fmt = (c) => (c?.score != null ? Math.round(c.score * 100) : "n/a");
+                  summary.push(
+                    `| ${url} | ${fmt(cats.performance)} | ${fmt(cats.accessibility)} | ${fmt(cats["best-practices"])} | ${fmt(cats.seo)} |`
+                  );
+                } catch (err) {
+                  summary.push(`| ${url} | error | - | - | - |`);
+                }
+              }
+              const out = summary.join("\n") + "\n";
+              console.log(out);
+              if (process.env.GITHUB_STEP_SUMMARY) {
+                fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, out);
+              }
+            })();
+          '
