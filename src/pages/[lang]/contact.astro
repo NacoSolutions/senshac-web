@@ -43,6 +43,15 @@ const pageChrome = {
     </main>
   </TinaIsland>
   <style is:global>
+    body:has(.contact-page) footer {
+      background-color: #000;
+      transition: background-color 0.4s ease;
+    }
+
+    body:has(.contact-page) footer[data-at-bottom="true"] {
+      background-color: transparent !important;
+    }
+
     @media (min-width: 768px) {
       .contact-page .editorial-shell,
       body:has(.contact-page) header .editorial-shell,
@@ -53,4 +62,20 @@ const pageChrome = {
       }
     }
   </style>
+  <script is:inline>
+    (() => {
+      const updateFooter = () => {
+        const footer = document.querySelector("footer");
+        if (!footer) return;
+        const isAtBottom =
+          window.scrollY + window.innerHeight >=
+          document.documentElement.scrollHeight - 24;
+        footer.dataset.atBottom = isAtBottom ? "true" : "false";
+      };
+
+      updateFooter();
+      window.addEventListener("scroll", updateFooter, { passive: true });
+      window.addEventListener("resize", updateFooter, { passive: true });
+    })();
+  </script>
 </Base>
