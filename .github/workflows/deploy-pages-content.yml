@@ -120,6 +120,7 @@ jobs:
           CF_PAGES: '1'
           ESBUILD_WORKER_THREADS: '0'
           PUBLIC_SITE_URL: https://cutover.senshac.com
+          PUBLIC_TURNSTILE_SITE_KEY: "0x4AAAAAACIMTVvMg1ICqqBc"
           PUBLIC_MEDIA_BASE_URL: https://media.senshac.com
           SENSHAC_PRODUCTION_BRANCH: main
           SENSHAC_CONTENT_REVISION: ${{ steps.content.outputs.revision }}
