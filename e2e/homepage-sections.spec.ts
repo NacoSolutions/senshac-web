@@ -122,7 +122,7 @@ test("Home preserves current live block order and opening carousel", async ({
 	expect(openingSlideStyle?.ruleTopWidth).toBe("0px");
 	expect(openingSlideStyle?.ruleLeftInset).toBeGreaterThan(0);
 	expect(openingSlideStyle?.ruleRightInset).toBeGreaterThan(0);
-	expect(openingSlideStyle?.headerBackground).toBe("none");
+	expect(openingSlideStyle?.headerBackground).toContain("linear-gradient");
 	expect(openingSlideStyle?.smokeBackground).toBe("none");
 	const track = projectCarousel.locator("[data-project-carousel-track]");
 	const fullyVisibleSlideCount = () => track.evaluate((element) => {
