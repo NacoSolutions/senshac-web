@@ -120,7 +120,7 @@ export const GET: APIRoute = async () => {
 			{
 				id: "strategic-consultation",
 				name: "Consultoría Estratégica",
-				price: "360 EUR + IVA",
+				price: "295 EUR + VAT",
 				durationMinutes: 90,
 				deliverable: "Strategic roadmap delivered within 72 hours",
 				creditedTowardProject: true,
