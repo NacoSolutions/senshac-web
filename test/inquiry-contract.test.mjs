@@ -366,16 +366,14 @@ test("validates alternate-challenge timeline and investment fields when configur
 	assert.equal(missingBudget.error, "missing-field");
 });
 
-test("ContactForm keeps service preselection editable while honoring explicit locks", async () => {
+test("ContactForm keeps preselected services editable regardless of query parameters", async () => {
 	const { readFile } = await import("node:fs/promises");
 	const source = await readFile(
 		new URL("../src/components/ContactForm.astro", import.meta.url),
 		"utf8",
 	);
-	assert.match(source, /lockedParam === "service"/);
-	assert.match(source, /name="locked" value="service"/);
-	assert.match(source, /disabled=\{serviceLocked\}/);
-	assert.match(source, /data-service-locked=\{serviceLocked \? "true" : undefined\}/);
+	assert.doesNotMatch(source, /lockedParam|serviceLocked|name="locked"|data-service-locked|disabled=\{serviceLocked\}/);
+	assert.match(source, /<select id="desired-service" name="service" class=/);
 	assert.match(source, /option\.disabled = Boolean\(allowed && !allowed\.includes\(option\.value\)\)/);
 	assert.match(source, /allowed\.includes\(service\.value\)/);
 });
