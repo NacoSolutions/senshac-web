@@ -32,15 +32,15 @@ const items = itemList ?? [];
         <RichText content={intro} />
       </div>
     )}
-    <div class="border-t border-[#111]">
+    <div class="border-t border-[#111]" data-editorial-accordion>
       {items.map((item, index) => (
         <details class="border-b border-[#111] group" open={item.open}>
           <summary class="grid grid-cols-[3rem_1fr_1.5rem] items-start gap-4 py-6 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
             <span data-tina-field={tinaField(tinaData.items[index], 'number')} class="text-[0.85rem]">{item.number}</span>
             <span data-tina-field={tinaField(tinaData.items[index], 'title')} class="text-[clamp(1.15rem,2.3vw,2rem)] font-medium leading-[1.05] uppercase">{item.title}</span>
-            <span class="relative w-4 h-4 flex items-center justify-center mt-1 before:absolute before:w-4 before:h-[1px] before:bg-current before:content-empty before:transition-transform before:duration-150 after:absolute after:w-4 after:h-[1px] after:bg-current after:content-empty after:transition-transform after:duration-150 after:rotate-90 group-open:after:rotate-0" aria-hidden="true"></span>
+            <span class="relative w-4 h-4 flex items-center justify-center mt-1 transition-transform duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-open:rotate-45 before:absolute before:w-4 before:h-[1px] before:bg-current before:content-empty after:absolute after:w-4 after:h-[1px] after:bg-current after:content-empty after:rotate-90" aria-hidden="true"></span>
           </summary>
-          <div class="max-w-[53rem] px-4 pb-10 pl-16">
+          <div class="max-w-[53rem] px-4 pb-10 pl-16" data-accordion-content>
             <div>
             {item.summary && <p data-tina-field={tinaField(tinaData.items[index], 'summary')} class="editorial-body">{item.summary}</p>}
               {item.details && item.details.length > 0 && (
@@ -60,3 +60,88 @@ const items = itemList ?? [];
     </div>
   </div>
 </section>
+
+<script is:inline>
+  (() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const accordions = document.querySelectorAll('[data-editorial-accordion] details');
+
+    for (const details of accordions) {
+      if (details.dataset.accordionBound === 'true') continue;
+      details.dataset.accordionBound = 'true';
+
+      const summary = details.querySelector('summary');
+      const content = details.querySelector('[data-accordion-content]');
+      if (!summary || !content) continue;
+
+      let activeAnimation = null;
+
+      summary.addEventListener('click', (event) => {
+        if (prefersReducedMotion.matches) return;
+
+        event.preventDefault();
+
+        if (activeAnimation) {
+          activeAnimation.cancel();
+          activeAnimation = null;
+        }
+
+        const isOpening = !details.open;
+
+        if (isOpening) {
+          details.open = true;
+          const endHeight = content.scrollHeight;
+          content.style.overflow = 'hidden';
+
+          activeAnimation = content.animate(
+            [
+              { height: '0px', opacity: 0 },
+              { height: `${endHeight}px`, opacity: 1 },
+            ],
+            {
+              duration: 320,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            },
+          );
+
+          activeAnimation.onfinish = () => {
+            content.style.height = '';
+            content.style.overflow = '';
+            activeAnimation = null;
+          };
+          activeAnimation.oncancel = () => {
+            content.style.height = '';
+            content.style.overflow = '';
+            activeAnimation = null;
+          };
+        } else {
+          const startHeight = content.scrollHeight;
+          content.style.overflow = 'hidden';
+
+          activeAnimation = content.animate(
+            [
+              { height: `${startHeight}px`, opacity: 1 },
+              { height: '0px', opacity: 0 },
+            ],
+            {
+              duration: 260,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            },
+          );
+
+          activeAnimation.onfinish = () => {
+            details.open = false;
+            content.style.height = '';
+            content.style.overflow = '';
+            activeAnimation = null;
+          };
+          activeAnimation.oncancel = () => {
+            content.style.height = '';
+            content.style.overflow = '';
+            activeAnimation = null;
+          };
+        }
+      });
+    }
+  })();
+</script>

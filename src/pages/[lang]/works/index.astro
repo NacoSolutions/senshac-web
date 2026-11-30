@@ -1108,14 +1108,14 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
 
 .works-index__carousel-dot {
   position: relative;
-  width: 0.4rem;
-  height: 0.4rem;
+  width: 6px;
+  height: 6px;
   padding: 0;
   border: 0;
-  border-radius: 9999px;
+  border-radius: 999px;
   background: rgba(255, 255, 255, 0.48);
   cursor: pointer;
-  transition: width 220ms ease, background-color 220ms ease;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
 }
 
 .works-index__carousel-dot::after {
@@ -1125,7 +1125,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
 }
 
 .works-index__carousel-dot[aria-current="true"] {
-  width: 1.15rem;
+  width: 18px;
   background: rgba(255, 255, 255, 0.96);
 }
 
@@ -1245,6 +1245,31 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
 .works-index__surface:focus-visible .works-index__badge,
 .works-index__surface:focus-within .works-index__badge {
   opacity: 0;
+}
+
+@media (hover: hover) {
+  .works-index__card img,
+  .works-index__card video {
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .works-index__card:hover img,
+  .works-index__card:hover video {
+    transform: scale(1.02);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .works-index__carousel-dot,
+  .works-index__card img,
+  .works-index__card video {
+    transition: none;
+  }
+
+  .works-index__card:hover img,
+  .works-index__card:hover video {
+    transform: none;
+  }
 }
 
 @media (hover: none) {
