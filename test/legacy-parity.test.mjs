@@ -56,7 +56,6 @@ const legacyMarkers = [
 	"site.contact, 'phone'",
 	"site.socialLinks, index",
 	"t.nav, 'social'",
-	"t.nav, 'menu'",
 	"t.footer, 'privacy'",
 	"t.footer, 'legal'",
 	'attributions[index], "label"',
