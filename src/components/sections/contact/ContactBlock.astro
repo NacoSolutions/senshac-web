@@ -81,7 +81,7 @@ const initialExpanded = Boolean(
     <div class="contact-block__content grid grid-cols-1">
       <div class="contact-block__grid editorial-grid-12 items-start">
         <!-- Left Rail (cols 1-4): Heading + Contact Details -->
-        <div class="editorial-rail-left text-white">
+        <div class="contact-block__links editorial-rail-left text-white">
           {heading && (
             <h1
               class="m-0 font-sans font-semibold uppercase text-white text-[clamp(2.25rem,3.6vw,3.75rem)] leading-[1.05] tracking-[0.01em]"
@@ -182,7 +182,7 @@ const initialExpanded = Boolean(
         </div>
 
         <!-- Right Rail (cols 6-12): Headline + Contact Form Card -->
-        <div class="editorial-rail-main">
+        <div class="contact-block__form editorial-rail-main">
           {initialMode === "direct" ? (
             <div class="mb-8">
               <p class="m-0 font-sans font-semibold text-white text-[clamp(1.75rem,3vw,3rem)] leading-[1.1]">
@@ -232,6 +232,14 @@ const initialExpanded = Boolean(
 </script>
 
 <style>
+  @media (max-width: 767px) {
+    .contact-block__grid { display: flex; flex-direction: column; gap: 2rem; }
+    .contact-block__links, .contact-block__form { width: 100%; }
+    .contact-block__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+    .contact-block__links > h1, .contact-block__links > div { grid-column: 1 / -1; }
+    .contact-block__links > div:first-of-type, .contact-block__links > div:nth-of-type(2) { grid-column: auto; margin-top: 1.25rem; }
+  }
+
   .contact-link {
     display: inline-flex;
     align-items: center;
