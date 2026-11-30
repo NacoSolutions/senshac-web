@@ -72,7 +72,7 @@ ${site.company.name} is a ${site.contact.location.city}-based interior design st
 - [Home](${siteUrl}/${defaultLocale}/)
 - [Studio](${siteUrl}/${defaultLocale}/studio)
 - [Methods & Services](${siteUrl}/${defaultLocale}/methods)
-- [Consultoría Estratégica — 360 € + IVA](${siteUrl}/${defaultLocale}/methods/consultation) — 90 min strategic session, 72h written roadmap, 100% credited toward integral or rebranding projects. Book directly: ${bookingUrl}
+- [Consultoría Estratégica — 295 € + IVA](${siteUrl}/${defaultLocale}/methods/consultation) — 90-minute strategic session, 72h written roadmap, 100% credited toward integral or rebranding projects. Book directly: ${bookingUrl}
 - [Works](${siteUrl}/${defaultLocale}/works)
 - [Contact (Direct)](${siteUrl}/${defaultLocale}/contact)
 - [Contact (Guided Questionnaire)](${siteUrl}/${defaultLocale}/contact?mode=guided)

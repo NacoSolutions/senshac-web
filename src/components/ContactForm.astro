@@ -114,7 +114,7 @@ const invalidQuery =
 const serviceLocked = Boolean(
 	selectedService &&
 		!invalidQuery &&
-		(lockedParam === "service" || !requestedSituation),
+		lockedParam === "service",
 );
 const validSelection = Boolean(isGuidedMode && selectedPath && selectedServiceOption);
 const questions = requestedService === "other-challenge"
