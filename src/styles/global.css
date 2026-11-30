@@ -104,3 +104,58 @@ button[type="submit"] {
 	font-weight: 300;
 	border-radius: 60px;
 }
+
+/* Scroll-reveal entrances */
+html.has-reveal main section,
+html.has-reveal .works-index__card,
+html.has-reveal .contact-block__card {
+	opacity: 0;
+	transform: translateY(14px);
+	transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+		transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.has-reveal main section.is-revealed,
+html.has-reveal .works-index__card.is-revealed,
+html.has-reveal .contact-block__card.is-revealed {
+	opacity: 1;
+	transform: none;
+}
+
+/* Form feedback & banner fade-in */
+@keyframes senshacFadeSlideIn {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+#selection-change-feedback:not([hidden]),
+#inquiry-alert,
+#consultation-success:not([hidden]),
+#consultation-error:not([hidden]),
+#consultation-file-list:not([hidden]) {
+	animation: senshacFadeSlideIn 240ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html.has-reveal main section,
+	html.has-reveal .works-index__card,
+	html.has-reveal .contact-block__card {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
+
+	#selection-change-feedback:not([hidden]),
+	#inquiry-alert,
+	#consultation-success:not([hidden]),
+	#consultation-error:not([hidden]),
+	#consultation-file-list:not([hidden]) {
+		animation: none;
+	}
+}

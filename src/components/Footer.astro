@@ -238,6 +238,21 @@ const whatsappNumber = (
     height: 0.85rem;
     flex-shrink: 0;
     opacity: 0.78;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  a:hover .footer-arrow {
+    transform: translate(2px, -2px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .footer-arrow {
+      transition: none;
+    }
+
+    a:hover .footer-arrow {
+      transform: none;
+    }
   }
 
   .footer-star-link :global(.brand-mark--footer) {

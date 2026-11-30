@@ -163,7 +163,7 @@ export default defineConfig({
 
 		// Link
 		"editorial-link":
-			"inline-flex w-max items-center gap-[0.25em] mt-8 border-b border-current pb-[0.1em] text-[0.95rem] uppercase decoration-none no-underline hover:no-underline transition-opacity duration-200 hover:opacity-70 after:content-empty after:inline-block after:w-[1.1em] after:h-[1.1em] after:shrink-0 after:bg-current after:editorial-link-arrow-mask",
+			"inline-flex w-max items-center gap-[0.25em] mt-8 border-b border-current pb-[0.1em] text-[0.95rem] uppercase decoration-none no-underline hover:no-underline transition-opacity duration-200 hover:opacity-70 after:content-empty after:inline-block after:w-[1.1em] after:h-[1.1em] after:shrink-0 after:bg-current after:editorial-link-arrow-mask after:transition-transform after:duration-200 hover:after:translate-x-[2px] hover:after:-translate-y-[2px]",
 
 		// Common patterns
 		"flex-center": "flex items-center justify-center",
