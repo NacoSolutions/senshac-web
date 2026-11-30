@@ -113,6 +113,11 @@ const deferredFontScript = `window.addEventListener('load',()=>{const style=docu
 
     <style is:inline set:html={fontCss}></style>
     <script is:inline set:html={deferredFontScript}></script>
+    <script is:inline>
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('has-reveal');
+      }
+    </script>
     <link rel="stylesheet" href={typographyStyles} />
     <link rel="preload" href={globalStyles} as="style" onload="this.onload=null;this.rel='stylesheet'" />
     <noscript><link rel="stylesheet" href={globalStyles} /></noscript>
@@ -183,6 +188,35 @@ const deferredFontScript = `window.addEventListener('load',()=>{const style=docu
           }
         }
       }, true); // Use capture phase to run before Tina's listeners
+    </script>
+    <script is:inline data-cfasync="false">
+      (function () {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (!document.documentElement.classList.contains('has-reveal')) return;
+        var targets = document.querySelectorAll('main section, .works-index__card, .contact-block__card');
+        if (!targets.length) return;
+        if (!('IntersectionObserver' in window)) {
+          targets.forEach(function (el) { el.classList.add('is-revealed'); });
+          return;
+        }
+        var vh = window.innerHeight || document.documentElement.clientHeight;
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-revealed');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.06, rootMargin: '0px 0px -30px 0px' });
+        targets.forEach(function (el) {
+          var rect = el.getBoundingClientRect();
+          if (rect.top < vh && rect.bottom > 0) {
+            el.classList.add('is-revealed');
+          } else {
+            observer.observe(el);
+          }
+        });
+      })();
     </script>
   </body>
 </html>
