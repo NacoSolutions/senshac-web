@@ -42,27 +42,18 @@ const pageChrome = {
 			<div class="relative z-10 editorial-shell-wide w-full">
 				<div class="editorial-grid-12">
 					<div class="editorial-rail-main text-white">
-						<p class="not-found-eyebrow">404</p>
 						<h1 id="not-found-title" class="not-found-title" data-i18n="headline">
-							Este espacio no existe.
+							404 — Este espacio no existe.
 						</h1>
 						<p class="not-found-subtitle" data-i18n="subtitle">
 							La página que buscas se ha movido o no está disponible.
 						</p>
-						<nav class="not-found-actions" aria-label="Navegación principal">
-							<a href="/es" data-route="home">
-								<span data-i18n="homeLink">INICIO</span>
+						<div class="not-found-actions">
+							<a href="/" data-route="home">
+								<span data-i18n="homeLink">VOLVER AL INICIO</span>
 								<span aria-hidden="true">↗</span>
 							</a>
-							<a href="/es/works" data-route="works">
-								<span data-i18n="worksLink">PROYECTOS</span>
-								<span aria-hidden="true">↗</span>
-							</a>
-							<a href="/es/contact" data-route="contact">
-								<span data-i18n="contactLink">CONTACTO</span>
-								<span aria-hidden="true">↗</span>
-							</a>
-						</nav>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -74,28 +65,22 @@ const pageChrome = {
 			const copy = {
 				es: {
 					title: "404 | Sens*hac",
-					headline: "Este espacio no existe.",
+					headline: "404 — Este espacio no existe.",
 					subtitle: "La página que buscas se ha movido o no está disponible.",
-					homeLink: "INICIO",
-					worksLink: "PROYECTOS",
-					contactLink: "CONTACTO",
+					homeLink: "VOLVER AL INICIO",
 				},
 				ca: {
 					title: "404 | Sens*hac",
-					headline: "Aquest espai no existeix.",
+					headline: "404 — Aquest espai no existeix.",
 					subtitle: "La pàgina que cerques s'ha mogut o no està disponible.",
-					homeLink: "INICI",
-					worksLink: "PROJECTES",
-					contactLink: "CONTACTE",
+					homeLink: "TORNAR A L'INICI",
 				},
 				en: {
 					title: "404 | Sens*hac",
-					headline: "This space doesn't exist.",
+					headline: "404 — This space doesn't exist.",
 					subtitle:
 						"The page you are looking for has moved or is no longer available.",
-					homeLink: "HOME",
-					worksLink: "PROJECTS",
-					contactLink: "CONTACT",
+					homeLink: "BACK TO HOME",
 				},
 			};
 
@@ -117,25 +102,13 @@ const pageChrome = {
 			});
 
 			const homeAnchor = document.querySelector('a[data-route="home"]');
-			const worksAnchor = document.querySelector('a[data-route="works"]');
-			const contactAnchor = document.querySelector('a[data-route="contact"]');
-			if (homeAnchor) homeAnchor.setAttribute("href", `/${code}`);
-			if (worksAnchor) worksAnchor.setAttribute("href", `/${code}/works`);
-			if (contactAnchor) contactAnchor.setAttribute("href", `/${code}/contact`);
+			if (homeAnchor && pathMatch) {
+				homeAnchor.setAttribute("href", `/${code}/`);
+			}
 		})();
 	</script>
 
 	<style is:global>
-		.not-found-eyebrow {
-			margin: 0 0 1.25rem;
-			font-family: "Space Mono", monospace;
-			font-size: 0.78rem;
-			font-weight: 700;
-			letter-spacing: 0.14em;
-			text-transform: uppercase;
-			color: rgba(255, 255, 255, 0.78);
-		}
-
 		.not-found-title {
 			margin: 0;
 			font-family: "Jozsika", serif;

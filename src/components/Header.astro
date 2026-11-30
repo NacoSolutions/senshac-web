@@ -79,7 +79,10 @@ const languages = (site.locales || []).map((code: string | null) => ({
 }));
 
 const getLocalizedPath = (targetLang: string) => {
-	return currentPath.replace(`/${lang}`, `/${targetLang}`);
+	if (currentPath === `/${lang}` || currentPath.startsWith(`/${lang}/`)) {
+		return currentPath.replace(`/${lang}`, `/${targetLang}`);
+	}
+	return `/${targetLang}/`;
 };
 ---
 
