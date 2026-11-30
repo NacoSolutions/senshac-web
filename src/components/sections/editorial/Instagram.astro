@@ -277,6 +277,27 @@ const carouselSlides = (urls: string[]) =>
 )}
 
 <style>
+  @media (max-width: 47.999rem) {
+    [data-instagram-track]:not(.instagram-feed__track--carousel) {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      gap: 1rem;
+      scrollbar-width: none;
+    }
+
+    [data-instagram-track]:not(.instagram-feed__track--carousel)::-webkit-scrollbar {
+      display: none;
+    }
+
+    [data-instagram-track]:not(.instagram-feed__track--carousel) > .instagram-feed__item {
+      flex: 0 0 100%;
+      width: 100%;
+      scroll-snap-align: start;
+    }
+  }
+
   @media (min-width: 768px) {
     .instagram-feed__track--carousel > .instagram-feed__item {
       width: var(--desktop-w);
