@@ -137,7 +137,7 @@ test("questionnaire layout is responsive without changing form semantics", async
 			getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length,
 	);
 	expect(desktopColumns).toBe(2);
-	await expect(name).toHaveCSS("border-top-style", "solid");
+	await expect(name).toHaveCSS("border-bottom-style", "solid");
 
 	await name.focus();
 	await page.keyboard.press("Tab");

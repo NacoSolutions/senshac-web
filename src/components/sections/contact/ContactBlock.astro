@@ -34,6 +34,21 @@ const initialMode =
 	searchParams.has("package")
 		? "guided"
 		: "direct";
+const DIRECT_LEAD_COPY = {
+	es: {
+		lead: "Un gran negocio empieza con un buen espacio.",
+		intro: "Cuéntanos tu idea. Te escuchamos.",
+	},
+	ca: {
+		lead: "Un gran negoci comença amb un bon espai.",
+		intro: "Explica'ns la teva idea. T'escoltem.",
+	},
+	en: {
+		lead: "A great business starts with a great space.",
+		intro: "Tell us your idea. We are listening.",
+	},
+} as const;
+const directLead = DIRECT_LEAD_COPY[lang as keyof typeof DIRECT_LEAD_COPY] ?? DIRECT_LEAD_COPY.es;
 const initialExpanded = Boolean(
 	initialMode === "guided" &&
 		searchParams.get("situation") &&
@@ -168,13 +183,24 @@ const initialExpanded = Boolean(
 
         <!-- Right Rail (cols 6-12): Headline + Contact Form Card -->
         <div class="editorial-rail-main">
-          {subheading && (
-            <p
-              class="m-0 mb-8 font-sans font-semibold text-white text-[clamp(1.75rem,3vw,3rem)] leading-[1.1]"
-              data-tina-field={tinaField(tinaData, "subheading")}
-            >
-              {subheading}
-            </p>
+          {initialMode === "direct" ? (
+            <div class="mb-8">
+              <p class="m-0 font-sans font-semibold text-white text-[clamp(1.75rem,3vw,3rem)] leading-[1.1]">
+                {directLead.lead}
+              </p>
+              <p class="m-0 mt-2 text-white/90 text-lg md:text-xl">
+                {directLead.intro}
+              </p>
+            </div>
+          ) : (
+            subheading && (
+              <p
+                class="m-0 mb-8 font-sans font-semibold text-white text-[clamp(1.75rem,3vw,3rem)] leading-[1.1]"
+                data-tina-field={tinaField(tinaData, "subheading")}
+              >
+                {subheading}
+              </p>
+            )
           )}
 
           <div class="contact-block__card rounded-[2rem] bg-white/90 backdrop-blur-[6px] p-6 sm:p-8 lg:p-10 text-black shadow-sm">
