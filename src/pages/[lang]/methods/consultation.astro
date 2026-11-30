@@ -605,7 +605,6 @@ const copy = content[lang];
 		</section>
 	</main>
 
-	<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 	<script is:inline>
 		(() => {
 			const form = document.getElementById("consultation-form");
@@ -639,29 +638,55 @@ const copy = content[lang];
 			}
 
 			if (!form) return;
+			let turnstilePromise = null;
+			const loadTurnstileScript = () => {
+				if (window.turnstile) return Promise.resolve(window.turnstile);
+				if (turnstilePromise) return turnstilePromise;
+				turnstilePromise = new Promise((resolve) => {
+					const script = document.createElement("script");
+					script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+					script.async = true;
+					script.defer = true;
+					script.addEventListener("load", () => resolve(window.turnstile || null), { once: true });
+					script.addEventListener("error", () => resolve(null), { once: true });
+					document.head.appendChild(script);
+				});
+				return turnstilePromise;
+			};
+			form.addEventListener("focusin", () => { void loadTurnstileScript(); }, { once: true });
+			form.addEventListener("pointerdown", () => { void loadTurnstileScript(); }, { once: true });
+
 			let widgetId;
 			form.addEventListener("submit", (event) => {
 				const token = document.getElementById("consultation-turnstile-response");
 				if (!token || token.value) return;
 				const container = form.querySelector(".cf-turnstile");
-				if (!window.turnstile || !container) return;
+				if (!container) return;
 				event.preventDefault();
-				if (widgetId === undefined) {
-					widgetId = window.turnstile.render(container, {
-						sitekey: container.dataset.sitekey,
-						size: "invisible",
-						callback: (response) => {
-							token.value = response;
-							form.requestSubmit();
-						},
-						"error-callback": () => {
-							const url = new URL(window.location.href);
-							url.searchParams.set("contact_error", "turnstileFailed");
-							window.location.assign(url);
-						},
-					});
+				const runTurnstile = (turnstile) => {
+					if (!turnstile) return;
+					if (widgetId === undefined) {
+						widgetId = turnstile.render(container, {
+							sitekey: container.dataset.sitekey,
+							size: "invisible",
+							callback: (response) => {
+								token.value = response;
+								form.requestSubmit();
+							},
+							"error-callback": () => {
+								const url = new URL(window.location.href);
+								url.searchParams.set("contact_error", "turnstileFailed");
+								window.location.assign(url);
+							},
+						});
+					}
+					turnstile.execute(widgetId);
+				};
+				if (window.turnstile) {
+					runTurnstile(window.turnstile);
+				} else {
+					void loadTurnstileScript().then(runTurnstile);
 				}
-				window.turnstile.execute(widgetId);
 			});
 		})();
 	</script>
