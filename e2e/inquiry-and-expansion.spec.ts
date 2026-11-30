@@ -137,24 +137,29 @@ test("the two inquiry selectors prefill, filter services, and adapt the question
 	);
 });
 
-test("service CTAs lock the preselected service across the dynamic questionnaire", async ({
+test("preselected service stays editable and incompatible situations clear it", async ({
 	page,
 }) => {
-	await page.goto("/es/contact?service=decorative-restyling");
+	await page.goto("/es/contact?service=strategic-consultation&locked=service");
 	const situation = page.getByLabel("¿Cuál es la situación de tu negocio?");
 	const service = page.getByLabel("¿Qué alcance de servicio necesitas?");
-	await expect(service).toHaveValue("decorative-restyling");
-	await expect(service).toBeDisabled();
-	await situation.selectOption("first-space");
-	await expect(page).toHaveURL(
-		/situation=first-space&service=decorative-restyling&locked=service/,
-	);
-	await expect(service).toBeDisabled();
+	await expect(service).toHaveValue("strategic-consultation");
+	await expect(service).toBeEnabled();
+	await situation.selectOption("growth");
+	await expect(service).toHaveValue("");
+	await expect(page.locator("#selection-change-feedback")).toBeVisible();
+	await expect(
+		service.locator('option[value="strategic-consultation"]'),
+	).toHaveJSProperty("disabled", true);
+	await service.selectOption("other-challenge");
 	await expect(page.locator("#contact-form")).toBeVisible();
 	await expect(page.locator(".contact-block")).toHaveAttribute(
 		"data-form-expanded",
 		"true",
 	);
+	await expect(service).toBeEnabled();
+	await expect(page.locator('#contact-form input[name="businessSituation"]')).toHaveValue("growth");
+	await expect(page.locator('#contact-form input[name="desiredService"]')).toHaveValue("other-challenge");
 });
 
 test("direct contact page shows short form by default and switches to guided mode", async ({
