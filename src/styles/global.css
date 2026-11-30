@@ -110,9 +110,9 @@ html.has-reveal main section,
 html.has-reveal .works-index__card,
 html.has-reveal .contact-block__card {
 	opacity: 0;
-	transform: translateY(14px);
-	transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-		transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+	transform: translateY(24px);
+	transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+		transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html.has-reveal main section.is-revealed,
@@ -139,7 +139,7 @@ html.has-reveal .contact-block__card.is-revealed {
 #consultation-success:not([hidden]),
 #consultation-error:not([hidden]),
 #consultation-file-list:not([hidden]) {
-	animation: senshacFadeSlideIn 240ms ease-out;
+	animation: senshacFadeSlideIn 360ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
