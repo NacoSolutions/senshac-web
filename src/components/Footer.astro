@@ -43,7 +43,6 @@ const t = propTranslations ?? (await getTranslations(lang));
 const site = (propSiteData ?? (await getSiteConfig())) as any;
 const footerData = t.footer as any;
 const footerLinks = footerData.links || [];
-const menuLinks = footerLinks.filter((link: { href: string }) => !link.href.endsWith("/contact"));
 const contactLinkIndex = footerLinks.findIndex((link: { href: string }) => link.href.endsWith("/contact"));
 const contactLink = footerLinks[contactLinkIndex];
 const attributions = footerData.attributions || [];
@@ -69,26 +68,6 @@ const whatsappNumber = (
 >
   <div class="editorial-shell pt-16 pb-12 font-sans text-sm leading-tight">
     <div class="grid grid-cols-1 items-start gap-x-6 gap-y-8 md:grid-cols-12">
-      <div class="md:col-span-2">
-        <h2 class="mb-2 font-sans text-sm font-bold uppercase leading-tight" data-tina-field={tinaField(t.nav, 'menu')}>{t.nav.menu}</h2>
-        <ul class="m-0 list-none space-y-1 p-0">
-          {menuLinks.map((link: { href: string; label: string }) => {
-            const index = footerLinks.indexOf(link);
-            return (
-              <li>
-                <a
-                  href={link.href}
-                  class="text-current hover:opacity-70 transition-opacity"
-                  data-tina-field={tinaField(footerLinks[index], "href")}
-                >
-                  <span data-tina-field={tinaField(footerLinks[index], "label")}>{link.label}</span>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-
       <div class="md:col-span-2">
         <h2 class="mb-2 font-sans text-sm font-bold uppercase leading-tight" data-tina-field={tinaField(t.nav, 'social')}>{t.nav.social}</h2>
         <ul class="footer-list m-0 list-none p-0">

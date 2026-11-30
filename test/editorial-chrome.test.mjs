@@ -31,8 +31,6 @@ test("footer uses a 12-column responsive grid and keeps text links and editable 
 	assert.match(footer, /grid grid-cols-1[^"]*md:grid-cols-12/);
 	assert.match(footer, /md:col-span-6/);
 	assert.match(footer, /font-sans text-sm font-bold uppercase/);
-	assert.match(footer, /footerLinks\.filter/);
-	assert.match(footer, /footerLinks\.indexOf\(link\)/);
 	assert.match(footer, /contactLink/);
 	assert.match(footer, /socialLinks\.map/);
 	assert.match(footer, /\{link\.name\}/);
