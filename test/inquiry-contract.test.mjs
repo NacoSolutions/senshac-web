@@ -366,16 +366,30 @@ test("validates alternate-challenge timeline and investment fields when configur
 	assert.equal(missingBudget.error, "missing-field");
 });
 
-test("ContactForm locks the preselected service when entering from a service CTA", async () => {
+test("ContactForm keeps preselected services editable regardless of query parameters", async () => {
 	const { readFile } = await import("node:fs/promises");
 	const source = await readFile(
 		new URL("../src/components/ContactForm.astro", import.meta.url),
 		"utf8",
 	);
-	assert.match(source, /const serviceLocked = Boolean\(/);
-	assert.match(source, /name="locked" value="service"/);
-	assert.match(source, /disabled=\{serviceLocked\}/);
-	assert.match(source, /data-service-locked=\{serviceLocked \? "true" : undefined\}/);
+	assert.doesNotMatch(source, /lockedParam|serviceLocked|name="locked"|data-service-locked|disabled=\{serviceLocked\}/);
+	assert.match(source, /<select id="desired-service" name="service" class=/);
+	assert.match(source, /option\.disabled = Boolean\(allowed && !allowed\.includes\(option\.value\)\)/);
+	assert.match(source, /allowed\.includes\(service\.value\)/);
+});
+
+test("strategic consultation copy uses the updated price and 90-minute duration in all locales", async () => {
+	const { readFile } = await import("node:fs/promises");
+	const source = await readFile(
+		new URL("../src/pages/[lang]/methods/consultation.astro", import.meta.url),
+		"utf8",
+	);
+	assert.equal((source.match(/295 € \+ IVA/g) ?? []).length >= 6, true);
+	assert.equal((source.match(/€295 \+ VAT/g) ?? []).length >= 3, true);
+	assert.equal((source.match(/90 minutos/g) ?? []).length >= 3, true);
+	assert.equal((source.match(/90 minutes/g) ?? []).length >= 1, true);
+	assert.doesNotMatch(source, /360 € \+ IVA|€360 \+ VAT|2 h strategic session|Sessió estratègica de 2 h|Sesión estratégica de 2 h/);
+	assert.match(source, /border-bottom: 1px solid #555/);
 });
 
 function validConsultationEntries(overrides = {}) {

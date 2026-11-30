@@ -216,7 +216,7 @@ export const GET: APIRoute = async () => {
 					lang: "en",
 					service: "strategic-consultation",
 					message:
-						"Interested in the 90-minute Consultoría Estratégica (360 EUR + IVA) before signing a lease.",
+						"Interested in the 90-minute Consultoría Estratégica (295 EUR + VAT) before signing a lease.",
 				},
 			},
 		},

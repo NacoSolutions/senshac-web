@@ -200,7 +200,7 @@ ${site.company.name} is a ${site.contact.location.city}-based interior design st
 ## Strategic Consultation
 
 - Page: ${siteUrl}/${defaultLocale}/methods/consultation
-- Offering: Consultoría Estratégica — 360 € + IVA
+- Offering: Consultoría Estratégica — 295 € + IVA
 - Format: 90-minute strategic session + written strategic roadmap delivered within 72 hours
 - Credit: 100% credited toward integral or rebranding projects if hired afterwards
 - Direct Booking URLs:
