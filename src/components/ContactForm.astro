@@ -164,11 +164,7 @@ const serializedClientConfig = JSON.stringify(clientConfig).replace(/</g, "\\u00
 ) : !isGuidedMode ? (
 	<div id="contact-form-container" class="contact-form contact-form--direct" data-contact-mode="direct">
 		{feedback && <p class="mb-6 border border-red-300 p-4 text-red-900" role="alert" data-tina-field={tinaField(f, inquiryError ?? "error")}>{feedback}</p>}
-		<div class="mb-6 space-y-1.5">
-			<h2 class="m-0 text-2xl font-semibold leading-tight">{directCopy.lead}</h2>
-			<p class="m-0 text-base text-gray-700">{directCopy.intro}</p>
-		</div>
-		<form id="direct-contact-form" class="mt-6 space-y-5" action={`/${lang}/api/contact`} method="POST">
+		<form id="direct-contact-form" class="space-y-5" action={`/${lang}/api/contact`} method="POST">
 			<input type="hidden" name="mode" value="direct" />
 			<div class="cf-turnstile" data-sitekey={siteKey} data-size="invisible"></div>
 			<label class="contact-form__field text-sm font-medium" data-tina-field={tinaField(f, "name")}>
@@ -790,11 +786,12 @@ const serializedClientConfig = JSON.stringify(clientConfig).replace(/</g, "\\u00
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
-    min-height: 3.25rem;
+    min-height: 2.5rem;
     margin: 0;
-    border: 1px solid #777;
-    border-radius: 0.25rem;
-    padding: 0.75rem 1rem;
+    border: 0;
+    border-bottom: 1px solid #555;
+    border-radius: 0;
+    padding: 0.5rem 0;
     background: transparent;
     color: inherit;
     font: inherit;
@@ -802,18 +799,33 @@ const serializedClientConfig = JSON.stringify(clientConfig).replace(/</g, "\\u00
     line-height: 1.4;
   }
 
+  .contact-form :global(select.contact-form__control) {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 1.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.25rem center;
+    background-size: 1rem 1rem;
+  }
+
   .contact-form :global(textarea.contact-form__control) {
-    min-height: 8rem;
+    min-height: 6rem;
     resize: vertical;
   }
 
   .contact-form :global(input[type="file"].contact-form__control) {
     min-height: auto;
-    padding: 0.75rem;
+    padding: 0.5rem 0;
+  }
+
+  .contact-form :global(.contact-form__control:focus) {
+    border-bottom-color: #000;
+    outline: none;
   }
 
   .contact-form :global(.contact-form__control:focus-visible) {
-    border-color: currentColor;
+    border-bottom-color: #000;
     outline: 2px solid currentColor;
     outline-offset: 2px;
   }
