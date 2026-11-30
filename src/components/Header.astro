@@ -117,13 +117,13 @@ const getLocalizedPath = (targetLang: string) => {
         <BrandMark kind="wordmark" size="header" />
       </a>
 
-      <ul class="order-3 flex w-full list-none items-center justify-between gap-4 overflow-x-auto p-0 sm:gap-6 lg:order-2 lg:col-[6/11] lg:row-start-1 lg:w-full lg:justify-between lg:gap-6 lg:overflow-visible">
+      <ul class="order-3 flex w-full list-none items-center justify-between gap-3 overflow-x-auto p-0 text-[11px] sm:gap-6 sm:text-xs lg:order-2 lg:col-[6/11] lg:row-start-1 lg:w-full lg:justify-between lg:gap-6 lg:overflow-visible">
         {navItems.map((item: any, index: number) => (
           <li>
             <a
               href={item.href}
               class:list={[
-                "whitespace-nowrap text-xs uppercase tracking-[0.06em] transition-colors lg:text-sm lg:tracking-[0.1em]",
+                "whitespace-nowrap text-[11px] uppercase tracking-[0.06em] transition-colors sm:text-xs lg:text-sm lg:tracking-[0.1em]",
                 currentPath.startsWith(item.href) && "font-medium",
               ]}
               x-bind:class={`appearance === '${scrollingAppearance}' ? '${controlAppearance(scrollingAppearance)}' : '${controlAppearance(finalAppearance)}'`}
