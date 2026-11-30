@@ -710,7 +710,7 @@ const serializedClientConfig = JSON.stringify(clientConfig).replace(/</g, "\\u00
 
 		const updateServiceOptions = (isUserChange) => {
 			const active = Array.from(situation.options).find((option) => option.value === situation.value);
-			const allowed = active ? JSON.parse(active.dataset.serviceIds || '[]') : null;
+			const allowed = active?.value ? JSON.parse(active.dataset.serviceIds || '[]') : null;
 			const selected = service.value;
 			for (const option of service.options) {
 				if (!option.value) continue;

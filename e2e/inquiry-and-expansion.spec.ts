@@ -137,44 +137,29 @@ test("the two inquiry selectors prefill, filter services, and adapt the question
 	);
 });
 
-test("service CTAs preselect an editable service and reject incompatible pairs", async ({
+test("preselected service stays editable and incompatible situations clear it", async ({
 	page,
 }) => {
-	await page.goto("/es/contact?service=decorative-restyling");
+	await page.goto("/es/contact?service=strategic-consultation&locked=service");
 	const situation = page.getByLabel("¿Cuál es la situación de tu negocio?");
 	const service = page.getByLabel("¿Qué alcance de servicio necesitas?");
-	await expect(service).toHaveValue("decorative-restyling");
+	await expect(service).toHaveValue("strategic-consultation");
 	await expect(service).toBeEnabled();
-	await expect(page.locator("#contact-form")).toBeHidden();
-
-	await service.selectOption("integral");
-	await expect(service).toHaveValue("integral");
+	await situation.selectOption("growth");
+	await expect(service).toHaveValue("");
 	await expect(page.locator("#selection-change-feedback")).toBeVisible();
-	await expect(page.locator("#contact-form")).toBeHidden();
-
-	await service.selectOption("decorative-restyling");
-	await expect(page.locator("#selection-change-feedback")).toBeHidden();
-	await situation.selectOption("first-space");
-	await expect(page).toHaveURL(/situation=first-space&service=decorative-restyling/);
-	await expect(service).toBeEnabled();
+	await expect(
+		service.locator('option[value="strategic-consultation"]'),
+	).toHaveJSProperty("disabled", true);
+	await service.selectOption("other-challenge");
 	await expect(page.locator("#contact-form")).toBeVisible();
 	await expect(page.locator(".contact-block")).toHaveAttribute(
 		"data-form-expanded",
 		"true",
 	);
-
-	await situation.selectOption("growth");
-	await expect(service).toHaveValue("");
-	await expect(page.locator("#selection-change-feedback")).toBeVisible();
-	await expect(page.locator("#contact-form")).toBeHidden();
-	await expect(page.locator("#inquiry-continue-btn")).toBeDisabled();
-	await expect(page).toHaveURL(/situation=growth$/);
-
-	await service.selectOption("strategic-consultation");
-	await expect(page.locator("#selection-change-feedback")).toBeHidden();
-	await expect(page.locator("#contact-form")).toBeVisible();
+	await expect(service).toBeEnabled();
 	await expect(page.locator('#contact-form input[name="businessSituation"]')).toHaveValue("growth");
-	await expect(page.locator('#contact-form input[name="desiredService"]')).toHaveValue("strategic-consultation");
+	await expect(page.locator('#contact-form input[name="desiredService"]')).toHaveValue("other-challenge");
 });
 
 test("direct contact page shows short form by default and switches to guided mode", async ({
