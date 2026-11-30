@@ -153,3 +153,20 @@ test("questionnaire layout is responsive without changing form semantics", async
 	);
 	expect(mobileColumns).toBe(1);
 });
+
+test("contact links use two columns on mobile and retain desktop rail layout", async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/es/contact");
+	const details = page.locator(".contact-block__details");
+	await expect(details).toBeVisible();
+	await expect(details).toHaveCSS("display", "grid");
+	const mobileColumns = await details.evaluate((element) =>
+		getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length,
+	);
+	expect(mobileColumns).toBe(2);
+	await expect(details.getByRole("link", { name: /Sens\*hac/ })).toBeVisible();
+
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.reload();
+	await expect(details).not.toHaveCSS("display", "grid");
+});
