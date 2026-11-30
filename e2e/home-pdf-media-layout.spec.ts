@@ -28,7 +28,7 @@ test("Home carousel headers and RUDE feature follow the PDF image layout", async
   expect(header.topInset).toBeGreaterThan(0);
   expect(header.borderBottom).toBe("1px");
   expect(header.borderTop).toBe("0px");
-  expect(header.headerBackground).toBe("none");
+  expect(header.headerBackground).toContain("linear-gradient");
   expect(header.smokeBackground).toBe("none");
   const rude = page.locator('.home-page [data-block-template="showcase"] [data-showcase-items].rude-feature');
   await expect(rude.locator(":scope > *")).toHaveCount(2);
