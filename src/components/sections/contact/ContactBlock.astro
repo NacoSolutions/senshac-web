@@ -91,7 +91,7 @@ const initialExpanded = Boolean(
             </h1>
           )}
 
-          <div class="mt-10 md:mt-16 flex flex-col items-start gap-2.5 font-sans font-semibold text-white text-[clamp(1.125rem,1.6vw,1.625rem)] leading-[1.35]">
+          <div class="contact-block__links mt-10 md:mt-16 grid grid-cols-2 md:flex md:flex-col items-start gap-x-4 gap-y-2.5 font-sans font-semibold text-white text-[clamp(1.125rem,1.6vw,1.625rem)] leading-[1.35]">
             {site.contact?.email && (
               <a
                 href={`mailto:${site.contact.email}`}
@@ -137,7 +137,7 @@ const initialExpanded = Boolean(
           </div>
 
           {socialLinks.length > 0 && (
-            <div class="mt-8 md:mt-10 flex flex-col items-start gap-2 font-sans font-medium text-white/90 text-[clamp(1rem,1.25vw,1.25rem)] leading-[1.35]">
+            <div class="contact-block__social mt-8 md:mt-10 grid grid-cols-2 md:flex md:flex-col items-start gap-x-4 gap-y-2 font-sans font-medium text-white/90 text-[clamp(1rem,1.25vw,1.25rem)] leading-[1.35]">
               {socialLinks.map((link: any, index: number) => {
                 const socialKey = link?.name?.toLowerCase() ?? "";
                 return (
