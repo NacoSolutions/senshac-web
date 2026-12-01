@@ -30,7 +30,7 @@ const isPairedStudioMedia = (block: any) => block === missionSketch || block ===
 ---
 
 <Base title={title} description={description} lang={lang} schema="LocalBusiness" pageChrome={chrome} pageSource={{ collection: "about", relativePath: `${lang}/about.json`, chromePath: "chrome" }} aot>
-  <TinaIsland name="about" wrapper={{ tag: "main" }} params={{ relativePath: `${lang}/about.json` }} primary>
+  <TinaIsland name="about" wrapper={{ tag: "div" }} params={{ relativePath: `${lang}/about.json` }} primary>
     <main id="main" class="studio-page">
       <div class="min-h-screen pt-24 pb-16">
         {studioBlocks.map((block: any, index: number) => {

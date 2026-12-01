@@ -65,15 +65,11 @@ export function registerAlpineComponents(Alpine: AlpineType) {
 		},
 
 		next() {
-			if (this.total <= 1) return;
-			const nextIndex = this.current === this.total - 1 ? 0 : this.current + 1;
-			this.goTo(nextIndex, "right");
+			if (this.current < this.total - 1) this.goTo(this.current + 1, "right");
 		},
 
 		prev() {
-			if (this.total <= 1) return;
-			const prevIndex = this.current === 0 ? this.total - 1 : this.current - 1;
-			this.goTo(prevIndex, "left");
+			if (this.current > 0) this.goTo(this.current - 1, "left");
 		},
 
 		goToTarget(index: number) {

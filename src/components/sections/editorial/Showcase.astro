@@ -467,8 +467,10 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
   }
 
   .showcase-project-carousel__controls button {
-    width: 1.5rem;
-    height: 1.5rem;
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
     border: 0;
     background: transparent;
     color: inherit;
@@ -501,7 +503,7 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
   }
 
   .showcase-project-carousel__controls button:disabled {
-    opacity: 0.35;
+    color: #9ca3af;
     cursor: not-allowed;
   }
 

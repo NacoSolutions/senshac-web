@@ -45,6 +45,11 @@ const lang = Astro.url.pathname.split("/")[1] || "es";
 const translations = await getTranslations(lang);
 const previousSlideLabel = translations.accessibility.previousSlide;
 const nextSlideLabel = translations.accessibility.nextSlide;
+const videoLabels = lang === "en"
+  ? { play: "Play video", pause: "Pause video" }
+  : lang === "ca"
+    ? { play: "Reprodueix el vídeo", pause: "Pausa el vídeo" }
+    : { play: "Reproducir vídeo", pause: "Pausar vídeo" };
 const imageVariant = (url: string | undefined, width: number) =>
 	url?.replace(
 		/\/(?:320|412|480|640|768|1024|1200|1280|1920)\.webp$/,
@@ -156,18 +161,20 @@ const carouselSlides = (urls: string[]) =>
             )}
             {post.media_type === 'CAROUSEL_ALBUM' && (
               <button
-                class="absolute bottom-4 right-4 z-20 text-white opacity-0 group-hover:opacity-100 transition-opacity p-2 bg-black/50 hover:bg-black/70 rounded-full"
+                class="absolute bottom-4 right-4 z-20 text-white transition-colors p-3 bg-black/60 hover:bg-black/80 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
                 @click.prevent="playing = !playing"
-                aria-label="Pause video"
-                :aria-label="playing ? 'Pause video' : 'Play video'"
+                aria-label={videoLabels.pause}
+                :aria-label={`playing ? '${videoLabels.pause}' : '${videoLabels.play}'`}
               >
                 <span :class="playing ? 'i-lucide-pause' : 'i-lucide-play'" class="block w-4 h-4"></span>
               </button>
             )}
             {post.media_type === 'VIDEO' && (
               <button
-                class="novedades-video-toggle absolute bottom-4 right-4 z-20 text-white opacity-0 group-hover:opacity-100 transition-opacity p-2 bg-black/50 hover:bg-black/70 rounded-full"
-                aria-label="Pause video"
+                class="novedades-video-toggle absolute bottom-4 right-4 z-20 text-white transition-colors p-3 bg-black/60 hover:bg-black/80 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
+                aria-label={videoLabels.pause}
+                data-play-label={videoLabels.play}
+                data-pause-label={videoLabels.pause}
               >
                 <span class="i-lucide-pause block w-4 h-4"></span>
               </button>
@@ -177,8 +184,8 @@ const carouselSlides = (urls: string[]) =>
       </div>
       {isCarousel && (
         <div class="instagram-carousel__controls flex justify-center gap-2 pt-2">
-          <button type="button" aria-label={previousSlideLabel} class="grid h-6 w-6 place-items-center border-0 bg-transparent text-inherit disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2" x-bind:disabled="!canGoBack" x-on:click="move(-1)"><span class="i-lucide-arrow-left h-4 w-4" aria-hidden="true" /></button>
-          <button type="button" aria-label={nextSlideLabel} class="grid h-6 w-6 place-items-center border-0 bg-transparent text-inherit disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2" x-bind:disabled="!canGoForward" x-on:click="move(1)"><span class="i-lucide-arrow-right h-4 w-4" aria-hidden="true" /></button>
+          <button type="button" aria-label={previousSlideLabel} class="grid h-11 w-11 place-items-center border-0 bg-transparent text-black disabled:text-gray-400 focus-visible:outline-2 focus-visible:outline-offset-2" x-bind:disabled="!canGoBack" x-on:click="move(-1)"><span class="i-lucide-arrow-left h-5 w-5" aria-hidden="true" /></button>
+          <button type="button" aria-label={nextSlideLabel} class="grid h-11 w-11 place-items-center border-0 bg-transparent text-black disabled:text-gray-400 focus-visible:outline-2 focus-visible:outline-offset-2" x-bind:disabled="!canGoForward" x-on:click="move(1)"><span class="i-lucide-arrow-right h-5 w-5" aria-hidden="true" /></button>
         </div>
       )}
     </div>
@@ -251,7 +258,7 @@ const carouselSlides = (urls: string[]) =>
         observer.observe(video);
       });
 
-      document.querySelectorAll(".novedades-video-toggle").forEach(btn => {
+      document.querySelectorAll<HTMLButtonElement>(".novedades-video-toggle").forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.preventDefault();
           const container = btn.closest('.group');
@@ -263,12 +270,12 @@ const carouselSlides = (urls: string[]) =>
             video.play();
             video.dataset.pausedManually = 'false';
             icon?.classList.replace('i-lucide-play', 'i-lucide-pause');
-            btn.setAttribute('aria-label', 'Pause video');
+            btn.setAttribute('aria-label', btn.dataset.pauseLabel || 'Pausar vídeo');
           } else {
             video.pause();
             video.dataset.pausedManually = 'true';
             icon?.classList.replace('i-lucide-pause', 'i-lucide-play');
-            btn.setAttribute('aria-label', 'Play video');
+            btn.setAttribute('aria-label', btn.dataset.playLabel || 'Reproducir vídeo');
           }
         });
       });
