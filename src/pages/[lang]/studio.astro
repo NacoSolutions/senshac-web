@@ -8,6 +8,9 @@ import BlocksRenderer from "../../components/BlocksRenderer.astro";
 // src/pages/[lang]/studio.astro
 import Base from "../../layouts/Base.astro";
 import TinaIsland from "@tinacms/astro/TinaIsland.astro";
+import { getSiteConfig } from "../../utils/site-config";
+
+const site = await getSiteConfig();
 
 const { lang } = Astro.params;
 
@@ -31,7 +34,7 @@ const isPairedStudioMedia = (block: any) => block === missionSketch || block ===
 
 <Base title={title} description={description} lang={lang} schema="LocalBusiness" pageChrome={chrome} pageSource={{ collection: "about", relativePath: `${lang}/about.json`, chromePath: "chrome" }} aot>
   <TinaIsland name="about" wrapper={{ tag: "div" }} params={{ relativePath: `${lang}/about.json` }} primary>
-    <main id="main" class="studio-page">
+    <main id="main" class="studio-page" style={`--studio-divider-symbol: url("https://media.senshac.com/images/${site.branding.symbol}/320.webp")`}>
       <div class="min-h-screen pt-24 pb-16">
         {studioBlocks.map((block: any, index: number) => {
           if (isPairedStudioMedia(block)) return null;
@@ -95,6 +98,35 @@ const isPairedStudioMedia = (block: any) => block === missionSketch || block ===
       font-weight: 600;
       line-height: 1.05;
       text-transform: none;
+    }
+
+    .studio-page [data-block-template="statement"] .bg-section-dark {
+      background: #fff;
+      color: #111;
+    }
+
+    .studio-page [data-block-template="statement"] .editorial-display {
+      max-width: none;
+      text-align: center;
+      font-size: clamp(1.5rem, 3.2vw, 3rem);
+      line-height: 1.2;
+      white-space: normal;
+    }
+
+    .studio-page [data-block-template="list"] + [data-studio-role="proposition"] {
+      position: relative;
+      padding-top: clamp(5rem, 8vw, 7rem);
+    }
+
+    .studio-page [data-block-template="list"] + [data-studio-role="proposition"]::before {
+      position: absolute;
+      top: 1.5rem;
+      left: 50%;
+      width: clamp(3.125rem, 12vw, 11rem);
+      aspect-ratio: 1;
+      transform: translateX(-50%);
+      content: "";
+      background: center / contain no-repeat var(--studio-divider-symbol);
     }
 
     .studio-page [data-block-template="showcase"] .editorial-section {
