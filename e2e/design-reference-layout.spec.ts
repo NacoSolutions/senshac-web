@@ -159,11 +159,11 @@ test("Studio founder caption sits immediately below the portrait on desktop and 
 test("Studio proposition is centered and project CTA copy shares the right column", async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.goto("/es/studio");
-	const why = page.locator('.studio-page [data-block-template="text"]:nth-child(5)');
+	const why = page.locator('.studio-page [data-studio-role="proposition"]');
 	const whyShell = why.locator(".editorial-shell");
 	const whyHeading = why.locator(".editorial-heading");
 	const whyBody = why.locator(".editorial-body");
-	const cta = page.locator('.studio-page [data-block-template="text"]:nth-child(6)');
+	const cta = page.locator('.studio-page [data-studio-role="project-cta"]');
 	const ctaHeading = cta.locator(".editorial-heading");
 	const ctaBody = cta.locator(".editorial-body");
 	const [shellBox, headingBox, bodyBox, ctaHeadingBox, ctaBodyBox] = await Promise.all([
@@ -177,6 +177,27 @@ test("Studio proposition is centered and project CTA copy shares the right colum
 	expect(Math.abs(bodyBox.x + bodyBox.width / 2 - whyCenter)).toBeLessThan(3);
 	expect(Math.abs(ctaHeadingBox.x - ctaBodyBox.x)).toBeLessThan(3);
 	expect(ctaHeadingBox.x).toBeGreaterThan(shellBox.x + shellBox.width * 0.4);
+});
+
+test("Studio media sits beside its matching copy on desktop and stacks on mobile", async ({ page }) => {
+	for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+		await page.setViewportSize(viewport);
+		await page.goto("/es/studio");
+		const mission = page.locator(".studio-mission-detail");
+		const missionImage = mission.locator("img").first();
+		const trajectory = page.locator('.studio-page [data-block-template="text"]').filter({ hasText: "TRAYECTORIA" });
+		const trajectoryImage = trajectory.locator("img").first();
+		await expect(missionImage).toBeVisible();
+		await expect(trajectoryImage).toBeVisible();
+		for (const [section, image] of [[mission, missionImage], [trajectory, trajectoryImage]] as const) {
+			const text = section.locator(".editorial-body").first();
+			const textBox = await text.boundingBox();
+			const imageBox = await image.boundingBox();
+			if (!textBox || !imageBox) throw new Error("Studio copy and companion media need measurable bounds");
+			if (viewport.width < 768) expect(imageBox.y).toBeGreaterThanOrEqual(textBox.y + textBox.height - 2);
+			else expect(Math.abs((imageBox.x + imageBox.width / 2) - (textBox.x + textBox.width / 2))).toBeGreaterThan(50);
+		}
+	}
 });
 
 test("questionnaire layout is responsive without changing form semantics", async ({
