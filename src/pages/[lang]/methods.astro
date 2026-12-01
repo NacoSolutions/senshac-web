@@ -171,9 +171,17 @@ const { title, description, chrome, blocks } = page.data as {
       color: #525252;
       font: inherit;
       font-size: 0.85rem;
-      text-decoration: underline;
-      text-underline-offset: 0.2em;
       cursor: pointer;
+      transition: color 160ms ease;
+    }
+
+    .services-page [data-block-template="list"]:nth-child(3) article [data-service-toggle]:hover {
+      color: #111;
+    }
+
+    .services-page [data-block-template="list"]:nth-child(3) article [data-service-toggle]:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 3px;
     }
 
     .services-page [data-block-template="list"]:nth-child(3) article [data-service-details] .editorial-link {
@@ -183,7 +191,8 @@ const { title, description, chrome, blocks } = page.data as {
 
     @media (prefers-reduced-motion: reduce) {
       .services-page [data-block-template="list"]:nth-child(3) article,
-      .services-page [data-block-template="list"]:nth-child(3) article [data-service-details] {
+      .services-page [data-block-template="list"]:nth-child(3) article [data-service-details],
+      .services-page [data-block-template="list"]:nth-child(3) article [data-service-toggle] {
         transition: none;
       }
     }
