@@ -11,25 +11,35 @@ test("Home carousel headers and RUDE feature follow the PDF image layout", async
   const header = await slide.evaluate((element) => {
     const overlay = element.querySelector(".showcase-project-carousel__overlay")!;
     const slide = element.getBoundingClientRect();
-    const rule = overlay.getBoundingClientRect();
     const style = getComputedStyle(overlay);
+    const rule = getComputedStyle(overlay, "::after");
+    const scrim = getComputedStyle(element, "::before");
+    const bounds = overlay.getBoundingClientRect();
     return {
-      leftInset: rule.left - slide.left,
-      rightInset: slide.right - rule.right,
-      topInset: rule.top - slide.top,
-      borderBottom: style.borderBottomWidth,
-      borderTop: style.borderTopWidth,
+      leftInset: bounds.left - slide.left,
+      rightInset: slide.right - bounds.right,
+      topInset: bounds.top - slide.top,
+      bottomInset: slide.bottom - bounds.bottom,
+      borderBottom: rule.borderBottomWidth,
+      paddingLeft: style.paddingLeft,
+      paddingRight: style.paddingRight,
+      gridRow: rule.gridRow,
+      overlayOpacity: style.opacity,
       headerBackground: style.backgroundImage,
-      smokeBackground: getComputedStyle(element, "::before").backgroundImage,
+      smokeBackground: scrim.backgroundColor,
     };
   });
-  expect(header.leftInset).toBeGreaterThan(0);
-  expect(header.rightInset).toBeGreaterThan(0);
-  expect(header.topInset).toBeGreaterThan(0);
+  expect(Math.abs(header.leftInset)).toBeLessThanOrEqual(1);
+  expect(Math.abs(header.rightInset)).toBeLessThanOrEqual(1);
+  expect(Math.abs(header.topInset)).toBeLessThanOrEqual(1);
+  expect(Math.abs(header.bottomInset)).toBeLessThanOrEqual(1);
   expect(header.borderBottom).toBe("1px");
-  expect(header.borderTop).toBe("0px");
-  expect(header.headerBackground).toContain("linear-gradient");
-  expect(header.smokeBackground).toBe("none");
+  expect(parseFloat(header.paddingLeft)).toBeGreaterThan(0);
+  expect(parseFloat(header.paddingRight)).toBeGreaterThan(0);
+  expect(header.gridRow).toBe("3");
+  expect(header.overlayOpacity).toBe("0");
+  expect(header.headerBackground).toBe("none");
+  expect(header.smokeBackground).toBe("rgba(0, 0, 0, 0.58)");
   const rude = page.locator('.home-page [data-block-template="showcase"] [data-showcase-items].rude-feature');
   await expect(rude.locator(":scope > *")).toHaveCount(2);
   const leftImage = rude.locator(":scope > :first-child");
@@ -43,6 +53,25 @@ test("Home carousel headers and RUDE feature follow the PDF image layout", async
   expect(fill!.widthDelta).toBeLessThanOrEqual(2);
   expect(fill!.heightDelta).toBeLessThanOrEqual(2);
   await expect(rude.locator(":scope > :nth-child(2) .rude-feature__overlay")).toBeVisible();
+});
+
+test("Home carousel reveals its caption on the first touch without leaving the page", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  await page.goto(`${baseURL}/es/`);
+  const slide = page.locator("[data-project-carousel] [data-project-slide]").first();
+  await slide.scrollIntoViewIfNeeded();
+  await slide.tap();
+  await expect(page).toHaveURL(/\/es\/$/);
+  await expect(slide).toHaveAttribute("aria-expanded", "true");
+  await expect(slide).toHaveAttribute("data-overlay-pinned", "true");
+  const overlay = slide.locator(".showcase-project-carousel__overlay");
+  await expect(overlay).toHaveCSS("opacity", "1");
+  await context.close();
 });
 
 test("Home Instagram feed fills the three-post row at desktop and mobile sizes", async ({ page }) => {

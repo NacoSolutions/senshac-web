@@ -89,7 +89,12 @@ function mediaId(value?: string | null) {
     <section class="max-w-7xl mx-auto px-4 my-16">
       <div class={`grid gap-4 grid-cols-1 md:grid-cols-${block.cols || 2}`}>
         {block.images.map((img: any, imageIndex: number) => (
-          <R2Picture id={mediaId(img.mediaId)} alt={img.alt} class="w-full h-auto object-cover aspect-square md:aspect-auto" eager={index === 0 && imageIndex === 0} mediaSlot="grid" />
+          <figure class="project-gallery__item" data-image-overlay role="group" aria-label={img.alt?.trim() || "Project image"} tabindex="0" aria-expanded="false">
+            <R2Picture id={mediaId(img.mediaId)} alt={img.alt} class="w-full h-auto object-cover aspect-square md:aspect-auto" eager={index === 0 && imageIndex === 0} mediaSlot="grid" />
+            {typeof img.alt === "string" && img.alt.trim() && (
+              <figcaption class="project-gallery__caption">{img.alt}</figcaption>
+            )}
+          </figure>
         ))}
       </div>
     </section>
@@ -124,3 +129,86 @@ function mediaId(value?: string | null) {
   )}
 
 </div>
+
+<style>
+  .project-gallery__item {
+    position: relative;
+    display: block;
+    margin: 0;
+    overflow: hidden;
+    outline-offset: 3px;
+  }
+
+  .project-gallery__item :global(img) {
+    display: block;
+  }
+
+  .project-gallery__item::before {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.58);
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 240ms ease;
+  }
+
+  .project-gallery__caption {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: clamp(1rem, 3vw, 2rem);
+    color: #fff;
+    font-size: clamp(0.9rem, 1.5vw, 1.25rem);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 240ms ease;
+  }
+
+  .project-gallery__item:hover::before,
+  .project-gallery__item:focus-visible::before,
+  .project-gallery__item[data-overlay-pinned="true"]::before {
+    opacity: 1;
+  }
+
+  .project-gallery__item:hover .project-gallery__caption,
+  .project-gallery__item:focus-visible .project-gallery__caption,
+  .project-gallery__item[data-overlay-pinned="true"] .project-gallery__caption {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-gallery__item::before,
+    .project-gallery__caption {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const enableImageOverlayTouch = () => {
+    document.querySelectorAll<HTMLElement>("[data-image-overlay]").forEach((item) => {
+      if (item.dataset.overlayTouchReady === "true") return;
+      item.dataset.overlayTouchReady = "true";
+      item.addEventListener("click", (event) => {
+        if (!window.matchMedia("(hover: none)").matches) return;
+        if (item.dataset.overlayPinned === "true") {
+          item.dataset.overlayPinned = "false";
+          item.setAttribute("aria-expanded", "false");
+        } else {
+          item.dataset.overlayPinned = "true";
+          item.setAttribute("aria-expanded", "true");
+          if (item instanceof HTMLAnchorElement) event.preventDefault();
+        }
+      });
+    });
+  };
+
+  enableImageOverlayTouch();
+  document.addEventListener("astro:page-load", enableImageOverlayTouch);
+</script>

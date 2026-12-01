@@ -540,7 +540,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
                 data-works-block="full"
                 data-works-card={block.id}
               >
-                <a href={href} class="works-index__surface" aria-label={ariaLabel}>
+                <a href={href} class="works-index__surface" data-image-overlay aria-expanded="false" aria-label={ariaLabel}>
                   <div class="works-index__media">
                     <R2Picture
                       id={block.mediaId}
@@ -605,7 +605,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
               data-works-block="split-hero"
               data-works-card={block.hero.id}
             >
-              <a href={heroHref} class="works-index__surface" aria-label={heroAriaLabel}>
+              <a href={heroHref} class="works-index__surface" data-image-overlay aria-expanded="false" aria-label={heroAriaLabel}>
                 <div class="works-index__media">
                   <R2Picture
                     id={block.hero.mediaId}
@@ -653,7 +653,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
               data-works-card={block.small.id}
             >
               {hasVideo ? (
-                <div class="works-index__surface" tabindex="0" role="group" aria-label={smallAriaLabel}>
+                <div class="works-index__surface" data-image-overlay tabindex="0" role="group" aria-expanded="false" aria-label={smallAriaLabel}>
                   <div class="works-index__media">
                     <video
                       src={block.small.videoUrl}
@@ -693,6 +693,8 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
               ) : isCarousel ? (
                 <div
                   class="works-index__surface works-index__carousel"
+                  data-image-overlay
+                  aria-expanded="false"
                   data-works-mini-carousel
                   data-carousel-count={slides.length}
                   tabindex="0"
@@ -833,6 +835,28 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
 </Base>
 
 <script is:inline>
+  (() => {
+    const enableImageOverlayTouch = () => {
+      document.querySelectorAll("[data-image-overlay]").forEach((item) => {
+        if (item.dataset.overlayTouchReady === "true") return;
+        item.dataset.overlayTouchReady = "true";
+        item.addEventListener("click", (event) => {
+          if (!window.matchMedia("(hover: none)").matches) return;
+          if (item.dataset.overlayPinned === "true") {
+            item.dataset.overlayPinned = "false";
+            item.setAttribute("aria-expanded", "false");
+          } else {
+            item.dataset.overlayPinned = "true";
+            item.setAttribute("aria-expanded", "true");
+            if (item instanceof HTMLAnchorElement) event.preventDefault();
+          }
+        });
+      });
+    };
+    enableImageOverlayTouch();
+    document.addEventListener("astro:page-load", enableImageOverlayTouch);
+  })();
+
 (() => {
 	const initMiniCarousels = () => {
 		const carousels = document.querySelectorAll("[data-works-mini-carousel]");
@@ -1189,10 +1213,28 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
   transition: opacity 240ms ease;
 }
 
+.works-index__surface::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.58);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+
+.works-index__surface:hover::before,
+.works-index__surface:focus-visible::before,
+.works-index__surface:focus-within::before,
+.works-index__surface[data-overlay-pinned="true"]::before {
+  opacity: 1;
+}
+
 .works-index__overlay-bar {
   display: grid;
   width: 100%;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
   align-items: start;
   gap: 0.4rem 1.25rem;
   padding-bottom: 0.75rem;
@@ -1201,6 +1243,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
 
 .works-index__overlay-description {
   grid-column: 1;
+  min-width: 0;
   margin: 0;
   max-width: 44ch;
   font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
@@ -1208,10 +1251,12 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
   font-weight: 400;
   line-height: 1.35;
   color: rgba(255, 255, 255, 0.94);
+  overflow-wrap: anywhere;
 }
 
 .works-index__overlay-meta {
   grid-column: 2;
+  min-width: 0;
   display: inline-flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -1224,15 +1269,18 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
   line-height: 1.2;
   text-align: right;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .works-index__overlay-title {
+  min-width: 0;
   margin: 0;
   font-family: inherit;
   font-size: inherit;
   font-weight: inherit;
   letter-spacing: inherit;
   text-transform: inherit;
+  overflow-wrap: anywhere;
 }
 
 .works-index__surface:hover .works-index__overlay,
@@ -1245,6 +1293,15 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
 .works-index__surface:focus-visible .works-index__badge,
 .works-index__surface:focus-within .works-index__badge {
   opacity: 0;
+}
+
+.works-index__overlay {
+  padding: clamp(1rem, 2.5vw, 2rem);
+}
+
+.works-index__overlay-bar {
+  width: auto;
+  flex: 1;
 }
 
 @media (hover: hover) {
@@ -1277,24 +1334,12 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
     opacity: 0.9;
   }
 
-  .works-index__overlay {
-    align-items: flex-end;
-    background: linear-gradient(
-      180deg,
-      rgba(10, 10, 10, 0) 45%,
-      rgba(10, 10, 10, 0.72) 100%
-    );
-    opacity: 1;
-  }
+  .works-index__carousel-btn { opacity: 0.9; }
+}
 
-  .works-index__carousel .works-index__overlay {
-    padding-bottom: 2.75rem;
-  }
-
+@media (max-width: 47.99rem) {
   .works-index__overlay-bar {
-    grid-template-columns: 1fr;
-    border-bottom: 0;
-    padding-bottom: 0;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .works-index__overlay-meta {
@@ -1304,12 +1349,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
   }
 
   .works-index__overlay-description {
-    display: none;
-  }
-
-  .works-index__surface:focus-visible .works-index__overlay-description,
-  .works-index__surface:focus-within .works-index__overlay-description {
-    display: block;
+    max-width: none;
   }
 }
 
