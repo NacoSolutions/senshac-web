@@ -21,6 +21,7 @@ test("carousel image overlay is hidden by default and has a full-bleed scrim wit
 	assert.ok(rule?.includes("grid-row: 3"));
 	assert.ok(showcase.includes("data-overlay-pinned=\"true\""));
 	assert.ok(showcase.includes("aria-expanded=\"false\""));
+	assert.match(showcase, /enableProjectOverlayTouch[\s\S]*event\.preventDefault\(\)/);
 });
 
 test("mobile carousel headers wrap long titles and allow four readable description lines", () => {

@@ -184,7 +184,6 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
               data-project-slide
               data-image-overlay
               aria-expanded="false"
-              x-on:click="if ($el.dataset.overlayPinned === 'true') { $el.dataset.overlayPinned = 'false'; $el.setAttribute('aria-expanded', 'false'); } else if (window.matchMedia('(hover: none)').matches) { $el.dataset.overlayPinned = 'true'; $el.setAttribute('aria-expanded', 'true'); $event.preventDefault(); }"
               aria-label={slide.description ? `${slide.title}. ${slide.description}` : slide.title}
             >
               <div class="showcase-project-carousel__media">
@@ -282,6 +281,29 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
     {ctaText && ctaLink && <a data-tina-field={tinaField(tinaData, 'ctaLink')} class="editorial-link mt-[clamp(2rem,5vw,4rem)]" href={ctaLink}><span data-tina-field={tinaField(tinaData, 'ctaText')}>{stripTrailingArrow(ctaText)}</span></a>}
   </div>
 </section>
+
+<script>
+  const enableProjectOverlayTouch = () => {
+    document.querySelectorAll<HTMLAnchorElement>(".showcase-project-carousel__slide[data-image-overlay]").forEach((slide) => {
+      if (slide.dataset.overlayTouchReady === "true") return;
+      slide.dataset.overlayTouchReady = "true";
+      slide.addEventListener("click", (event) => {
+        if (!window.matchMedia("(hover: none)").matches) return;
+        if (slide.dataset.overlayPinned === "true") {
+          slide.dataset.overlayPinned = "false";
+          slide.setAttribute("aria-expanded", "false");
+        } else {
+          slide.dataset.overlayPinned = "true";
+          slide.setAttribute("aria-expanded", "true");
+          event.preventDefault();
+        }
+      });
+    });
+  };
+
+  enableProjectOverlayTouch();
+  document.addEventListener("astro:page-load", enableProjectOverlayTouch);
+</script>
 
 
 <style>
