@@ -41,22 +41,24 @@ const site = await getSiteConfig();
       </div>
     )}
     {eyebrow && <p data-tina-field={tinaField(tinaData, 'eyebrow')} class="editorial-eyebrow">{eyebrow}</p>}
-    {title && headingLevel === 'h1' && <h1 data-tina-field={tinaField(tinaData, 'title')} class="editorial-heading editorial-heading--page max-w-none" x-reveal>{title}</h1>}
-    {title && headingLevel !== 'h1' && <h2 data-tina-field={tinaField(tinaData, 'title')} class="editorial-heading" x-reveal>{title}</h2>}
-    {body && (
-      <div data-tina-field={tinaField(tinaData, 'body')} class:list={['editorial-body max-w-[52rem] whitespace-normal', { 'col-span-full max-w-none': headingLevel === 'h1' }]}>
-        <RichText content={body} />
-      </div>
-    )}
+    <div class="editorial-copy-content">
+      {title && headingLevel === 'h1' && <h1 data-tina-field={tinaField(tinaData, 'title')} class="editorial-heading editorial-heading--page max-w-none" x-reveal>{title}</h1>}
+      {title && headingLevel !== 'h1' && <h2 data-tina-field={tinaField(tinaData, 'title')} class="editorial-heading" x-reveal>{title}</h2>}
+      {body && (
+        <div data-tina-field={tinaField(tinaData, 'body')} class:list={['editorial-body max-w-[52rem] whitespace-normal', { 'col-span-full max-w-none': headingLevel === 'h1' }]}>
+          <RichText content={body} />
+        </div>
+      )}
+    </div>
     {companionMedia && <div class="editorial-companion-media"><R2Picture id={companionMedia.mediaId} alt={companionMedia.alt ?? ''} class="w-full h-auto" mediaSlot="grid" /></div>}
   </div>
 </section>
 
 {companionMedia && <style>
+  .editorial-copy-content { display: contents; }
   .editorial-shell--media { grid-template-columns: minmax(0, 1fr) minmax(12rem, .8fr); align-items: center; }
-  .editorial-shell--media .editorial-heading,
-  .editorial-shell--media .editorial-body { grid-column: 1; }
-  .editorial-shell--media .editorial-companion-media { grid-column: 2; grid-row: 1 / span 3; }
+  .editorial-shell--media .editorial-copy-content { display: grid; grid-column: 1; gap: 1.75rem; align-content: start; }
+  .editorial-shell--media .editorial-companion-media { grid-column: 2; grid-row: 1; }
   @media (max-width: 767px) {
     .editorial-shell--media { grid-template-columns: minmax(0, 1fr); }
     .editorial-shell--media .editorial-companion-media { grid-column: 1; grid-row: auto; }
