@@ -159,6 +159,27 @@ const isPairedStudioMedia = (block: any) => block === missionSketch || block ===
     }
 
     @media (min-width: 1024px) {
+      .studio-page [data-block-template="statement"] .studio-mission-detail .editorial-shell {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: 1.5rem;
+        align-items: start;
+      }
+
+      .studio-page [data-block-template="statement"] .studio-mission-detail .editorial-body {
+        grid-column: 1 / 7;
+        max-width: none;
+      }
+
+      .studio-page [data-block-template="statement"] .studio-mission-detail .editorial-body h2 {
+        margin-top: 0;
+      }
+
+      .studio-page [data-block-template="statement"] .studio-mission-detail picture {
+        grid-column: 8 / 13;
+        width: 100%;
+      }
+
       .studio-page [data-block-template="statement"] > section:first-of-type .editorial-shell {
         display: grid;
         grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -208,6 +229,27 @@ const isPairedStudioMedia = (block: any) => block === missionSketch || block ===
       .studio-page [data-block-template="list"] .editorial-shell > .border-t {
         grid-column: 6 / 13;
         max-width: none;
+      }
+
+      .studio-page [data-block-template="text"][data-studio-role="trajectory"] .editorial-shell {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        align-items: start;
+      }
+
+      .studio-page [data-block-template="text"][data-studio-role="trajectory"] .editorial-companion-media {
+        grid-column: 1 / 5;
+        grid-row: 1;
+        width: 100%;
+      }
+
+      .studio-page [data-block-template="text"][data-studio-role="trajectory"] .editorial-copy-content {
+        grid-column: 6 / 13;
+        grid-row: 1;
+      }
+
+      .studio-page [data-block-template="text"][data-studio-role="trajectory"] .editorial-copy-content .editorial-heading,
+      .studio-page [data-block-template="text"][data-studio-role="trajectory"] .editorial-copy-content .editorial-body {
+        grid-column: auto;
       }
 
       .studio-page [data-block-template="callout"] .editorial-shell {

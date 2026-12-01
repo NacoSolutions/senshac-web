@@ -185,17 +185,30 @@ test("Studio media sits beside its matching copy on desktop and stacks on mobile
 		await page.goto("/es/studio");
 		const mission = page.locator(".studio-mission-detail");
 		const missionImage = mission.locator("img").first();
+		const missionHeading = mission.getByRole("heading", { level: 2, name: "MISIÓN" });
 		const trajectory = page.locator('.studio-page [data-block-template="text"]').filter({ hasText: "TRAYECTORIA" });
 		const trajectoryImage = trajectory.locator("img").first();
+		const trajectoryHeading = trajectory.getByRole("heading", { level: 2, name: "TRAYECTORIA" });
 		await expect(missionImage).toBeVisible();
 		await expect(trajectoryImage).toBeVisible();
+		await expect(missionHeading).toBeVisible();
+		await expect(trajectoryHeading).toBeVisible();
 		for (const [section, image] of [[mission, missionImage], [trajectory, trajectoryImage]] as const) {
 			const text = section.locator(".editorial-body").first();
 			const textBox = await text.boundingBox();
 			const imageBox = await image.boundingBox();
 			if (!textBox || !imageBox) throw new Error("Studio copy and companion media need measurable bounds");
-			if (viewport.width < 768) expect(imageBox.y).toBeGreaterThanOrEqual(textBox.y + textBox.height - 2);
-			else expect(Math.abs((imageBox.x + imageBox.width / 2) - (textBox.x + textBox.width / 2))).toBeGreaterThan(50);
+			if (viewport.width < 768) {
+				expect(imageBox.y).toBeGreaterThanOrEqual(textBox.y + textBox.height - 2);
+			} else {
+				const heading = section === mission ? missionHeading : trajectoryHeading;
+				const headingBox = await heading.boundingBox();
+				if (!headingBox) throw new Error("Studio companion heading needs measurable bounds");
+				expect(Math.abs(imageBox.y - headingBox.y)).toBeLessThan(20);
+				expect(Math.abs((imageBox.x + imageBox.width / 2) - (textBox.x + textBox.width / 2))).toBeGreaterThan(50);
+				expect(imageBox.width).toBeGreaterThan(300);
+				if (section === trajectory) expect(imageBox.x).toBeLessThan(headingBox.x);
+			}
 		}
 	}
 });

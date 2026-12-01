@@ -5,7 +5,8 @@ body {
 }
 
 a {
-	text-decoration: none;
+	/* Keep utility classes such as UnoCSS `underline` from overriding the site baseline. */
+	text-decoration-line: none !important;
 }
 
 a:hover {
