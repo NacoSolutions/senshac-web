@@ -48,3 +48,17 @@ test("editorial routes identify the document that owns their page chrome", async
 		assert.match(await readFile(new URL(route, import.meta.url), "utf8"), collection, route);
 	}
 });
+
+test("Tina island wrappers do not introduce duplicate main landmarks", async () => {
+	for (const route of [
+		"../src/pages/[lang]/index.astro",
+		"../src/pages/[lang]/studio.astro",
+		"../src/pages/[lang]/methods.astro",
+		"../src/pages/[lang]/contact.astro",
+		"../src/pages/[lang]/works/[slug].astro",
+	]) {
+		const source = await readFile(new URL(route, import.meta.url), "utf8");
+		assert.doesNotMatch(source, /TinaIsland[^>]*wrapper=\{\{ tag: "main" \}\}/, route);
+		assert.equal((source.match(/<main\b/g) ?? []).length, 1, route);
+	}
+});

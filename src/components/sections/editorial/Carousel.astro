@@ -1,5 +1,6 @@
 ---
 import R2Picture from "../../R2Picture.astro";
+import { getTranslations } from "../../../utils/translations";
 
 interface CarouselItem {
 	mediaId: string;
@@ -13,6 +14,10 @@ interface Props {
 }
 
 const { items = [], eagerFirst = true } = Astro.props;
+const lang = Astro.url.pathname.split("/")[1] || "es";
+const translations = await getTranslations(lang);
+const previousSlideLabel = translations.accessibility.previousSlide;
+const nextSlideLabel = translations.accessibility.nextSlide;
 
 const id = `carousel-${Math.random().toString(36).substring(2, 9)}`;
 
@@ -59,29 +64,13 @@ function extractMediaId(value?: string | null) {
 
   {items.length > 1 && (
     <>
-      <button
-        class="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/80 hover:bg-white text-black rounded-full flex items-center justify-center shadow-lg transition-colors z-20"
-        aria-label="Previous slide"
-        @click.prevent="prev"
-      >
-        <span class="i-lucide-chevron-left w-6 h-6" />
+      <div class="editorial-carousel-controls">
+      <button type="button" class="editorial-carousel-control" aria-label={previousSlideLabel} x-bind:disabled="current === 0" @click.prevent="prev">
+        <span class="i-lucide-arrow-left w-5 h-5" aria-hidden="true" />
       </button>
-      <button
-        class="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/80 hover:bg-white text-black rounded-full flex items-center justify-center shadow-lg transition-colors z-20"
-        aria-label="Next slide"
-        @click.prevent="next"
-      >
-        <span class="i-lucide-chevron-right w-6 h-6" />
+      <button type="button" class="editorial-carousel-control" aria-label={nextSlideLabel} x-bind:disabled="current === total - 1" @click.prevent="next">
+        <span class="i-lucide-arrow-right w-5 h-5" aria-hidden="true" />
       </button>
-      <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-0 z-20">
-        {items.map((_, index) => (
-          <button
-            class={`w-10 h-10 p-[15px] box-border bg-clip-content rounded-full transition-colors ${index === 0 ? 'bg-white' : 'bg-white/50 hover:bg-white/80'}`}
-            :class={`{ 'bg-white': current === ${index}, 'bg-white/50 hover:bg-white/80': current !== ${index} }`}
-            aria-label={`Go to slide ${index + 1}`}
-            @click.prevent={`goToTarget(${index})`}
-          ></button>
-        ))}
       </div>
     </>
   )}
@@ -100,4 +89,10 @@ function extractMediaId(value?: string | null) {
     width: 100%;
     height: 100%;
   }
+
+  .editorial-carousel-controls { display: flex; justify-content: center; gap: .5rem; padding-top: .5rem; }
+  .editorial-carousel-control { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border: 0; background: transparent; color: #000; cursor: pointer; }
+  .editorial-carousel-control:disabled { color: #9ca3af; cursor: not-allowed; }
+  .editorial-carousel-control:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .editorial-carousel-control { transition: none; } }
 </style>
