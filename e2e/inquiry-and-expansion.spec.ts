@@ -245,6 +245,48 @@ test("editorial legal links have no underline and retain a visible keyboard focu
 	await expect(link).toHaveCSS("outline-width", "2px");
 });
 
+test("contact mode, utility, and editorial links stay unadorned with visible focus", async ({ page }) => {
+	for (const [url, switchName] of [
+		["/es/contact", "guided"],
+		["/es/contact?mode=guided", "direct"],
+	] as const) {
+		await page.goto(url);
+		const modeLink = page.locator(`[data-contact-mode-switch="${switchName}"]`);
+		await expect(modeLink).toBeVisible();
+		await expect(modeLink).toHaveCSS("text-decoration-line", "none");
+		await modeLink.hover();
+		await expect(modeLink).toHaveCSS("text-decoration-line", "none");
+		await modeLink.focus();
+		await expect(modeLink).toHaveCSS("outline-style", "solid");
+		const focusOutlineWidth = await modeLink.evaluate((link) => Number.parseFloat(getComputedStyle(link).outlineWidth));
+		expect(focusOutlineWidth).toBeGreaterThanOrEqual(1);
+	}
+
+	await page.evaluate(() => {
+		const link = document.createElement("a");
+		link.id = "underline-utility-regression-probe";
+		link.className = "underline";
+		link.href = "#main";
+		link.textContent = "Utility regression probe";
+		document.body.append(link);
+	});
+	await expect(page.locator("#underline-utility-regression-probe")).toHaveCSS("text-decoration-line", "none");
+
+	await page.goto("/es/");
+	const editorialLink = page.locator('.home-page [data-block-template="list"] a[href*="/contact?"]').last();
+	await expect(editorialLink).toBeVisible();
+	await expect(editorialLink).toHaveCSS("text-decoration-line", "none");
+	await editorialLink.focus();
+	await expect(editorialLink).toHaveCSS("outline-style", "solid");
+
+	await page.goto("/es/legal-notice");
+	const legalLink = page.locator(".legal-page article a").first();
+	await expect(legalLink).toBeVisible();
+	await expect(legalLink).toHaveCSS("text-decoration-line", "none");
+	await legalLink.focus();
+	await expect(legalLink).toHaveCSS("outline-style", "solid");
+});
+
 test("homepage accordion toggles with keyboard activation", async ({
 	page,
 }) => {

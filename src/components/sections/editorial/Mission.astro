@@ -41,7 +41,7 @@ const mission = missionHeadingIndex >= 0 ? { ...story, children: story.children.
 </section>
 
 {mission && <section class="editorial-section studio-mission-detail">
-  <div class="editorial-shell grid gap-8 md:grid-cols-2 md:items-center">
+  <div class="editorial-shell grid items-start gap-8 md:grid-cols-2">
     <div class="editorial-body"><RichText content={mission} /></div>
     {companionMedia && <R2Picture id={companionMedia.mediaId.replace(/^https:\/\/media\.senshac\.com\/images\//, "").replace(/^\/?images\//, "").replace(/\.[^.]+$/, "")} alt={companionMedia.alt ?? ""} class="w-full h-auto" mediaSlot="grid" />}
   </div>
