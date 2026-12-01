@@ -140,6 +140,44 @@ const { title, description, chrome, blocks } = page.data as {
       font-weight: 400;
     }
 
+    /* Reveal the editorial service detail on hover and keyboard focus; retain the concise default. */
+    .services-page [data-block-template="list"]:nth-child(3) article {
+      transition: background-color 220ms ease, border-color 220ms ease;
+    }
+
+    .services-page [data-block-template="list"]:nth-child(3) article p + p,
+    .services-page [data-block-template="list"]:nth-child(3) article .editorial-link {
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: opacity 220ms ease, max-height 320ms ease, margin 220ms ease;
+    }
+
+    .services-page [data-block-template="list"]:nth-child(3) article:hover p + p,
+    .services-page [data-block-template="list"]:nth-child(3) article:focus-within p + p,
+    .services-page [data-block-template="list"]:nth-child(3) article:hover .editorial-link,
+    .services-page [data-block-template="list"]:nth-child(3) article:focus-within .editorial-link {
+      opacity: 1;
+      max-height: 12rem;
+    }
+
+    .services-page [data-block-template="list"]:nth-child(3) article .editorial-link {
+      margin-top: 0;
+    }
+
+    .services-page [data-block-template="list"]:nth-child(3) article:hover .editorial-link,
+    .services-page [data-block-template="list"]:nth-child(3) article:focus-within .editorial-link {
+      margin-top: 1.25rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .services-page [data-block-template="list"]:nth-child(3) article,
+      .services-page [data-block-template="list"]:nth-child(3) article p + p,
+      .services-page [data-block-template="list"]:nth-child(3) article .editorial-link {
+        transition: none;
+      }
+    }
+
     .services-page [data-block-template="list"]:nth-child(3) article .editorial-link {
       margin-top: 1.25rem;
       font-size: 0.9rem;
@@ -148,6 +186,10 @@ const { title, description, chrome, blocks } = page.data as {
 
     .services-page [data-block-template="list"]:nth-child(3) article .editorial-link:hover {
       text-decoration: none;
+    }
+
+    .services-page [data-block-template="list"]:nth-child(3) article .editorial-link {
+      margin-top: 0;
     }
 
     /* Child 5: 4-step process heading & items */
@@ -164,13 +206,52 @@ const { title, description, chrome, blocks } = page.data as {
       line-height: 1.15;
     }
 
+    .services-page [data-block-template="accordion"]:nth-child(5) details > [data-accordion-content] {
+      max-width: none;
+      padding: 0 0 2rem 3.5rem;
+    }
+
+    .services-page [data-block-template="accordion"]:nth-child(5) details > [data-accordion-content] .grid {
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .services-page [data-block-template="accordion"]:nth-child(5) details > [data-accordion-content] h3 {
+      font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .services-page [data-block-template="accordion"]:nth-child(5) details > [data-accordion-content] p {
+      font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .services-page [data-block-template="accordion"]:nth-child(5) details > summary > span:nth-child(2) {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
     .services-page [data-block-template="accordion"]:nth-child(5) details > summary > span:nth-child(1),
     .services-page [data-block-template="accordion"]:nth-child(5) details > summary > span:nth-child(2) {
       font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
-      font-size: 1.25rem;
+      font-size: clamp(1rem, 1.35vw, 1.25rem);
       font-weight: 700;
       line-height: 1.25;
       text-transform: uppercase;
+    }
+
+    .services-page [data-block-template="accordion"]:nth-child(5) details > [data-accordion-content] .grid > div {
+      position: relative;
+      padding-left: 1rem;
+    }
+
+    .services-page [data-block-template="accordion"]:nth-child(5) details > [data-accordion-content] .grid > div::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      top: 0;
     }
 
     /* Child 6: Callout ("Empieza tu proyecto ↗") */
