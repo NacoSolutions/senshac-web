@@ -34,7 +34,7 @@ const isPairedStudioMedia = (block: any) => block === missionSketch || block ===
 
 <Base title={title} description={description} lang={lang} schema="LocalBusiness" pageChrome={chrome} pageSource={{ collection: "about", relativePath: `${lang}/about.json`, chromePath: "chrome" }} aot>
   <TinaIsland name="about" wrapper={{ tag: "div" }} params={{ relativePath: `${lang}/about.json` }} primary>
-    <main id="main" class="studio-page">
+    <main id="main" class="studio-page" style={`--studio-divider-symbol: url("https://media.senshac.com/images/${site.branding.symbol}/320.webp")`}>
       <div class="min-h-screen pt-24 pb-16">
         {studioBlocks.map((block: any, index: number) => {
           if (isPairedStudioMedia(block)) return null;
@@ -126,7 +126,7 @@ const isPairedStudioMedia = (block: any) => block === missionSketch || block ===
       aspect-ratio: 1;
       transform: translateX(-50%);
       content: "";
-      background: center / contain no-repeat url("https://media.senshac.com/images/${site.branding.symbol}/320.webp");
+      background: center / contain no-repeat var(--studio-divider-symbol);
     }
 
     .studio-page [data-block-template="showcase"] .editorial-section {
