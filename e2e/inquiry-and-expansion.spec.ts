@@ -18,7 +18,10 @@ test("home inquiry paths distinguish primary choices from the fallback", async (
 		await expect(links.nth(index).locator("span")).toHaveAttribute("aria-hidden", "true");
 		await expect(links.nth(index)).toHaveCSS("text-decoration-line", "none");
 	}
-	await expect(links.nth(3)).toHaveCSS("text-decoration-line", "underline");
+	await expect(links.nth(3)).toHaveCSS("text-decoration-line", "none");
+	await links.nth(3).hover();
+	await expect(links.nth(3)).toHaveCSS("text-decoration-line", "none");
+	await expect(links.nth(3)).toHaveCSS("opacity", "0.78");
 	const fallbackRules = await links.nth(3).evaluate((link) => {
 		const article = link.closest("article")!;
 		const style = getComputedStyle(article);
@@ -189,6 +192,57 @@ test("direct contact page shows short form by default and switches to guided mod
 	await page.locator('[data-contact-mode-switch="direct"]').click();
 	await expect(page).toHaveURL(/\/es\/contact$/);
 	await expect(page.locator("#direct-contact-form")).toBeVisible();
+});
+
+test("guided prompt and mode-switch links align consistently on mobile and desktop", async ({ page }) => {
+	for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+		await page.setViewportSize(viewport);
+		await page.goto("/es/contact");
+		const directCard = page.locator(".contact-block__card");
+		const directLink = directCard.locator('[data-contact-mode-switch="guided"]');
+		await expect(directLink).toHaveCSS("text-decoration-line", "none");
+		await expect(directLink).toHaveCSS("min-height", "44px");
+		const directCardBox = await directCard.boundingBox();
+		const directLinkBox = await directLink.boundingBox();
+		if (!directCardBox || !directLinkBox) throw new Error("Direct contact card and mode link need measurable bounds");
+		const directBottomGap = directCardBox.y + directCardBox.height - directLinkBox.y - directLinkBox.height;
+		const directHeadingStyle = await page.locator(".contact-block__form > div:first-child > p").first().evaluate((element) => {
+			const style = getComputedStyle(element);
+			return { fontSize: style.fontSize, fontWeight: style.fontWeight, lineHeight: style.lineHeight };
+		});
+
+		await directLink.click();
+		await expect(page).toHaveURL(/\/es\/contact\?mode=guided/);
+		const guidedPrompt = page.getByRole("heading", { level: 2, name: "Queremos entenderte. ¿En qué punto está tu negocio?" });
+		const guidedCard = page.locator(".contact-block__card");
+		const guidedLink = guidedCard.locator('[data-contact-mode-switch="direct"]');
+		await expect(guidedPrompt).toBeVisible();
+		await expect(guidedCard.getByRole("heading", { name: "Queremos entenderte. ¿En qué punto está tu negocio?" })).toHaveCount(0);
+		await expect(guidedLink).toHaveCSS("text-decoration-line", "none");
+		await expect(guidedLink).toHaveCSS("min-height", "44px");
+		const [promptBox, guidedCardBox, guidedLinkBox] = await Promise.all([
+			guidedPrompt.boundingBox(), guidedCard.boundingBox(), guidedLink.boundingBox(),
+		]);
+		if (!promptBox || !guidedCardBox || !guidedLinkBox) throw new Error("Guided heading, card, and mode link need measurable bounds");
+		expect(promptBox.y + promptBox.height).toBeLessThan(guidedCardBox.y);
+		const guidedBottomGap = guidedCardBox.y + guidedCardBox.height - guidedLinkBox.y - guidedLinkBox.height;
+		expect(Math.abs(guidedBottomGap - directBottomGap)).toBeLessThan(3);
+		await expect(guidedPrompt).toHaveCSS("font-size", directHeadingStyle.fontSize);
+		await expect(guidedPrompt).toHaveCSS("font-weight", directHeadingStyle.fontWeight);
+		await expect(guidedPrompt).toHaveCSS("line-height", directHeadingStyle.lineHeight);
+		await guidedLink.focus();
+		await expect(guidedLink).toHaveCSS("outline-style", "solid");
+	}
+});
+
+test("editorial legal links have no underline and retain a visible keyboard focus", async ({ page }) => {
+	await page.goto("/es/legal-notice");
+	const link = page.locator(".legal-page article a").first();
+	await expect(link).toBeVisible();
+	await expect(link).toHaveCSS("text-decoration-line", "none");
+	await link.focus();
+	await expect(link).toHaveCSS("outline-style", "solid");
+	await expect(link).toHaveCSS("outline-width", "2px");
 });
 
 test("homepage accordion toggles with keyboard activation", async ({

@@ -140,40 +140,59 @@ const { title, description, chrome, blocks } = page.data as {
       font-weight: 400;
     }
 
-    /* Reveal the editorial service detail on hover and keyboard focus; retain the concise default. */
+    /* Keep service details concise by default and reveal them from an explicit control. */
     .services-page [data-block-template="list"]:nth-child(3) article {
       transition: background-color 220ms ease, border-color 220ms ease;
     }
 
-    .services-page [data-block-template="list"]:nth-child(3) article p + p,
-    .services-page [data-block-template="list"]:nth-child(3) article .editorial-link {
+    .services-page [data-block-template="list"]:nth-child(3) article [data-service-details] {
       opacity: 0;
       max-height: 0;
       overflow: hidden;
       transition: opacity 220ms ease, max-height 320ms ease, margin 220ms ease;
     }
 
-    .services-page [data-block-template="list"]:nth-child(3) article:hover p + p,
-    .services-page [data-block-template="list"]:nth-child(3) article:focus-within p + p,
-    .services-page [data-block-template="list"]:nth-child(3) article:hover .editorial-link,
-    .services-page [data-block-template="list"]:nth-child(3) article:focus-within .editorial-link {
+    .services-page [data-block-template="list"]:nth-child(3) article[data-expanded="true"] [data-service-details] {
       opacity: 1;
       max-height: 12rem;
     }
 
-    .services-page [data-block-template="list"]:nth-child(3) article .editorial-link {
-      margin-top: 0;
+    @media (hover: hover) and (pointer: fine) {
+      .services-page [data-block-template="list"]:nth-child(3) article:hover [data-service-details] {
+        opacity: 1;
+        max-height: 12rem;
+      }
     }
 
-    .services-page [data-block-template="list"]:nth-child(3) article:hover .editorial-link,
-    .services-page [data-block-template="list"]:nth-child(3) article:focus-within .editorial-link {
+    .services-page [data-block-template="list"]:nth-child(3) article [data-service-toggle] {
+      min-height: 44px;
+      margin-top: 0.5rem;
+      padding: 0.5rem 0;
+      color: #525252;
+      font: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: color 160ms ease;
+    }
+
+    .services-page [data-block-template="list"]:nth-child(3) article [data-service-toggle]:hover {
+      color: #111;
+    }
+
+    .services-page [data-block-template="list"]:nth-child(3) article [data-service-toggle]:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 3px;
+    }
+
+    .services-page [data-block-template="list"]:nth-child(3) article [data-service-details] .editorial-link {
+      display: inline-flex;
       margin-top: 1.25rem;
     }
 
     @media (prefers-reduced-motion: reduce) {
       .services-page [data-block-template="list"]:nth-child(3) article,
-      .services-page [data-block-template="list"]:nth-child(3) article p + p,
-      .services-page [data-block-template="list"]:nth-child(3) article .editorial-link {
+      .services-page [data-block-template="list"]:nth-child(3) article [data-service-details],
+      .services-page [data-block-template="list"]:nth-child(3) article [data-service-toggle] {
         transition: none;
       }
     }
@@ -416,4 +435,65 @@ const { title, description, chrome, blocks } = page.data as {
       }
     }
   </style>
+  <script>
+    const cards = document.querySelectorAll<HTMLElement>(
+      '.services-page [data-block-template="list"]:nth-child(3) article',
+    );
+
+    cards.forEach((card, index) => {
+      const heading = card.querySelector("h2, h3");
+      const content = card.querySelector("div");
+      if (!heading || !content) return;
+
+      const paragraphs = [...content.querySelectorAll(":scope > div > p")];
+      const detailParagraphs = paragraphs.slice(1);
+      const link = content.querySelector<HTMLElement>(".editorial-link");
+      if (detailParagraphs.length === 0 && !link) return;
+
+      const detailRegion = document.createElement("div");
+      detailRegion.dataset.serviceDetails = "";
+      detailRegion.id = `service-details-${index}`;
+      detailRegion.setAttribute("aria-hidden", "true");
+      detailRegion.inert = true;
+      detailParagraphs.forEach((paragraph) => detailRegion.append(paragraph));
+      if (link) detailRegion.append(link);
+
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.dataset.serviceToggle = "";
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-controls", detailRegion.id);
+      toggle.setAttribute(
+        "aria-label",
+        `Show details for ${heading.textContent?.trim() ?? "service"}`,
+      );
+      toggle.textContent = "More details +";
+      toggle.addEventListener("click", () => {
+        const opening = toggle.getAttribute("aria-expanded") !== "true";
+        cards.forEach((otherCard) => {
+          otherCard.dataset.expanded = "false";
+          const otherToggle = otherCard.querySelector<HTMLButtonElement>("[data-service-toggle]");
+          const otherDetails = otherCard.querySelector<HTMLElement>("[data-service-details]");
+          otherToggle?.setAttribute("aria-expanded", "false");
+          otherDetails?.setAttribute("aria-hidden", "true");
+          if (otherDetails) otherDetails.inert = true;
+          if (otherToggle) otherToggle.textContent = "More details +";
+        });
+        card.dataset.expanded = String(opening);
+        toggle.setAttribute("aria-expanded", String(opening));
+        detailRegion.setAttribute("aria-hidden", String(!opening));
+        detailRegion.inert = !opening;
+        toggle.textContent = opening ? "Less details −" : "More details +";
+      });
+
+      card.addEventListener("mouseenter", () => {
+        if (toggle.getAttribute("aria-expanded") !== "true") detailRegion.inert = false;
+      });
+      card.addEventListener("mouseleave", () => {
+        if (toggle.getAttribute("aria-expanded") !== "true") detailRegion.inert = true;
+      });
+
+      content.append(toggle, detailRegion);
+    });
+  </script>
 </Base>

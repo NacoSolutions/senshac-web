@@ -64,6 +64,8 @@ const inquiry = f.inquiryPaths;
 const paths = inquiry.paths;
 const directCopy =
 	DIRECT_COPY[lang as keyof typeof DIRECT_COPY] ?? DIRECT_COPY.es;
+const modeSwitchClass =
+	"mt-6 inline-flex min-h-11 items-center text-sm text-gray-700 no-underline transition-colors hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black";
 
 const serviceCatalog = new Map<string, any>();
 for (const path of paths) {
@@ -188,17 +190,13 @@ const serializedClientConfig = JSON.stringify(clientConfig).replace(/</g, "\\u00
 			<input type="hidden" name="cf-turnstile-response" id="cf-turnstile-response" />
 			<div class="flex flex-wrap items-center justify-between gap-4 pt-2">
 				<button type="submit" class="bg-black px-8 py-4 text-sm tracking-wider text-white hover:bg-gray-800 transition-colors cursor-pointer" data-tina-field={tinaField(f, "submit")}>{directCopy.submit}</button>
-				<a href={`/${lang}/contact?mode=guided`} data-contact-mode-switch="guided" class="text-sm text-gray-700 underline underline-offset-4 hover:text-black transition-colors">{directCopy.switchToGuided}</a>
 			</div>
 		</form>
+		<a href={`/${lang}/contact?mode=guided`} data-contact-mode-switch="guided" class={modeSwitchClass}>{directCopy.switchToGuided}</a>
 	</div>
 ) : (
 	<div id="contact-form-container" class="contact-form contact-form--guided" data-contact-mode="guided">
 		{feedback && <p id="inquiry-alert" class="mb-6 border border-red-300 p-4 text-red-900" role="alert" data-tina-field={tinaField(f, invalidQuery ? "invalidSelection" : inquiryError ?? "error")}>{feedback}</p>}
-		<div class="mb-4 flex flex-wrap items-baseline justify-between gap-3">
-			<h2 class="m-0 text-2xl font-semibold" data-tina-field={tinaField(inquiry, "heading")}>{inquiry.heading}</h2>
-			<a href={`/${lang}/contact`} data-contact-mode-switch="direct" class="text-sm text-gray-700 underline underline-offset-4 hover:text-black transition-colors">{directCopy.switchToDirect}</a>
-		</div>
 		<form id="inquiry-selection" class="contact-form__selection mt-6 space-y-6" action={`/${lang}/contact`} method="GET">
 			<label class="contact-form__field text-sm font-medium" for="business-situation" data-tina-field={tinaField(inquiry, "situationLabel")}>
 				{inquiry.situationLabel}
@@ -271,6 +269,7 @@ const serializedClientConfig = JSON.stringify(clientConfig).replace(/</g, "\\u00
 				)}
 			</div>
 		</div>
+		<a href={`/${lang}/contact`} data-contact-mode-switch="direct" class={modeSwitchClass}>{directCopy.switchToDirect}</a>
 		<script type="application/json" id="inquiry-config" set:html={serializedClientConfig}></script>
 	</div>
 )}

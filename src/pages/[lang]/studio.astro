@@ -23,15 +23,21 @@ const { title, description, chrome, blocks } = page.data as {
 	chrome?: any;
 	blocks?: any[];
 };
+const studioBlocks = blocks ?? [];
+const missionSketch = studioBlocks.find((block) => block._template === "media" && block.mediaId?.includes("monochrome-shop-interior-sketch"));
+const trajectoryMedia = studioBlocks.find((block) => block._template === "media" && block.mediaId?.includes("crushed-rock"));
+const isPairedStudioMedia = (block: any) => block === missionSketch || block === trajectoryMedia;
 ---
 
 <Base title={title} description={description} lang={lang} schema="LocalBusiness" pageChrome={chrome} pageSource={{ collection: "about", relativePath: `${lang}/about.json`, chromePath: "chrome" }} aot>
   <TinaIsland name="about" wrapper={{ tag: "main" }} params={{ relativePath: `${lang}/about.json` }} primary>
     <main id="main" class="studio-page">
       <div class="min-h-screen pt-24 pb-16">
-        {blocks && blocks.map((block: any, index: number) => (
-          <BlocksRenderer block={block} index={index} parentData={page.data} />
-        ))}
+        {studioBlocks.map((block: any, index: number) => {
+          if (isPairedStudioMedia(block)) return null;
+          const companionMedia = block._template === "statement" ? missionSketch : block.title === "TRAYECTORIA" ? trajectoryMedia : undefined;
+          return <BlocksRenderer block={block} index={index} parentData={page.data} companionMedia={companionMedia} />;
+        })}
       </div>
     </main>
   </TinaIsland>
@@ -173,13 +179,13 @@ const { title, description, chrome, blocks } = page.data as {
         gap: 1.75rem;
       }
 
-      .studio-page [data-block-template="statement"] > section:nth-of-type(2) .editorial-shell {
+      .studio-page [data-block-template="statement"] > section:nth-of-type(3) .editorial-shell {
         display: grid;
         grid-template-columns: repeat(12, minmax(0, 1fr));
         column-gap: 1.5rem;
       }
 
-      .studio-page [data-block-template="statement"] > section:nth-of-type(2) .editorial-display {
+      .studio-page [data-block-template="statement"] > section:nth-of-type(3) .editorial-display {
         grid-column: 1 / -1;
       }
 
@@ -213,6 +219,25 @@ const { title, description, chrome, blocks } = page.data as {
       .studio-page [data-block-template="callout"] a {
         grid-column: 6 / 13;
         justify-self: start;
+      }
+
+      .studio-page [data-block-template="text"][data-studio-role="proposition"] .editorial-shell {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+
+      .studio-page [data-block-template="text"][data-studio-role="proposition"] .editorial-heading,
+      .studio-page [data-block-template="text"][data-studio-role="proposition"] .editorial-body {
+        grid-column: auto;
+        max-width: 52rem;
+        text-align: center;
+      }
+
+      .studio-page [data-block-template="text"][data-studio-role="project-cta"] .editorial-heading,
+      .studio-page [data-block-template="text"][data-studio-role="project-cta"] .editorial-body {
+        grid-column: 6 / 13;
       }
     }
   </style>
