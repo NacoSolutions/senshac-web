@@ -23,6 +23,14 @@ test("carousel image overlay is hidden by default and has a full-bleed scrim wit
 	assert.ok(showcase.includes("aria-expanded=\"false\""));
 });
 
+test("mobile carousel headers wrap long titles and allow four readable description lines", () => {
+	const mobile = showcase.match(/@media \(max-width: 47\.999rem\)\s*\{([\s\S]*?)\n  \}/)?.[1];
+	assert.ok(mobile?.includes(".showcase-project-carousel__meta"));
+	assert.ok(mobile?.includes("white-space: normal"));
+	assert.ok(mobile?.includes("-webkit-line-clamp: 4"));
+	assert.match(showcase, /\.showcase-project-carousel__description\s*\{[^}]*overflow-wrap: anywhere/s);
+});
+
 test("project gallery images use meaningful alt captions and clear default full-image overlays", () => {
 	const gallery = blocks.match(/\.project-gallery__item::before\s*\{([^}]+)\}/s)?.[1];
 	const caption = blocks.match(/\.project-gallery__caption\s*\{([^}]+)\}/s)?.[1];
@@ -33,6 +41,7 @@ test("project gallery images use meaningful alt captions and clear default full-
 	assert.ok(caption?.includes("opacity: 0"));
 	assert.match(blocks, /\.project-gallery__item:focus-visible::before/);
 	assert.match(blocks, /\.project-gallery__item\[data-overlay-pinned="true"\]::before/);
+	assert.match(blocks, /\.project-gallery__caption\s*\{[^}]*overflow-wrap: anywhere/s);
 });
 
 test("works index overlays are hidden by default with a full-width scrim and inset header rule", () => {
@@ -46,4 +55,8 @@ test("works index overlays are hidden by default with a full-width scrim and ins
 	assert.ok(bar?.includes("border-bottom: 1px solid rgba(255, 255, 255, 0.85)"));
 	assert.match(works, /\.works-index__surface:focus-visible \.works-index__overlay/);
 	assert.match(works, /\.works-index__surface\[data-overlay-pinned="true"\]::before/);
+	const mobile = works.match(/@media \(max-width: 47\.99rem\)\s*\{([\s\S]*?)\n\}/)?.[1];
+	assert.ok(mobile?.includes("grid-template-columns: minmax(0, 1fr)"));
+	assert.ok(mobile?.includes("max-width: none"));
+	assert.match(works, /\.works-index__overlay-description\s*\{[^}]*overflow-wrap: anywhere/s);
 });

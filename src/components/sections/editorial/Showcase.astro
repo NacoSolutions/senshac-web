@@ -402,6 +402,7 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
   .showcase-project-carousel__description {
     grid-column: 1 / -1;
     grid-row: 1;
+    min-width: 0;
     width: 100%;
     font-family: "Sinteca", system-ui, sans-serif;
     font-size: 0.8125rem !important;
@@ -409,6 +410,7 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
     line-height: 1.35;
     text-transform: none !important;
     white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .showcase-project-carousel__meta {
@@ -511,10 +513,17 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
       padding-bottom: 0;
     }
 
+    .showcase-project-carousel__meta {
+      justify-content: flex-start;
+      white-space: normal;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
     .showcase-project-carousel__description {
       display: -webkit-box;
       -webkit-box-orient: vertical;
-      -webkit-line-clamp: 3;
+      -webkit-line-clamp: 4;
       overflow: hidden;
     }
   }
