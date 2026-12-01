@@ -1,5 +1,37 @@
 import { expect, test } from "@playwright/test";
 
+test("methods service details toggle by mouse, keyboard, and touch with one open card", async ({ page, browser }) => {
+	const card = (index: number) => page.locator('.services-page [data-block-template="list"]:nth-child(3) article').nth(index);
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto("/es/methods");
+	const first = card(0);
+	const second = card(1);
+	const firstToggle = first.getByRole("button", { name: /show details/i });
+	const secondToggle = second.getByRole("button", { name: /show details/i });
+	await expect(firstToggle).toHaveAttribute("aria-expanded", "false");
+	await expect(first.locator("[data-service-details]")).toHaveAttribute("aria-hidden", "true");
+	await firstToggle.click();
+	await expect(firstToggle).toHaveAttribute("aria-expanded", "true");
+	await expect(first.locator("[data-service-details]")).toHaveAttribute("aria-hidden", "false");
+	await secondToggle.focus();
+	await page.keyboard.press("Enter");
+	await expect(secondToggle).toHaveAttribute("aria-expanded", "true");
+	await expect(firstToggle).toHaveAttribute("aria-expanded", "false");
+	const touchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+	const touchPage = await touchContext.newPage();
+	await touchPage.goto("/es/methods");
+	const touchFirst = touchPage.locator('.services-page [data-block-template="list"]:nth-child(3) article').nth(0);
+	const touchSecond = touchPage.locator('.services-page [data-block-template="list"]:nth-child(3) article').nth(1);
+	const touchFirstToggle = touchFirst.locator("[data-service-toggle]");
+	const touchSecondToggle = touchSecond.locator("[data-service-toggle]");
+	await touchSecondToggle.tap();
+	await expect(touchSecondToggle).toHaveAttribute("aria-expanded", "true");
+	await touchFirstToggle.tap();
+	await expect(touchFirstToggle).toHaveAttribute("aria-expanded", "true");
+	await expect(touchSecondToggle).toHaveAttribute("aria-expanded", "false");
+	await touchContext.close();
+});
+
 test("home hero overlays its title on full-width media at desktop and mobile", async ({
 	page,
 }) => {
@@ -106,6 +138,22 @@ test("Studio founder heading uses prominent page-title typography", async ({
 		Number.parseFloat(getComputedStyle(element).fontSize),
 	);
 	expect(fontSize).toBeGreaterThanOrEqual(40);
+});
+
+test("Studio founder caption sits immediately below the portrait on desktop and mobile", async ({ page }) => {
+	const captionText = "Ester Cobles · Fundadora & Directora Creativa";
+	for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+		await page.setViewportSize(viewport);
+		await page.goto("/es/studio");
+		const caption = page.getByText(captionText, { exact: true });
+		const image = page.locator('.services-page [role="img"], main [role="img"], main img').first();
+		await expect(caption).toBeVisible();
+		const imageBox = await image.boundingBox();
+		const captionBox = await caption.boundingBox();
+		if (!imageBox || !captionBox) throw new Error("Portrait and caption need measurable bounds");
+		expect(captionBox.y).toBeGreaterThanOrEqual(imageBox.y + imageBox.height);
+		expect(captionBox.y - imageBox.y - imageBox.height).toBeLessThan(32);
+	}
 });
 
 test("questionnaire layout is responsive without changing form semantics", async ({
