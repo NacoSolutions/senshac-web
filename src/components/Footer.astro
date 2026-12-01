@@ -32,9 +32,9 @@ const scrollingAppearance = footer?.scrolling ?? "opaque-dark";
 const finalAppearance = footer?.atFinal ?? "opaque-dark";
 const pageChromeTarget = resolvePageChromeFieldTarget(pageData, pageChromePath, "footer");
 const appearanceClasses: Record<Appearance, string> = {
-	"transparent-adaptive": "bg-transparent text-white",
-	"transparent-light": "bg-transparent text-white",
-	"transparent-dark": "bg-transparent text-gray-900",
+	"transparent-adaptive": "bg-transparent text-white border-t border-white/22",
+	"transparent-light": "bg-transparent text-white border-t border-white/22",
+	"transparent-dark": "bg-transparent text-gray-900 border-t border-gray-900/22",
 	"opaque-light": "bg-white text-gray-900",
 	"opaque-dark": "bg-black text-white",
 };
