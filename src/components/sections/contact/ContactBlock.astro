@@ -1,5 +1,6 @@
 ---
 import { getSiteConfig } from "../../../utils/site-config";
+import { getTranslations } from "../../../utils/translations";
 import { tinaField } from "@tinacms/astro/tina-field";
 // src/components/sections/contact/ContactBlock.astro
 import ContactForm from "../../ContactForm.astro";
@@ -13,10 +14,12 @@ interface Props {
 	tinaData?: Record<string, unknown>;
 }
 
-const { heading, subheading, mediaId } = Astro.props;
+const { heading, mediaId } = Astro.props;
 const tinaData = (Astro.props.tinaData ?? Astro.props) as Record<string, unknown>;
 const lang = Astro.params.lang || "es";
 const site = await getSiteConfig();
+const translations = await getTranslations(lang);
+const inquiry = translations.contactForm?.inquiryPaths;
 const resolvedMediaId =
 	!mediaId || mediaId.includes("senshac-contact-banner")
 		? "reference-intake/contact/background"
@@ -193,13 +196,13 @@ const initialExpanded = Boolean(
               </p>
             </div>
           ) : (
-            subheading && (
-              <p
+            inquiry?.heading && (
+              <h2
                 class="m-0 mb-8 font-sans font-semibold text-white text-[clamp(1.75rem,3vw,3rem)] leading-[1.1]"
-                data-tina-field={tinaField(tinaData, "subheading")}
+                data-tina-field={tinaField(inquiry, "heading")}
               >
-                {subheading}
-              </p>
+                {inquiry.heading}
+              </h2>
             )
           )}
 

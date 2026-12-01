@@ -25,10 +25,12 @@ interface Props {
 	block: any;
 	index: number;
 	parentData: any;
+	companionMedia?: any;
 }
 
-const { block, index, parentData } = Astro.props;
+const { block, index, parentData, companionMedia } = Astro.props;
 const template = block._template;
+const studioRole = block.title === "¿POR QUÉ TRABAJAR CON SENS*HAC?" ? "proposition" : block.title === "¿Tienes un proyecto entre manos?" ? "project-cta" : undefined;
 const supportedTemplates = new Set([
 	"accordion",
 	"banner",
@@ -65,10 +67,10 @@ function mediaId(value?: string | null) {
 }
 ---
 
-<div data-tina-field={tinaField(block)} data-block-template={template}>
+<div data-tina-field={tinaField(block)} data-block-template={template} data-studio-role={studioRole}>
   {template === 'banner' && <EditorialBanner {...block} tinaData={block} eager={index === 0} />}
   {template === 'hero' && <EditorialHero {...block} tinaData={block} eager={index === 0} />}
-  {template === 'text' && !['brief', 'concept', 'strategy'].includes(block.variant) && <EditorialCopy {...block} tinaData={block} />}
+  {template === 'text' && !['brief', 'concept', 'strategy'].includes(block.variant) && <EditorialCopy {...block} tinaData={block} companionMedia={companionMedia} />}
   {template === 'accordion' && <EditorialAccordion {...block} tinaData={block} />}
   {template === 'list' && <EditorialRows {...block} tinaData={block} inquiryStyle={block.items?.length === 4 && block.items.every((item: any) => typeof item.href === "string" && item.href.includes("/contact"))} />}
   {template === 'callout' && <EditorialCta {...block} tinaData={block} />}
@@ -80,7 +82,7 @@ function mediaId(value?: string | null) {
       rudeFeature={block.items?.length === 2 && block.items.some((item: any) => /rude/i.test(item.mediaId ?? ""))}
     />
   )}
-  {template === 'statement' && <EditorialMission {...block} />}
+  {template === 'statement' && <EditorialMission {...block} companionMedia={companionMedia} />}
   {template === 'carousel' && <EditorialCarousel {...block} eagerFirst={index === 0} />}
   {template === 'feed' && <EditorialInstagram {...block} tinaData={block} maxVisible={3} />}
   {template === 'gallery' && block.images && (

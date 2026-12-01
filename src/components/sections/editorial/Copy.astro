@@ -11,6 +11,7 @@ interface Props {
 	headingLevel?: "h1" | "h2";
 	showStar?: boolean;
 	tinaData?: any;
+	companionMedia?: { mediaId: string; alt?: string };
 }
 
 const {
@@ -20,12 +21,13 @@ const {
 	headingLevel = "h2",
 	showStar = false,
 	tinaData,
+	companionMedia,
 } = Astro.props;
 const site = await getSiteConfig();
 ---
 
 <section class="editorial-section">
-  <div class="editorial-shell grid gap-8 relative">
+  <div class:list={['editorial-shell grid gap-8 relative', { 'editorial-shell--media': companionMedia }]}>
     {showStar && (
       <div class="absolute -top-4 -right-2 w-32 md:w-48 lg:w-64 opacity-10 pointer-events-none mix-blend-multiply">
         {site.branding?.symbol && (
@@ -46,5 +48,17 @@ const site = await getSiteConfig();
         <RichText content={body} />
       </div>
     )}
+    {companionMedia && <div class="editorial-companion-media"><R2Picture id={companionMedia.mediaId} alt={companionMedia.alt ?? ''} class="w-full h-auto" mediaSlot="grid" /></div>}
   </div>
 </section>
+
+{companionMedia && <style>
+  .editorial-shell--media { grid-template-columns: minmax(0, 1fr) minmax(12rem, .8fr); align-items: center; }
+  .editorial-shell--media .editorial-heading,
+  .editorial-shell--media .editorial-body { grid-column: 1; }
+  .editorial-shell--media .editorial-companion-media { grid-column: 2; grid-row: 1 / span 3; }
+  @media (max-width: 767px) {
+    .editorial-shell--media { grid-template-columns: minmax(0, 1fr); }
+    .editorial-shell--media .editorial-companion-media { grid-column: 1; grid-row: auto; }
+  }
+</style>}

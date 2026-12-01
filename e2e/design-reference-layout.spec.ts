@@ -1,5 +1,37 @@
 import { expect, test } from "@playwright/test";
 
+test("methods service details toggle by mouse, keyboard, and touch with one open card", async ({ page, browser }) => {
+	const card = (index: number) => page.locator('.services-page [data-block-template="list"]:nth-child(3) article').nth(index);
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto("/es/methods");
+	const first = card(0);
+	const second = card(1);
+	const firstToggle = first.getByRole("button", { name: /show details/i });
+	const secondToggle = second.getByRole("button", { name: /show details/i });
+	await expect(firstToggle).toHaveAttribute("aria-expanded", "false");
+	await expect(first.locator("[data-service-details]")).toHaveAttribute("aria-hidden", "true");
+	await firstToggle.click();
+	await expect(firstToggle).toHaveAttribute("aria-expanded", "true");
+	await expect(first.locator("[data-service-details]")).toHaveAttribute("aria-hidden", "false");
+	await secondToggle.focus();
+	await page.keyboard.press("Enter");
+	await expect(secondToggle).toHaveAttribute("aria-expanded", "true");
+	await expect(firstToggle).toHaveAttribute("aria-expanded", "false");
+	const touchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+	const touchPage = await touchContext.newPage();
+	await touchPage.goto("/es/methods");
+	const touchFirst = touchPage.locator('.services-page [data-block-template="list"]:nth-child(3) article').nth(0);
+	const touchSecond = touchPage.locator('.services-page [data-block-template="list"]:nth-child(3) article').nth(1);
+	const touchFirstToggle = touchFirst.locator("[data-service-toggle]");
+	const touchSecondToggle = touchSecond.locator("[data-service-toggle]");
+	await touchSecondToggle.tap();
+	await expect(touchSecondToggle).toHaveAttribute("aria-expanded", "true");
+	await touchFirstToggle.tap();
+	await expect(touchFirstToggle).toHaveAttribute("aria-expanded", "true");
+	await expect(touchSecondToggle).toHaveAttribute("aria-expanded", "false");
+	await touchContext.close();
+});
+
 test("home hero overlays its title on full-width media at desktop and mobile", async ({
 	page,
 }) => {
@@ -106,6 +138,66 @@ test("Studio founder heading uses prominent page-title typography", async ({
 		Number.parseFloat(getComputedStyle(element).fontSize),
 	);
 	expect(fontSize).toBeGreaterThanOrEqual(40);
+});
+
+test("Studio founder caption sits immediately below the portrait on desktop and mobile", async ({ page }) => {
+	const captionText = "Ester Cobles · Fundadora & Directora Creativa";
+	for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+		await page.setViewportSize(viewport);
+		await page.goto("/es/studio");
+		const caption = page.getByText(captionText, { exact: true });
+		const image = page.locator('.services-page [role="img"], main [role="img"], main img').first();
+		await expect(caption).toBeVisible();
+		const imageBox = await image.boundingBox();
+		const captionBox = await caption.boundingBox();
+		if (!imageBox || !captionBox) throw new Error("Portrait and caption need measurable bounds");
+		expect(captionBox.y).toBeGreaterThanOrEqual(imageBox.y + imageBox.height);
+		expect(captionBox.y - imageBox.y - imageBox.height).toBeLessThan(32);
+	}
+});
+
+test("Studio proposition is centered and project CTA copy shares the right column", async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto("/es/studio");
+	const why = page.locator('.studio-page [data-studio-role="proposition"]');
+	const whyShell = why.locator(".editorial-shell");
+	const whyHeading = why.locator(".editorial-heading");
+	const whyBody = why.locator(".editorial-body");
+	const cta = page.locator('.studio-page [data-studio-role="project-cta"]');
+	const ctaHeading = cta.locator(".editorial-heading");
+	const ctaBody = cta.locator(".editorial-body");
+	const [shellBox, headingBox, bodyBox, ctaHeadingBox, ctaBodyBox] = await Promise.all([
+		whyShell.boundingBox(), whyHeading.boundingBox(), whyBody.boundingBox(), ctaHeading.boundingBox(), ctaBody.boundingBox(),
+	]);
+	if (!shellBox || !headingBox || !bodyBox || !ctaHeadingBox || !ctaBodyBox) {
+		throw new Error("Studio proposition and CTA need measurable bounds");
+	}
+	const whyCenter = shellBox.x + shellBox.width / 2;
+	expect(Math.abs(headingBox.x + headingBox.width / 2 - whyCenter)).toBeLessThan(3);
+	expect(Math.abs(bodyBox.x + bodyBox.width / 2 - whyCenter)).toBeLessThan(3);
+	expect(Math.abs(ctaHeadingBox.x - ctaBodyBox.x)).toBeLessThan(3);
+	expect(ctaHeadingBox.x).toBeGreaterThan(shellBox.x + shellBox.width * 0.4);
+});
+
+test("Studio media sits beside its matching copy on desktop and stacks on mobile", async ({ page }) => {
+	for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+		await page.setViewportSize(viewport);
+		await page.goto("/es/studio");
+		const mission = page.locator(".studio-mission-detail");
+		const missionImage = mission.locator("img").first();
+		const trajectory = page.locator('.studio-page [data-block-template="text"]').filter({ hasText: "TRAYECTORIA" });
+		const trajectoryImage = trajectory.locator("img").first();
+		await expect(missionImage).toBeVisible();
+		await expect(trajectoryImage).toBeVisible();
+		for (const [section, image] of [[mission, missionImage], [trajectory, trajectoryImage]] as const) {
+			const text = section.locator(".editorial-body").first();
+			const textBox = await text.boundingBox();
+			const imageBox = await image.boundingBox();
+			if (!textBox || !imageBox) throw new Error("Studio copy and companion media need measurable bounds");
+			if (viewport.width < 768) expect(imageBox.y).toBeGreaterThanOrEqual(textBox.y + textBox.height - 2);
+			else expect(Math.abs((imageBox.x + imageBox.width / 2) - (textBox.x + textBox.width / 2))).toBeGreaterThan(50);
+		}
+	}
 });
 
 test("questionnaire layout is responsive without changing form semantics", async ({
