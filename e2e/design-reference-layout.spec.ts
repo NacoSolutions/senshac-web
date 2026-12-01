@@ -6,8 +6,8 @@ test("methods service details toggle by mouse, keyboard, and touch with one open
 	await page.goto("/es/methods");
 	const first = card(0);
 	const second = card(1);
-	const firstToggle = first.getByRole("button", { name: /show details/i });
-	const secondToggle = second.getByRole("button", { name: /show details/i });
+	const firstToggle = first.locator("[data-service-toggle]");
+	const secondToggle = second.locator("[data-service-toggle]");
 	await expect(firstToggle).toHaveAttribute("aria-expanded", "false");
 	await expect(first.locator("[data-service-details]")).toHaveAttribute("aria-hidden", "true");
 	await firstToggle.click();

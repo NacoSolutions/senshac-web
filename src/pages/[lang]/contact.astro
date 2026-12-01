@@ -35,7 +35,7 @@ const pageChrome = {
 ---
 
 <Base title={title} description={description} lang={lang ?? "es"} schema="LocalBusiness" headerStyle="transparent" pageChrome={pageChrome} pageSource={{ collection: "contact", relativePath: `${lang}/contact.json`, chromePath: "chrome" }} aot>
-  <TinaIsland name="contact" wrapper={{ tag: "main" }} params={{ relativePath: `${lang}/contact.json` }} primary>
+  <TinaIsland name="contact" wrapper={{ tag: "div" }} params={{ relativePath: `${lang}/contact.json` }} primary>
     <main id="main" class="contact-page min-h-screen">
       {blocks && blocks.map((block: any, index: number) => (
         <BlocksRenderer block={block} index={index} parentData={page.data} />

@@ -23,11 +23,12 @@ const { title, description, chrome, blocks } = page.data as {
 	chrome?: any;
 	blocks?: any[];
 };
+const currentLang = lang ?? "es";
 ---
 
-<Base title={title} description={description} lang={lang} pageChrome={chrome} pageSource={{ collection: "services", relativePath: `${lang}/services.json`, chromePath: "chrome" }} aot>
-  <TinaIsland name="services" wrapper={{ tag: "main" }} params={{ relativePath: `${lang}/services.json` }} primary>
-    <main id="main" class="services-page">
+<Base title={title} description={description} lang={currentLang} pageChrome={chrome} pageSource={{ collection: "services", relativePath: `${currentLang}/services.json`, chromePath: "chrome" }} aot>
+  <TinaIsland name="services" wrapper={{ tag: "div" }} params={{ relativePath: `${currentLang}/services.json` }} primary>
+    <main id="main" class="services-page" data-lang={currentLang}>
       <div class="services-page__blocks min-h-screen pt-24 pb-16">
         {blocks && blocks.map((block: any, index: number) => (
           <BlocksRenderer block={block} index={index} parentData={page.data} />
@@ -157,14 +158,12 @@ const { title, description, chrome, blocks } = page.data as {
       max-height: 12rem;
     }
 
-    @media (hover: hover) and (pointer: fine) {
-      .services-page [data-block-template="list"]:nth-child(3) article:hover [data-service-details] {
-        opacity: 1;
-        max-height: 12rem;
-      }
-    }
-
     .services-page [data-block-template="list"]:nth-child(3) article [data-service-toggle] {
+      display: grid;
+      width: 2.75rem;
+      place-items: center;
+      border: 0;
+      background: transparent;
       min-height: 44px;
       margin-top: 0.5rem;
       padding: 0.5rem 0;
@@ -174,6 +173,9 @@ const { title, description, chrome, blocks } = page.data as {
       cursor: pointer;
       transition: color 160ms ease;
     }
+
+    .services-page [data-service-toggle] span { display: block; font-size: 1.5rem; line-height: 1; transition: transform 180ms ease; }
+    .services-page [data-service-toggle] span.is-open { transform: rotate(45deg); }
 
     .services-page [data-block-template="list"]:nth-child(3) article [data-service-toggle]:hover {
       color: #111;
@@ -195,6 +197,7 @@ const { title, description, chrome, blocks } = page.data as {
       .services-page [data-block-template="list"]:nth-child(3) article [data-service-toggle] {
         transition: none;
       }
+      .services-page [data-service-toggle] span { transition: none; }
     }
 
     .services-page [data-block-template="list"]:nth-child(3) article .editorial-link {
@@ -436,6 +439,7 @@ const { title, description, chrome, blocks } = page.data as {
     }
   </style>
   <script>
+    const currentLang = document.querySelector<HTMLElement>(".services-page")?.dataset.lang ?? "es";
     const cards = document.querySelectorAll<HTMLElement>(
       '.services-page [data-block-template="list"]:nth-child(3) article',
     );
@@ -463,11 +467,14 @@ const { title, description, chrome, blocks } = page.data as {
       toggle.dataset.serviceToggle = "";
       toggle.setAttribute("aria-expanded", "false");
       toggle.setAttribute("aria-controls", detailRegion.id);
-      toggle.setAttribute(
-        "aria-label",
-        `Show details for ${heading.textContent?.trim() ?? "service"}`,
-      );
-      toggle.textContent = "More details +";
+      const serviceName = heading.textContent?.trim() ?? "service";
+      const localized = {
+        es: { show: `Mostrar detalles de ${serviceName}`, hide: `Ocultar detalles de ${serviceName}` },
+        ca: { show: `Mostra els detalls de ${serviceName}`, hide: `Amaga els detalls de ${serviceName}` },
+        en: { show: `Show details for ${serviceName}`, hide: `Hide details for ${serviceName}` },
+      }[currentLang] ?? { show: `Mostrar detalles de ${serviceName}`, hide: `Ocultar detalles de ${serviceName}` };
+      toggle.setAttribute("aria-label", localized.show);
+      toggle.innerHTML = '<span aria-hidden="true">+</span>';
       toggle.addEventListener("click", () => {
         const opening = toggle.getAttribute("aria-expanded") !== "true";
         cards.forEach((otherCard) => {
@@ -477,23 +484,21 @@ const { title, description, chrome, blocks } = page.data as {
           otherToggle?.setAttribute("aria-expanded", "false");
           otherDetails?.setAttribute("aria-hidden", "true");
           if (otherDetails) otherDetails.inert = true;
-          if (otherToggle) otherToggle.textContent = "More details +";
+          if (otherToggle) {
+            otherToggle.setAttribute("aria-label", otherToggle.dataset.showLabel ?? "Show service details");
+            otherToggle.querySelector("span")?.classList.remove("is-open");
+          }
         });
         card.dataset.expanded = String(opening);
         toggle.setAttribute("aria-expanded", String(opening));
         detailRegion.setAttribute("aria-hidden", String(!opening));
         detailRegion.inert = !opening;
-        toggle.textContent = opening ? "Less details −" : "More details +";
-      });
-
-      card.addEventListener("mouseenter", () => {
-        if (toggle.getAttribute("aria-expanded") !== "true") detailRegion.inert = false;
-      });
-      card.addEventListener("mouseleave", () => {
-        if (toggle.getAttribute("aria-expanded") !== "true") detailRegion.inert = true;
+        toggle.setAttribute("aria-label", opening ? localized.hide : localized.show);
+        toggle.querySelector("span")?.classList.toggle("is-open", opening);
       });
 
       content.append(toggle, detailRegion);
+      toggle.dataset.showLabel = localized.show;
     });
   </script>
 </Base>
