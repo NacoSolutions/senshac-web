@@ -124,6 +124,27 @@ test("home header uses light text over the dark full-bleed hero", async ({
 	await expect(header).toHaveClass(/text-white/);
 });
 
+test("Studio tagline is centered on white and star divider uses configured symbol", async ({ page }) => {
+	for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+		await page.setViewportSize(viewport);
+		await page.goto("/es/studio");
+		const tagline = page.locator('.studio-page [data-block-template="statement"] .editorial-display');
+		await expect(tagline).toHaveText("Comunica,\nCautiva,\nConecta.");
+		await expect(tagline).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+		const box = await tagline.boundingBox();
+		if (!box) throw new Error("Studio tagline needs measurable bounds");
+		const style = await tagline.evaluate((element) => getComputedStyle(element));
+		expect(style.color).toBe("rgb(17, 17, 17)");
+		expect(style.textAlign).toBe("center");
+		expect(style.whiteSpace).toBe("normal");
+		const divider = page.locator('.studio-page [data-studio-role="proposition"]');
+		const symbol = await divider.evaluate((element) => getComputedStyle(element, "::before").backgroundImage);
+		expect(symbol).toContain("brand/symbol-senshac-optimized/320.webp");
+		const response = await page.request.get("https://media.senshac.com/images/brand/symbol-senshac-optimized/320.webp");
+		expect(response.ok()).toBeTruthy();
+	}
+});
+
 test("Studio founder heading uses prominent page-title typography", async ({
 	page,
 }) => {

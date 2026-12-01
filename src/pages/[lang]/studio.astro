@@ -8,6 +8,9 @@ import BlocksRenderer from "../../components/BlocksRenderer.astro";
 // src/pages/[lang]/studio.astro
 import Base from "../../layouts/Base.astro";
 import TinaIsland from "@tinacms/astro/TinaIsland.astro";
+import { getSiteConfig } from "../../utils/site-config";
+
+const site = await getSiteConfig();
 
 const { lang } = Astro.params;
 
@@ -95,6 +98,35 @@ const isPairedStudioMedia = (block: any) => block === missionSketch || block ===
       font-weight: 600;
       line-height: 1.05;
       text-transform: none;
+    }
+
+    .studio-page [data-block-template="statement"] .bg-section-dark {
+      background: #fff;
+      color: #111;
+    }
+
+    .studio-page [data-block-template="statement"] .editorial-display {
+      max-width: none;
+      text-align: center;
+      font-size: clamp(1.5rem, 3.2vw, 3rem);
+      line-height: 1.2;
+      white-space: normal;
+    }
+
+    .studio-page [data-block-template="list"] + [data-studio-role="proposition"] {
+      position: relative;
+      padding-top: clamp(5rem, 8vw, 7rem);
+    }
+
+    .studio-page [data-block-template="list"] + [data-studio-role="proposition"]::before {
+      position: absolute;
+      top: 1.5rem;
+      left: 50%;
+      width: clamp(2.5rem, 5vw, 4rem);
+      aspect-ratio: 1;
+      transform: translateX(-50%);
+      content: "";
+      background: center / contain no-repeat url("https://media.senshac.com/images/${site.branding.symbol}/320.webp");
     }
 
     .studio-page [data-block-template="showcase"] .editorial-section {
