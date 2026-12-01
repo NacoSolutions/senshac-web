@@ -138,7 +138,21 @@ test("Studio tagline is centered on white and star divider uses configured symbo
 		expect(style.textAlign).toBe("center");
 		expect(style.whiteSpace).toBe("normal");
 		const divider = page.locator('.studio-page [data-studio-role="proposition"]');
-		const symbol = await divider.evaluate((element) => getComputedStyle(element, "::before").backgroundImage);
+		const dividerGeometry = await divider.evaluate((element) => {
+			const style = getComputedStyle(element, "::before");
+			const bounds = element.getBoundingClientRect();
+			return {
+				width: Number.parseFloat(style.width),
+				center: bounds.left + bounds.width / 2,
+				backgroundImage: style.backgroundImage,
+			};
+		});
+		expect(dividerGeometry.width).toBeGreaterThanOrEqual(viewport.width === 390 ? 50 : 160);
+		expect(dividerGeometry.width).toBeLessThanOrEqual(viewport.width === 390 ? 52 : 176);
+		const dividerBox = await divider.boundingBox();
+		if (!dividerBox) throw new Error("Studio proposition needs measurable bounds");
+		expect(Math.abs(dividerGeometry.center - (dividerBox.x + dividerBox.width / 2))).toBeLessThan(1);
+		const symbol = dividerGeometry.backgroundImage;
 		expect(symbol).toContain("brand/symbol-senshac-optimized/320.webp");
 		const response = await page.request.get("https://media.senshac.com/images/brand/symbol-senshac-optimized/320.webp");
 		expect(response.ok()).toBeTruthy();
