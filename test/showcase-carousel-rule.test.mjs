@@ -6,12 +6,44 @@ const showcase = await readFile(
 	new URL("../src/components/sections/editorial/Showcase.astro", import.meta.url),
 	"utf8",
 );
+const blocks = await readFile(new URL("../src/components/BlocksRenderer.astro", import.meta.url), "utf8");
+const works = await readFile(new URL("../src/pages/[lang]/works/index.astro", import.meta.url), "utf8");
 
-test("carousel header has inset margins, a bottom rule, and a top-down scrim", () => {
+test("carousel image overlay is hidden by default and has a full-bleed scrim with an inset rule", () => {
 	const header = showcase.match(/\.showcase-project-carousel__overlay\s*\{([^}]+)\}/s)?.[1];
-	assert.ok(!showcase.includes(".showcase-project-carousel__slide::before"));
-	assert.ok(header?.includes("border-bottom: 1px solid #fff"));
-	assert.ok(header?.includes("linear-gradient(180deg, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0.24) 65%, rgba(0, 0, 0, 0) 100%)"));
-	assert.ok(!header?.includes("border-top"));
-	assert.ok(header?.includes("inset: clamp(1rem, 3vw, 2rem) clamp(1rem, 3vw, 2rem) auto"));
+	const scrim = showcase.match(/\.showcase-project-carousel__slide::before\s*\{([^}]+)\}/s)?.[1];
+	const rule = showcase.match(/\.showcase-project-carousel__overlay::after\s*\{([^}]+)\}/s)?.[1];
+	assert.ok(header?.includes("opacity: 0"));
+	assert.ok(header?.includes("inset: 0"));
+	assert.ok(scrim?.includes("inset: 0"));
+	assert.ok(scrim?.includes("background: rgba(0, 0, 0, 0.58)"));
+	assert.ok(rule?.includes("border-bottom: 1px solid #fff"));
+	assert.ok(rule?.includes("grid-row: 3"));
+	assert.ok(showcase.includes("data-overlay-pinned=\"true\""));
+	assert.ok(showcase.includes("aria-expanded=\"false\""));
+});
+
+test("project gallery images use meaningful alt captions and clear default full-image overlays", () => {
+	const gallery = blocks.match(/\.project-gallery__item::before\s*\{([^}]+)\}/s)?.[1];
+	const caption = blocks.match(/\.project-gallery__caption\s*\{([^}]+)\}/s)?.[1];
+	assert.match(blocks, /typeof img\.alt === "string" && img\.alt\.trim\(\)/);
+	assert.match(blocks, /<figcaption class="project-gallery__caption">\{img\.alt\}<\/figcaption>/);
+	assert.ok(gallery?.includes("inset: 0"));
+	assert.ok(gallery?.includes("opacity: 0"));
+	assert.ok(caption?.includes("opacity: 0"));
+	assert.match(blocks, /\.project-gallery__item:focus-visible::before/);
+	assert.match(blocks, /\.project-gallery__item\[data-overlay-pinned="true"\]::before/);
+});
+
+test("works index overlays are hidden by default with a full-width scrim and inset header rule", () => {
+	const scrim = works.match(/\.works-index__surface::before\s*\{([^}]+)\}/s)?.[1];
+	const overlay = works.match(/\.works-index__overlay\s*\{([^}]+)\}/s)?.[1];
+	const bar = works.match(/\.works-index__overlay-bar\s*\{([^}]+)\}/s)?.[1];
+	assert.ok(scrim?.includes("inset: 0"));
+	assert.ok(scrim?.includes("opacity: 0"));
+	assert.ok(overlay?.includes("inset: 0"));
+	assert.ok(overlay?.includes("opacity: 0"));
+	assert.ok(bar?.includes("border-bottom: 1px solid rgba(255, 255, 255, 0.85)"));
+	assert.match(works, /\.works-index__surface:focus-visible \.works-index__overlay/);
+	assert.match(works, /\.works-index__surface\[data-overlay-pinned="true"\]::before/);
 });

@@ -182,6 +182,9 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
               href={slide.href}
               class="showcase-project-carousel__slide"
               data-project-slide
+              data-image-overlay
+              aria-expanded="false"
+              x-on:click="if ($el.dataset.overlayPinned === 'true') { $el.dataset.overlayPinned = 'false'; $el.setAttribute('aria-expanded', 'false'); } else if (window.matchMedia('(hover: none)').matches) { $el.dataset.overlayPinned = 'true'; $el.setAttribute('aria-expanded', 'true'); $event.preventDefault(); }"
               aria-label={slide.description ? `${slide.title}. ${slide.description}` : slide.title}
             >
               <div class="showcase-project-carousel__media">
@@ -313,6 +316,24 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
     scroll-snap-stop: always;
   }
 
+  .showcase-project-carousel__slide::before {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.58);
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 240ms ease;
+  }
+
+  .showcase-project-carousel__slide:hover::before,
+  .showcase-project-carousel__slide:focus-visible::before,
+  .showcase-project-carousel__slide:focus-within::before,
+  .showcase-project-carousel__slide[data-overlay-pinned="true"]::before {
+    opacity: 1;
+  }
+
   .showcase-project-carousel__media,
   .showcase-project-carousel__media > .showcase-project-carousel__placeholder,
   .showcase-project-carousel__media :global(picture),
@@ -337,14 +358,37 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
 
   .showcase-project-carousel__overlay {
     position: absolute;
-    inset: clamp(1rem, 3vw, 2rem) clamp(1rem, 3vw, 2rem) auto;
+    z-index: 2;
+    inset: 0;
     display: grid;
+    grid-template-rows: 1fr auto auto;
+    align-content: stretch;
+    padding: clamp(1rem, 3vw, 2rem);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 240ms ease;
+  }
+
+  .showcase-project-carousel__slide:hover .showcase-project-carousel__overlay,
+  .showcase-project-carousel__slide:focus-visible .showcase-project-carousel__overlay,
+  .showcase-project-carousel__slide:focus-within .showcase-project-carousel__overlay,
+  .showcase-project-carousel__slide[data-overlay-pinned="true"] .showcase-project-carousel__overlay {
+    opacity: 1;
+  }
+
+  .showcase-project-carousel__overlay::after {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    align-self: end;
+    border-bottom: 1px solid #fff;
+    content: "";
+  }
+
+  .showcase-project-carousel__overlay {
     grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto auto;
     align-items: start;
     gap: 0.25rem 1rem;
-    padding: 0.75rem 0;
-    border-bottom: 1px solid #fff;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0.24) 65%, rgba(0, 0, 0, 0) 100%);
     color: #fff;
   }
 
@@ -356,7 +400,8 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
   }
 
   .showcase-project-carousel__description {
-    grid-column: 1;
+    grid-column: 1 / -1;
+    grid-row: 1;
     width: 100%;
     font-family: "Sinteca", system-ui, sans-serif;
     font-size: 0.8125rem !important;
@@ -367,7 +412,8 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
   }
 
   .showcase-project-carousel__meta {
-    grid-column: 2;
+    grid-column: 1 / -1;
+    grid-row: 2;
     display: inline-flex;
     align-items: baseline;
     justify-content: flex-end;
@@ -419,7 +465,9 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
 
   @media (prefers-reduced-motion: reduce) {
     [data-project-slide] img,
-    .showcase-project-carousel__controls button {
+    .showcase-project-carousel__controls button,
+    .showcase-project-carousel__slide::before,
+    .showcase-project-carousel__overlay {
       transition: none;
     }
 
