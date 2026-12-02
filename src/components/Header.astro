@@ -41,9 +41,9 @@ const finalAppearance: Appearance =
 		? "opaque-light"
 		: rawFinalAppearance;
 const appearanceClasses: Record<Appearance, string> = {
-	"transparent-adaptive": "bg-transparent text-white border-b border-white/22",
-	"transparent-light": "bg-transparent text-white border-b border-white/22",
-	"transparent-dark": "bg-transparent text-gray-900 border-b border-gray-900/22",
+	"transparent-adaptive": "bg-transparent text-white",
+	"transparent-light": "bg-transparent text-white",
+	"transparent-dark": "bg-transparent text-gray-900",
 	"opaque-light": "bg-white/95 text-gray-900 backdrop-blur-sm border-b border-gray-100",
 	"opaque-dark": "bg-black/95 text-white backdrop-blur-sm border-b border-white/20",
 };
@@ -195,6 +195,25 @@ const getLocalizedPath = (targetLang: string) => {
 
 </div>
 <style>
+  header[data-header-style="transparent"].bg-transparent::after {
+    position: absolute;
+    right: clamp(1.25rem, 4vw, 4rem);
+    bottom: 0;
+    left: clamp(1.25rem, 4vw, 4rem);
+    border-bottom: 1px solid currentColor;
+    opacity: 0.22;
+    content: "";
+    pointer-events: none;
+  }
+
+  header[data-header-style="transparent"].bg-transparent.text-white::after {
+    border-color: #fff;
+  }
+
+  header[data-header-style="transparent"].bg-transparent.text-gray-900::after {
+    border-color: #111827;
+  }
+
   [x-cloak] {
     display: none !important;
   }

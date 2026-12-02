@@ -212,6 +212,21 @@ const whatsappNumber = (
 </footer>
 
 <style>
+  footer {
+    position: relative;
+  }
+
+  footer::before {
+    position: absolute;
+    top: 0;
+    right: clamp(1.25rem, 4vw, 4rem);
+    left: clamp(1.25rem, 4vw, 4rem);
+    border-top: 1px solid currentColor;
+    opacity: 0.22;
+    content: "";
+    pointer-events: none;
+  }
+
   .footer-list {
     display: flex;
     flex-direction: column;
