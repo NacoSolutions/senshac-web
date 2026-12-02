@@ -20,7 +20,7 @@ const ownerCaption = paragraphs[0]?.type === "p" ? paragraphs[0] : null;
 const story = ownerCaption
 	? { ...content, children: paragraphs.slice(1) }
 	: content;
-const missionHeadingIndex = story?.children?.findIndex((item: any) => item.type === "h2" && item.children?.some((child: any) => child.text?.trim() === "MISIÓN")) ?? -1;
+const missionHeadingIndex = story?.children?.findIndex((item: any) => item.type === "h2") ?? -1;
 const intro = missionHeadingIndex >= 0 ? { ...story, children: story.children.slice(0, missionHeadingIndex) } : story;
 const mission = missionHeadingIndex >= 0 ? { ...story, children: story.children.slice(missionHeadingIndex) } : null;
 ---
