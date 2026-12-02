@@ -29,6 +29,7 @@ const { title, description, chrome, blocks } = page.data as {
 const studioBlocks = blocks ?? [];
 const missionSketch = studioBlocks.find((block) => block._template === "media" && block.mediaId?.includes("monochrome-shop-interior-sketch"));
 const trajectoryMedia = studioBlocks.find((block) => block._template === "media" && block.mediaId?.includes("crushed-rock"));
+const trajectoryBlock = trajectoryMedia && studioBlocks[studioBlocks.indexOf(trajectoryMedia) - 1];
 const isPairedStudioMedia = (block: any) => block === missionSketch || block === trajectoryMedia;
 ---
 
@@ -38,7 +39,7 @@ const isPairedStudioMedia = (block: any) => block === missionSketch || block ===
       <div class="min-h-screen pt-24 pb-16">
         {studioBlocks.map((block: any, index: number) => {
           if (isPairedStudioMedia(block)) return null;
-          const companionMedia = block._template === "statement" ? missionSketch : block._template === "text" && index > studioBlocks.findIndex((item) => item._template === "showcase") && block.title ? trajectoryMedia : undefined;
+          const companionMedia = block._template === "statement" ? missionSketch : block === trajectoryBlock ? trajectoryMedia : undefined;
           return <BlocksRenderer block={block} index={index} parentData={page.data} companionMedia={companionMedia} />;
         })}
       </div>
