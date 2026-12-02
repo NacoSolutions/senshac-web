@@ -34,7 +34,8 @@ test("chrome separators appear only in transparent appearance states", async () 
 	const opaqueClasses = ["opaque-light", "opaque-dark"];
 
 	for (const appearance of transparentClasses) {
-		assert.match(header, new RegExp(`"${appearance}": "bg-transparent[^\\n]*border-b`));
+		assert.match(header, new RegExp(`"${appearance}": "bg-transparent[^\\n]*"`));
+		assert.doesNotMatch(header.match(new RegExp(`"${appearance}": "([^\\"]+)"`))?.[1] ?? "", /border-b/);
 		assert.match(footer, new RegExp(`"${appearance}": "bg-transparent[^\\n]*border-t`));
 	}
 	for (const appearance of opaqueClasses) {
@@ -48,8 +49,27 @@ test("chrome separators appear only in transparent appearance states", async () 
 			assert.equal(footerClass, "bg-black text-white");
 		}
 	}
-	assert.match(header, /border-white\/22/);
 	assert.match(footer, /border-white\/22/);
+});
+
+test("chrome separators are inset, responsive, and preserve the footer internal rule", async () => {
+	const header = await readFile(new URL("../src/components/Header.astro", import.meta.url), "utf8");
+	const footer = await readFile(new URL("../src/components/Footer.astro", import.meta.url), "utf8");
+
+	assert.match(header, /header\[data-header-style="transparent"\]\.bg-transparent::after/);
+	assert.doesNotMatch(header, /header\[data-header-style="transparent"\]\[data-chrome-scrolling/);
+	assert.doesNotMatch(header, /header\[data-header-style="transparent"\]\s*\{[^}]*position:\s*fixed/s);
+	assert.match(header, /right:\s*clamp\(1\.25rem,\s*4vw,\s*4rem\)/);
+	assert.match(header, /left:\s*clamp\(1\.25rem,\s*4vw,\s*4rem\)/);
+	assert.match(header, /border-bottom:\s*1px solid currentColor/);
+	assert.match(header, /"opaque-light": "bg-white\/95 text-gray-900 backdrop-blur-sm border-b border-gray-100"/);
+	assert.match(header, /"opaque-dark": "bg-black\/95 text-white backdrop-blur-sm border-b border-white\/20"/);
+	assert.match(footer, /footer::before/);
+	assert.match(footer, /top:\s*0/);
+	assert.match(footer, /right:\s*clamp\(1\.25rem,\s*4vw,\s*4rem\)/);
+	assert.match(footer, /left:\s*clamp\(1\.25rem,\s*4vw,\s*4rem\)/);
+	assert.match(footer, /border-top:\s*1px solid currentColor/);
+	assert.match(footer, /class="editorial-shell border-t border-current\/20"/);
 });
 
 test("page overrides reach both Tina chrome islands and every editorial route", async () => {
