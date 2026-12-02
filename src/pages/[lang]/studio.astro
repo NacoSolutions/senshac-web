@@ -38,7 +38,7 @@ const isPairedStudioMedia = (block: any) => block === missionSketch || block ===
       <div class="min-h-screen pt-24 pb-16">
         {studioBlocks.map((block: any, index: number) => {
           if (isPairedStudioMedia(block)) return null;
-          const companionMedia = block._template === "statement" ? missionSketch : block.title === "TRAYECTORIA" ? trajectoryMedia : undefined;
+          const companionMedia = block._template === "statement" ? missionSketch : block._template === "text" && index > studioBlocks.findIndex((item) => item._template === "showcase") && block.title ? trajectoryMedia : undefined;
           return <BlocksRenderer block={block} index={index} parentData={page.data} companionMedia={companionMedia} />;
         })}
       </div>
