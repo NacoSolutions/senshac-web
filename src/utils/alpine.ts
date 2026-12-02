@@ -8,6 +8,7 @@ export function registerAlpineComponents(Alpine: AlpineType) {
 
 		startX: 0,
 		currentX: 0,
+		touching: false,
 
 		init() {
 			this.total = this.$root.querySelectorAll(".carousel-slide").length;
@@ -45,6 +46,11 @@ export function registerAlpineComponents(Alpine: AlpineType) {
 		},
 
 		onTouchStart(e: TouchEvent) {
+			if ((e.target as HTMLElement).closest("button, a, input, textarea, select")) {
+				this.touching = false;
+				return;
+			}
+			this.touching = true;
 			this.startX = e.touches[0].clientX;
 			this.currentX = this.startX;
 		},
@@ -54,6 +60,8 @@ export function registerAlpineComponents(Alpine: AlpineType) {
 		},
 
 		onTouchEnd() {
+			if (!this.touching) return;
+			this.touching = false;
 			const diff = this.startX - this.currentX;
 			if (Math.abs(diff) > 50) {
 				if (diff > 0) {
