@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import test from "node:test";
 import { transform } from "@astrojs/compiler";
 import { pathToFileURL } from "node:url";
+import { join, resolve } from "node:path";
 import { renderToString } from "astro/runtime/server/index.js";
-import { resolve } from "node:path";
 
 const componentPath = resolve("src/components/sections/projects/Details.astro");
 const calmaDetails = {
@@ -17,8 +17,6 @@ const calmaDetails = {
 	locationLabel: "",
 };
 
-let renderId = 0;
-
 async function renderDetails(props) {
 	const source = await readFile(componentPath, "utf8");
 	const { code } = await transform(source, { filename: componentPath });
@@ -28,11 +26,12 @@ async function renderDetails(props) {
 		.replace(/import \* as .*? from '..\/..\/R2Picture\.astro';\n/, "")
 		.replace(/export const .*? = .*?;\n/, "")
 		.replace('from "../../R2Picture.astro"', 'from "data:text/javascript,export default () => null"');
-	const uniquePath = resolve(`.astro/project-details-${process.pid}-${renderId++}.mjs`);
-	await import("node:fs/promises").then(({ writeFile }) => writeFile(uniquePath, importableCode));
-	const uniqueUrl = pathToFileURL(uniquePath).href;
-	const { default: Component } = await import(uniqueUrl);
-	const result = {
+	const tempDirectory = await mkdtemp(join(resolve("."), ".project-details-test-"));
+	try {
+		const uniquePath = join(tempDirectory, "Details.mjs");
+		await writeFile(uniquePath, importableCode);
+		const { default: Component } = await import(pathToFileURL(uniquePath).href);
+		const result = {
 		createAstro: (props) => ({ props }),
 		base: "/",
 		userAssetsBase: "/",
@@ -53,8 +52,11 @@ async function renderDetails(props) {
 		scripts: new Set(),
 		styles: new Set(),
 		_metadata: { propagators: new Set(), extraHead: [], extraStyleHashes: [], extraScriptHashes: [] },
-	};
-	return renderToString(result, Component, props, {});
+		};
+		return await renderToString(result, Component, props, {});
+	} finally {
+		await rm(tempDirectory, { recursive: true, force: true });
+	}
 }
 
 test("Calma renders canonical unlabelled values without the legacy grid", async () => {
