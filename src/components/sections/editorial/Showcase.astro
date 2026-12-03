@@ -473,10 +473,10 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
     place-items: center;
     border: 0;
     background: transparent;
-    color: inherit;
+    color: #000;
     font-size: 1rem;
     cursor: pointer;
-    transition: opacity 0.2s ease;
+    transition: color 0.2s ease, opacity 0.2s ease;
   }
 
   @media (hover: hover) {
@@ -505,6 +505,10 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
   .showcase-project-carousel__controls button:disabled {
     color: #9ca3af;
     cursor: not-allowed;
+  }
+
+  .showcase-project-carousel__controls button:not(:disabled):hover {
+    color: #6b7280;
   }
 
   .showcase-project-carousel__controls button:focus-visible {
