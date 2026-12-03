@@ -31,6 +31,10 @@ const {
 	mediaId,
 	eager = false,
 } = Astro.props;
+
+const values = [services, category, area, location].filter((value) => value.trim());
+const labels = [servicesLabel, categoryLabel, areaLabel, locationLabel];
+const hasLabels = labels.some((label) => label.trim());
 ---
 
 <section class="py-12 md:py-16">
@@ -47,33 +51,29 @@ const {
       )}
     </div>
 
-    <!-- Info grid - 4 columns -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 mb-10 md:mb-14">
-      <div>
-        <p class="text-xs md:text-sm text-neutral-500 uppercase tracking-wider mb-1">
-          {servicesLabel}
-        </p>
-        <p class="text-sm md:text-base font-medium text-neutral-900">{services}</p>
+    {hasLabels ? (
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 mb-10 md:mb-14">
+        {[
+          [servicesLabel, services],
+          [categoryLabel, category],
+          [areaLabel, area],
+          [locationLabel, location],
+        ].map(([label, value]) => (
+          <div>
+            <p class="text-xs md:text-sm text-neutral-500 uppercase tracking-wider mb-1">
+              {label}
+            </p>
+            <p class="text-sm md:text-base font-medium text-neutral-900">{value}</p>
+          </div>
+        ))}
       </div>
-      <div>
-        <p class="text-xs md:text-sm text-neutral-500 uppercase tracking-wider mb-1">
-          {categoryLabel}
-        </p>
-        <p class="text-sm md:text-base font-medium text-neutral-900">{category}</p>
+    ) : values.length > 0 ? (
+      <div class="mb-10 md:mb-14 space-y-2" aria-label="Project details">
+        {values.map((value) => (
+          <p class="text-sm md:text-base font-medium text-neutral-900">{value}</p>
+        ))}
       </div>
-      <div>
-        <p class="text-xs md:text-sm text-neutral-500 uppercase tracking-wider mb-1">
-          {areaLabel}
-        </p>
-        <p class="text-sm md:text-base font-medium text-neutral-900">{area}</p>
-      </div>
-      <div>
-        <p class="text-xs md:text-sm text-neutral-500 uppercase tracking-wider mb-1">
-          {locationLabel}
-        </p>
-        <p class="text-sm md:text-base font-medium text-neutral-900">{location}</p>
-      </div>
-    </div>
+    ) : null}
 
     <!-- Detail image -->
     {mediaId && (
