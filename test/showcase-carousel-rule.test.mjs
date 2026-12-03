@@ -32,17 +32,17 @@ test("mobile carousel headers wrap long titles and allow four readable descripti
 	assert.match(showcase, /\.showcase-project-carousel__description\s*\{[^}]*overflow-wrap: anywhere/s);
 });
 
-test("project gallery images use meaningful alt captions and clear default full-image overlays", () => {
-	const gallery = blocks.match(/\.project-gallery__item::before\s*\{([^}]+)\}/s)?.[1];
-	const caption = blocks.match(/\.project-gallery__caption\s*\{([^}]+)\}/s)?.[1];
-	assert.match(blocks, /typeof img\.alt === "string" && img\.alt\.trim\(\)/);
-	assert.match(blocks, /<figcaption class="project-gallery__caption">\{img\.alt\}<\/figcaption>/);
-	assert.ok(gallery?.includes("inset: 0"));
-	assert.ok(gallery?.includes("opacity: 0"));
-	assert.ok(caption?.includes("opacity: 0"));
-	assert.match(blocks, /\.project-gallery__item:focus-visible::before/);
-	assert.match(blocks, /\.project-gallery__item\[data-overlay-pinned="true"\]::before/);
-	assert.match(blocks, /\.project-gallery__caption\s*\{[^}]*overflow-wrap: anywhere/s);
+test("project gallery blocks use the shared accessible carousel and preserve editorial image data", async () => {
+	const carousel = await readFile(new URL("../src/components/sections/editorial/Carousel.astro", import.meta.url), "utf8");
+	assert.match(blocks, /template === 'gallery'[\s\S]*<EditorialCarousel items=\{block\.images\.map/);
+	assert.match(blocks, /mediaId: img\.mediaId, alt: img\.alt, caption: img\.alt/);
+	assert.match(carousel, /aria-roledescription="carousel"/);
+	assert.match(carousel, /x-bind:aria-hidden=\{`current !== \$\{index\}`\}/);
+	assert.match(carousel, /@keydown\.left\.prevent="prev"/);
+	assert.match(carousel, /@keydown\.right\.prevent="next"/);
+	assert.match(carousel, /x-bind:disabled="current === 0"/);
+	assert.match(carousel, /x-bind:disabled="current === total - 1"/);
+	assert.match(carousel, /prefers-reduced-motion/);
 });
 
 test("works index overlays are hidden by default with a full-width scrim and inset header rule", () => {

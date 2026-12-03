@@ -5,9 +5,11 @@ export function registerAlpineComponents(Alpine: AlpineType) {
 		current: 0,
 		total: 0,
 		isAnimating: false,
+		queuedNavigation: null as number | null,
 
 		startX: 0,
 		currentX: 0,
+		touching: false,
 
 		init() {
 			this.total = this.$root.querySelectorAll(".carousel-slide").length;
@@ -45,6 +47,11 @@ export function registerAlpineComponents(Alpine: AlpineType) {
 		},
 
 		onTouchStart(e: TouchEvent) {
+			if ((e.target as HTMLElement).closest("button, a, input, textarea, select")) {
+				this.touching = false;
+				return;
+			}
+			this.touching = true;
 			this.startX = e.touches[0].clientX;
 			this.currentX = this.startX;
 		},
@@ -54,6 +61,8 @@ export function registerAlpineComponents(Alpine: AlpineType) {
 		},
 
 		onTouchEnd() {
+			if (!this.touching) return;
+			this.touching = false;
 			const diff = this.startX - this.currentX;
 			if (Math.abs(diff) > 50) {
 				if (diff > 0) {
@@ -78,7 +87,11 @@ export function registerAlpineComponents(Alpine: AlpineType) {
 		},
 
 		goTo(nextIndex: number, direction: "right" | "left") {
-			if (this.isAnimating || nextIndex === this.current) return;
+			if (this.isAnimating) {
+				this.queuedNavigation = nextIndex;
+				return;
+			}
+			if (nextIndex === this.current) return;
 			this.isAnimating = true;
 
 			const slides = Array.from(
@@ -112,6 +125,11 @@ export function registerAlpineComponents(Alpine: AlpineType) {
 					currentSlide.style.zIndex = "1";
 					nextSlide.style.zIndex = "10";
 					this.isAnimating = false;
+					const queuedNavigation = this.queuedNavigation;
+					this.queuedNavigation = null;
+					if (queuedNavigation !== null && queuedNavigation !== this.current) {
+						this.goToTarget(queuedNavigation);
+					}
 				},
 				prefersReducedMotion ? 0 : 500,
 			);
