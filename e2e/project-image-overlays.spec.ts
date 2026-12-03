@@ -174,12 +174,19 @@ test("editorial galleries use paired Showcase controls while preserving keyboard
 	const next = gallery.getByRole("button", { name: "Siguiente diapositiva" });
 	await expect(previous).toBeDisabled();
 	await expect(next).toBeEnabled();
+	await gallery.focus();
+	await page.keyboard.press("Tab");
+	await expect(next).toBeFocused();
 	const controlStyle = await next.evaluate((button) => {
-		button.focus();
 		const style = getComputedStyle(button);
-		return { offset: style.outlineOffset, width: style.outlineWidth, transition: style.transitionDuration };
+		return {
+			offset: style.outlineOffset,
+			width: style.outlineWidth,
+			style: style.outlineStyle,
+			transition: style.transitionDuration,
+		};
 	});
-	expect(controlStyle).toEqual({ offset: "2px", width: "2px", transition: "0s" });
+	expect(controlStyle).toEqual({ offset: "3px", width: "2px", style: "solid", transition: "0s" });
 	await gallery.evaluate((element) => {
 		const touch = (type: string, x: number, active: boolean) => {
 			const point = new Touch({ identifier: 1, target: element, clientX: x, clientY: 300 });
