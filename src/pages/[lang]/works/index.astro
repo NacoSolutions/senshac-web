@@ -1066,11 +1066,11 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: #000;
+  color: inherit;
   cursor: pointer;
   opacity: 1;
   transform: none;
-  transition: color 180ms ease;
+  transition: opacity 200ms ease;
 }
 
 .works-index__carousel-btn:disabled { color: #9ca3af; cursor: not-allowed; }
@@ -1092,13 +1092,13 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
   justify-self: start;
 }
 
-.works-index__carousel-btn:hover {
-  color: #555;
+.works-index__carousel-btn:hover:not(:disabled) {
+  opacity: 0.6;
 }
 
-.works-index__carousel-btn:focus-visible {
+.works-index .works-index__carousel-btn:focus-visible {
   outline: 2px solid currentColor;
-  outline-offset: 2px;
+  outline-offset: 3px;
   opacity: 1;
 }
 
