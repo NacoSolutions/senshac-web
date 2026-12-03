@@ -5,13 +5,13 @@ import R2Picture from "../../R2Picture.astro";
 interface Props {
 	title: string;
 	subtitle?: string;
-	services: string;
+	services?: string | null;
 	servicesLabel?: string;
-	category: string;
+	category?: string | null;
 	categoryLabel?: string;
-	area: string;
+	area?: string | null;
 	areaLabel?: string;
-	location: string;
+	location?: string | null;
 	locationLabel?: string;
 	mediaId?: string;
 	eager?: boolean;
@@ -21,20 +21,25 @@ const {
 	title,
 	subtitle,
 	services,
-	servicesLabel = "SERVICES",
+	servicesLabel,
 	category,
-	categoryLabel = "CATEGORY",
+	categoryLabel,
 	area,
-	areaLabel = "AREA",
+	areaLabel,
 	location,
-	locationLabel = "LOCATION",
+	locationLabel,
 	mediaId,
 	eager = false,
 } = Astro.props;
 
-const values = [services, category, area, location].filter((value) => value.trim());
-const labels = [servicesLabel, categoryLabel, areaLabel, locationLabel];
-const hasLabels = labels.some((label) => label.trim());
+const detailValues = [services, category, area, location].map((value) =>
+	typeof value === "string" ? value.trim() : "",
+);
+const detailLabels = [servicesLabel, categoryLabel, areaLabel, locationLabel].map(
+	(label) => (typeof label === "string" ? label.trim() : ""),
+);
+const hasLabels = detailLabels.some(Boolean);
+const values = detailValues.filter(Boolean);
 ---
 
 <section class="py-12 md:py-16">
@@ -54,10 +59,10 @@ const hasLabels = labels.some((label) => label.trim());
     {hasLabels ? (
       <div class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 mb-10 md:mb-14">
         {[
-          [servicesLabel, services],
-          [categoryLabel, category],
-          [areaLabel, area],
-          [locationLabel, location],
+          [detailLabels[0], detailValues[0]],
+          [detailLabels[1], detailValues[1]],
+          [detailLabels[2], detailValues[2]],
+          [detailLabels[3], detailValues[3]],
         ].map(([label, value]) => (
           <div>
             <p class="text-xs md:text-sm text-neutral-500 uppercase tracking-wider mb-1">
