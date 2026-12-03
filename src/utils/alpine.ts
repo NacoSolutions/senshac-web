@@ -5,6 +5,7 @@ export function registerAlpineComponents(Alpine: AlpineType) {
 		current: 0,
 		total: 0,
 		isAnimating: false,
+		queuedNavigation: 0,
 
 		startX: 0,
 		currentX: 0,
@@ -86,7 +87,11 @@ export function registerAlpineComponents(Alpine: AlpineType) {
 		},
 
 		goTo(nextIndex: number, direction: "right" | "left") {
-			if (this.isAnimating || nextIndex === this.current) return;
+			if (this.isAnimating) {
+				this.queuedNavigation = nextIndex;
+				return;
+			}
+			if (nextIndex === this.current) return;
 			this.isAnimating = true;
 
 			const slides = Array.from(
@@ -120,6 +125,11 @@ export function registerAlpineComponents(Alpine: AlpineType) {
 					currentSlide.style.zIndex = "1";
 					nextSlide.style.zIndex = "10";
 					this.isAnimating = false;
+					const queuedNavigation = this.queuedNavigation;
+					this.queuedNavigation = 0;
+					if (queuedNavigation && queuedNavigation !== this.current) {
+						this.goToTarget(queuedNavigation);
+					}
 				},
 				prefersReducedMotion ? 0 : 500,
 			);

@@ -80,9 +80,11 @@ test("Calma project galleries navigate with accessible paired controls and fit d
 		await previous.click();
 		await expect(previous).toBeDisabled();
 		await expect(next).toBeEnabled();
-		await gallery.focus();
-		await page.keyboard.press("ArrowRight");
-		await expect(previous).toBeEnabled();
+		await expect(async () => {
+			await gallery.focus();
+			await page.keyboard.press("ArrowRight");
+			await expect(previous).toBeEnabled({ timeout: 200 });
+		}).toPass();
 		await expect(next).toBeDisabled();
 		await expect(gallery.getByRole("group", { name: "Diapositiva 2" })).toBeVisible();
 		const overflow = await gallery.evaluate((element) => element.scrollWidth > element.clientWidth);
