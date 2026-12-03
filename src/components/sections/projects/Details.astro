@@ -32,14 +32,6 @@ const {
 	eager = false,
 } = Astro.props;
 
-const detailValues = [services, category, area, location].map((value) =>
-	typeof value === "string" ? value.trim() : "",
-);
-const detailLabels = [servicesLabel, categoryLabel, areaLabel, locationLabel].map(
-	(label) => (typeof label === "string" ? label.trim() : ""),
-);
-const hasLabels = detailLabels.some(Boolean);
-const values = detailValues.filter(Boolean);
 ---
 
 <section class="py-12 md:py-16">
@@ -55,30 +47,6 @@ const values = detailValues.filter(Boolean);
         </p>
       )}
     </div>
-
-    {hasLabels ? (
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 mb-10 md:mb-14">
-        {[
-          [detailLabels[0], detailValues[0]],
-          [detailLabels[1], detailValues[1]],
-          [detailLabels[2], detailValues[2]],
-          [detailLabels[3], detailValues[3]],
-        ].map(([label, value]) => (
-          <div>
-            <p class="text-xs md:text-sm text-neutral-500 uppercase tracking-wider mb-1">
-              {label}
-            </p>
-            <p class="text-sm md:text-base font-medium text-neutral-900">{value}</p>
-          </div>
-        ))}
-      </div>
-    ) : values.length > 0 ? (
-      <div class="mb-10 md:mb-14 space-y-2" aria-label="Project details">
-        {values.map((value) => (
-          <p class="text-sm md:text-base font-medium text-neutral-900">{value}</p>
-        ))}
-      </div>
-    ) : null}
 
     <!-- Detail image -->
     {mediaId && (

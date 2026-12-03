@@ -59,17 +59,17 @@ async function renderDetails(props) {
 	}
 }
 
-test("Calma renders canonical unlabelled values without the legacy grid", async () => {
+test("project details omit legacy metadata and retain title and media", async () => {
 	const html = await renderDetails(calmaDetails);
-	assert.match(html, /HABITACIÓN FAMILIAR DE HOTEL \/ 50 m²/);
-	assert.match(html, /Propuesta presentada con noordstudio_/);
+	assert.match(html, /Calma/);
+	assert.doesNotMatch(html, /HABITACIÓN FAMILIAR DE HOTEL|Propuesta presentada con noordstudio_/);
 	assert.doesNotMatch(html, /SERVICES|CATEGORY|AREA|LOCATION/);
 	assert.doesNotMatch(html, /grid-cols-2 md:grid-cols-4/);
 });
 
 test("project details tolerate omitted values and labels", async () => {
 	const html = await renderDetails({ title: "Older project", category: "INTERIOR" });
-	assert.match(html, /INTERIOR/);
+	assert.doesNotMatch(html, /INTERIOR/);
 	assert.doesNotMatch(html, /CATEGORY/);
 	assert.doesNotMatch(html, /grid-cols-2 md:grid-cols-4/);
 	assert.doesNotMatch(html, /undefined/);
@@ -79,8 +79,8 @@ test("project details tolerate omitted values and labels", async () => {
 		category: "INTERIOR",
 		categoryLabel: "CATEGORY",
 	});
-	assert.match(labeledHtml, /CATEGORY/);
-	assert.match(labeledHtml, /grid-cols-2 md:grid-cols-4/);
+	assert.doesNotMatch(labeledHtml, /CATEGORY|INTERIOR/);
+	assert.doesNotMatch(labeledHtml, /grid-cols-2 md:grid-cols-4/);
 
 	const emptyHtml = await renderDetails({ title: "Empty project" });
 	assert.doesNotMatch(emptyHtml, /Project details|grid-cols-2 md:grid-cols-4/);

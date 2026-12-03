@@ -92,6 +92,21 @@ function extractMediaId(value?: string | null) {
     height: 100%;
   }
 
+  .carousel-slide::before {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: rgb(0 0 0 / 42%);
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 240ms ease;
+  }
+
+  .carousel-viewport:focus-within .carousel-slide:not([aria-hidden="true"])::before,
+  .carousel-slide:not([aria-hidden="true"]):hover::before { opacity: 1; }
+  .carousel-slide > div[aria-hidden="true"] { pointer-events: none; }
+
   .carousel-viewport--gallery .carousel-track {
     height: min(72vh, 58vw);
     min-height: 16rem;
@@ -107,12 +122,12 @@ function extractMediaId(value?: string | null) {
   }
 
   .editorial-carousel-controls { display: flex; justify-content: center; gap: .5rem; padding-top: .5rem; }
-  .editorial-carousel-control { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border: 0; background: transparent; color: inherit; cursor: pointer; transition: opacity .2s ease; }
+  .editorial-carousel-control { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border: 0; background: transparent; color: #171717; cursor: pointer; transition: opacity .2s ease; }
   .editorial-carousel-control:hover:not(:disabled) { opacity: .6; }
   .editorial-carousel-control:disabled { color: #9ca3af; cursor: not-allowed; }
   .editorial-carousel-control:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
   .carousel-viewport:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-  @media (prefers-reduced-motion: reduce) { .editorial-carousel-control { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .editorial-carousel-control, .carousel-slide::before { transition: none; } }
   @media (max-width: 639px) {
     .carousel-viewport--gallery .carousel-track { height: min(70vh, 100vw); min-height: 14rem; }
   }
