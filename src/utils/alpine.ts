@@ -5,7 +5,7 @@ export function registerAlpineComponents(Alpine: AlpineType) {
 		current: 0,
 		total: 0,
 		isAnimating: false,
-		queuedNavigation: 0,
+		queuedNavigation: null as number | null,
 
 		startX: 0,
 		currentX: 0,
@@ -126,8 +126,8 @@ export function registerAlpineComponents(Alpine: AlpineType) {
 					nextSlide.style.zIndex = "10";
 					this.isAnimating = false;
 					const queuedNavigation = this.queuedNavigation;
-					this.queuedNavigation = 0;
-					if (queuedNavigation && queuedNavigation !== this.current) {
+					this.queuedNavigation = null;
+					if (queuedNavigation !== null && queuedNavigation !== this.current) {
 						this.goToTarget(queuedNavigation);
 					}
 				},

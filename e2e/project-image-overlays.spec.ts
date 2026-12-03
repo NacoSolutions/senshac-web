@@ -75,6 +75,10 @@ test("Calma project galleries navigate with accessible paired controls and fit d
 		await expect(next).toBeEnabled();
 		await expect(gallery.getByRole("group", { name: "Diapositiva 1" })).toBeVisible();
 		await next.click();
+		await previous.click();
+		await expect(previous).toBeDisabled();
+		await expect(gallery.getByRole("group", { name: "Diapositiva 1" })).toBeVisible();
+		await next.click();
 		await expect(previous).toBeEnabled();
 		await expect(next).toBeDisabled();
 		await previous.click();
