@@ -1,5 +1,9 @@
 /* src/styles/global.css — global resets only; all component styles live in their component files */
 
+:root {
+	--motion-easing: ease-in-out;
+}
+
 body {
 	font-size: 1.25rem;
 }
@@ -38,8 +42,8 @@ strong {
 	opacity: 0;
 	transform: translate(-50%, -50%) scale(1);
 	transition:
-		transform 0.25s ease,
-		opacity 0.25s ease;
+		transform 0.25s var(--motion-easing),
+		opacity 0.25s var(--motion-easing);
 	mix-blend-mode: difference;
 }
 
@@ -126,8 +130,8 @@ html.has-reveal .works-index__card,
 html.has-reveal .contact-block__card {
 	opacity: 0;
 	transform: translateY(24px);
-	transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-		transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+	transition: opacity 0.75s var(--motion-easing),
+		transform 0.75s var(--motion-easing);
 }
 
 html.has-reveal main section.is-revealed,
@@ -154,7 +158,7 @@ html.has-reveal .contact-block__card.is-revealed {
 #consultation-success:not([hidden]),
 #consultation-error:not([hidden]),
 #consultation-file-list:not([hidden]) {
-	animation: senshacFadeSlideIn 360ms ease-out;
+	animation: senshacFadeSlideIn 360ms var(--motion-easing);
 }
 
 @media (prefers-reduced-motion: reduce) {

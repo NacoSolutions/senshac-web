@@ -346,7 +346,7 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
     content: "";
     opacity: 0;
     pointer-events: none;
-    transition: opacity 240ms ease;
+    transition: opacity 240ms var(--motion-easing);
   }
 
   .showcase-project-carousel__slide:hover::before,
@@ -388,7 +388,7 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
     padding: clamp(1rem, 3vw, 2rem);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 240ms ease;
+    transition: opacity 240ms var(--motion-easing);
   }
 
   .showcase-project-carousel__slide:hover .showcase-project-carousel__overlay,
@@ -476,12 +476,12 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
     color: inherit;
     font-size: 1rem;
     cursor: pointer;
-    transition: opacity 0.2s ease;
+    transition: opacity 0.2s var(--motion-easing);
   }
 
   @media (hover: hover) {
     [data-project-slide] img {
-      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.6s var(--motion-easing);
     }
 
     [data-project-slide]:hover img {

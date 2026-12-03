@@ -52,6 +52,18 @@ export default defineConfig({
 		"i-lucide-pause",
 	],
 	theme: {
+		ease: {
+			linear: "var(--motion-easing)",
+			in: "var(--motion-easing)",
+			out: "var(--motion-easing)",
+			"in-out": "var(--motion-easing)",
+			DEFAULT: "var(--motion-easing)",
+		},
+		default: {
+			transition: {
+				timingFunction: "var(--motion-easing)",
+			},
+		},
 		colors: {
 			bg: {
 				light: "#f2f2f2",
