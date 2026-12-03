@@ -10,6 +10,16 @@ test("methods service details toggle by mouse, keyboard, and touch with one open
 	const secondToggle = second.locator("[data-service-toggle]");
 	await expect(firstToggle).toHaveAttribute("aria-expanded", "false");
 	await expect(first.locator("[data-service-details]")).toHaveAttribute("aria-hidden", "true");
+	const togglePlacement = await first.evaluate((card) => {
+		const toggle = card.querySelector<HTMLElement>("[data-service-toggle]");
+		if (!toggle) return null;
+		const cardBox = card.getBoundingClientRect();
+		const toggleBox = toggle.getBoundingClientRect();
+		return { topGap: toggleBox.top - cardBox.top, rightGap: cardBox.right - toggleBox.right };
+	});
+	expect(togglePlacement).not.toBeNull();
+	expect(togglePlacement!.topGap).toBeLessThan(20);
+	expect(togglePlacement!.rightGap).toBeLessThan(20);
 	await firstToggle.click();
 	await expect(firstToggle).toHaveAttribute("aria-expanded", "true");
 	await expect(first.locator("[data-service-details]")).toHaveAttribute("aria-hidden", "false");
