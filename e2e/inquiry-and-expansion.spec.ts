@@ -19,9 +19,14 @@ test("home inquiry paths distinguish primary choices from the fallback", async (
 		await expect(links.nth(index)).toHaveCSS("text-decoration-line", "none");
 	}
 	await expect(links.nth(3)).toHaveCSS("text-decoration-line", "none");
-	await links.nth(3).hover();
-	await expect(links.nth(3)).toHaveCSS("text-decoration-line", "none");
-	await expect(links.nth(3)).toHaveCSS("opacity", "0.78");
+	const fallbackLink = links.nth(3);
+	await fallbackLink.scrollIntoViewIfNeeded();
+	const inquirySection = fallbackLink.locator("xpath=ancestor::section");
+	await expect(inquirySection).toHaveClass(/is-revealed/);
+	await expect(inquirySection).toHaveCSS("transform", "none");
+	await fallbackLink.hover();
+	await expect(fallbackLink).toHaveCSS("text-decoration-line", "none");
+	await expect(fallbackLink).toHaveCSS("opacity", "0.78");
 	const fallbackRules = await links.nth(3).evaluate((link) => {
 		const article = link.closest("article")!;
 		const style = getComputedStyle(article);
