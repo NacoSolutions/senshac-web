@@ -5,13 +5,13 @@ import R2Picture from "../../R2Picture.astro";
 interface Props {
 	title: string;
 	subtitle?: string;
-	services: string;
+	services?: string | null;
 	servicesLabel?: string;
-	category: string;
+	category?: string | null;
 	categoryLabel?: string;
-	area: string;
+	area?: string | null;
 	areaLabel?: string;
-	location: string;
+	location?: string | null;
 	locationLabel?: string;
 	mediaId?: string;
 	eager?: boolean;
@@ -21,16 +21,17 @@ const {
 	title,
 	subtitle,
 	services,
-	servicesLabel = "SERVICES",
+	servicesLabel,
 	category,
-	categoryLabel = "CATEGORY",
+	categoryLabel,
 	area,
-	areaLabel = "AREA",
+	areaLabel,
 	location,
-	locationLabel = "LOCATION",
+	locationLabel,
 	mediaId,
 	eager = false,
 } = Astro.props;
+
 ---
 
 <section class="py-12 md:py-16">
@@ -45,34 +46,6 @@ const {
           {subtitle}
         </p>
       )}
-    </div>
-
-    <!-- Info grid - 4 columns -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 mb-10 md:mb-14">
-      <div>
-        <p class="text-xs md:text-sm text-neutral-500 uppercase tracking-wider mb-1">
-          {servicesLabel}
-        </p>
-        <p class="text-sm md:text-base font-medium text-neutral-900">{services}</p>
-      </div>
-      <div>
-        <p class="text-xs md:text-sm text-neutral-500 uppercase tracking-wider mb-1">
-          {categoryLabel}
-        </p>
-        <p class="text-sm md:text-base font-medium text-neutral-900">{category}</p>
-      </div>
-      <div>
-        <p class="text-xs md:text-sm text-neutral-500 uppercase tracking-wider mb-1">
-          {areaLabel}
-        </p>
-        <p class="text-sm md:text-base font-medium text-neutral-900">{area}</p>
-      </div>
-      <div>
-        <p class="text-xs md:text-sm text-neutral-500 uppercase tracking-wider mb-1">
-          {locationLabel}
-        </p>
-        <p class="text-sm md:text-base font-medium text-neutral-900">{location}</p>
-      </div>
     </div>
 
     <!-- Detail image -->

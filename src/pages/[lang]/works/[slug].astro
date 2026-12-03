@@ -7,6 +7,7 @@ import BlocksRenderer from "../../../components/BlocksRenderer.astro";
 // src/pages/[lang]/works/[slug].astro
 import Base from "../../../layouts/Base.astro";
 import TinaIsland from "@tinacms/astro/TinaIsland.astro";
+import { getCollection } from "astro:content";
 
 const { lang, slug } = Astro.params;
 
@@ -17,6 +18,15 @@ if (!project) {
 }
 
 const { data } = project;
+const localizedProjects = (await getCollection("projects", ({ id, data }) =>
+	id.startsWith(`${lang}/`) && !data.draft,
+)).sort((a, b) => {
+	const dateOrder = (b.data.publishDate?.getTime() ?? 0) - (a.data.publishDate?.getTime() ?? 0);
+	return dateOrder || a.data.slug.localeCompare(b.data.slug);
+});
+const projectIndex = localizedProjects.findIndex((entry) => entry.id === project.id);
+const previousProject = projectIndex > 0 ? localizedProjects[projectIndex - 1] : undefined;
+const nextProject = projectIndex >= 0 ? localizedProjects[projectIndex + 1] : undefined;
 const detailsBlock = data.blocks?.find(
 	(block: any) => block._template === "details",
 );
@@ -64,12 +74,38 @@ const pageChrome = {
       {data.blocks && data.blocks.map((block: any, index: number) => (
         <BlocksRenderer block={block} index={index} parentData={data} />
       ))}
+      {(previousProject || nextProject) && (
+        <nav class="project-navigation editorial-shell" aria-label={lang === "es" ? "Navegación de proyectos" : lang === "ca" ? "Navegació de projectes" : "Project navigation"}>
+          {previousProject ? <a href={`/${lang}/works/${previousProject.data.slug}`}><span>{lang === "es" ? "ANTERIOR" : lang === "ca" ? "ANTERIOR" : "PREVIOUS"}</span><strong>{previousProject.data.title}</strong></a> : <span />}
+          {nextProject ? <a href={`/${lang}/works/${nextProject.data.slug}`}><span>{lang === "es" ? "SIGUIENTE PROYECTO" : lang === "ca" ? "PROJECTE SEGÜENT" : "NEXT PROJECT"}</span><strong>{nextProject.data.title}</strong></a> : <span />}
+        </nav>
+      )}
     </main>
   </TinaIsland>
   <style is:global>
     .project-case-study {
       overflow-x: clip;
     }
+
+    .project-navigation {
+      display: flex;
+      justify-content: space-between;
+      gap: 2rem;
+      padding-block: 3rem;
+    }
+
+    .project-navigation a {
+      display: grid;
+      gap: .5rem;
+      max-width: 48%;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .project-navigation a:last-of-type { text-align: right; }
+    .project-navigation a span { color: #777; font-size: .75rem; letter-spacing: .12em; }
+    .project-navigation a strong { font-size: clamp(1.25rem, 2vw, 2rem); font-weight: 500; }
+    .project-navigation a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
 
     .project-case-study__header {
       display: grid;

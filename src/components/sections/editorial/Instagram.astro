@@ -106,6 +106,7 @@ const carouselSlides = (urls: string[]) =>
             isCarousel ? 'flex-none snap-start w-[85%]' : 'w-full'
           }`}
         >
+          <div class="instagram-feed__scrim" aria-hidden="true"></div>
           {post.media_type === 'CAROUSEL_ALBUM' && post.children && post.children.length > 0 ? (
             <div
               class="absolute inset-0 w-full h-full"
@@ -310,4 +311,18 @@ const carouselSlides = (urls: string[]) =>
       width: var(--desktop-w);
     }
   }
+
+  .instagram-feed__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: rgb(0 0 0 / 42%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 240ms ease;
+  }
+
+  .instagram-feed__item:hover .instagram-feed__scrim,
+  .instagram-feed__item:focus-within .instagram-feed__scrim { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .instagram-feed__scrim { transition: none; } }
 </style>
