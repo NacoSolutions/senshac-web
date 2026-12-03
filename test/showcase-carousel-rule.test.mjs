@@ -61,3 +61,16 @@ test("works index overlays are hidden by default with a full-width scrim and ins
 	assert.ok(mobile?.includes("max-width: none"));
 	assert.match(works, /\.works-index__overlay-description\s*\{[^}]*overflow-wrap: anywhere/s);
 });
+
+test("home showcase carousel controls use paired arrows below media with shared state cues", () => {
+	const controls = showcase.match(/\.showcase-project-carousel__controls\s*\{([^}]+)\}/s)?.[1];
+	const button = showcase.match(/\.showcase-project-carousel__controls button\s*\{([^}]+)\}/s)?.[1];
+	assert.ok(controls?.includes("justify-content: center"));
+	assert.ok(controls?.includes("padding-top: 0.5rem"));
+	assert.ok(button?.includes("background: transparent"));
+	assert.ok(button?.includes("color: #000"));
+	assert.match(showcase, /\.showcase-project-carousel__controls button:not\(:disabled\):hover/);
+	assert.match(showcase, /\.showcase-project-carousel__controls button:disabled/);
+	assert.match(showcase, /\.showcase-project-carousel__controls button:focus-visible/);
+	assert.match(showcase, /\.showcase-project-carousel__controls button,[\s\S]*?prefers-reduced-motion/);
+});
