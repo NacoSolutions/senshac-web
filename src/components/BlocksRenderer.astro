@@ -151,7 +151,7 @@ function mediaId(value?: string | null) {
     content: "";
     opacity: 0;
     pointer-events: none;
-    transition: opacity 240ms ease;
+    transition: opacity 240ms var(--motion-easing);
   }
 
   .project-gallery__caption {
@@ -167,7 +167,7 @@ function mediaId(value?: string | null) {
     overflow-wrap: anywhere;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 240ms ease;
+    transition: opacity 240ms var(--motion-easing);
   }
 
   .project-gallery__item:hover::before,

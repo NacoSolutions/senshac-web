@@ -143,14 +143,14 @@ const currentLang = lang ?? "es";
 
     /* Keep service details concise by default and reveal them from an explicit control. */
     .services-page [data-block-template="list"]:nth-child(3) article {
-      transition: background-color 220ms ease, border-color 220ms ease;
+      transition: background-color 220ms var(--motion-easing), border-color 220ms var(--motion-easing);
     }
 
     .services-page [data-block-template="list"]:nth-child(3) article [data-service-details] {
       opacity: 0;
       max-height: 0;
       overflow: hidden;
-      transition: opacity 220ms ease, max-height 320ms ease, margin 220ms ease;
+      transition: opacity 220ms var(--motion-easing), max-height 320ms var(--motion-easing), margin 220ms var(--motion-easing);
     }
 
     .services-page [data-block-template="list"]:nth-child(3) article[data-expanded="true"] [data-service-details] {
@@ -171,10 +171,10 @@ const currentLang = lang ?? "es";
       font: inherit;
       font-size: 0.85rem;
       cursor: pointer;
-      transition: color 160ms ease;
+      transition: color 160ms var(--motion-easing);
     }
 
-    .services-page [data-service-toggle] span { display: block; font-size: 1.5rem; line-height: 1; transition: transform 180ms ease; }
+    .services-page [data-service-toggle] span { display: block; font-size: 1.5rem; line-height: 1; transition: transform 180ms var(--motion-easing); }
     .services-page [data-service-toggle] span.is-open { transform: rotate(45deg); }
 
     .services-page [data-block-template="list"]:nth-child(3) article [data-service-toggle]:hover {

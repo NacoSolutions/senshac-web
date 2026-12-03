@@ -1043,7 +1043,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
   opacity: 0;
   transform: scale(1.015);
   pointer-events: none;
-  transition: opacity 420ms ease, transform 420ms ease;
+  transition: opacity 420ms var(--motion-easing), transform 420ms var(--motion-easing);
 }
 
 .works-index__carousel-slide[data-active="true"] {
@@ -1070,7 +1070,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
   cursor: pointer;
   opacity: 1;
   transform: none;
-  transition: color 180ms ease;
+  transition: color 180ms var(--motion-easing);
 }
 
 .works-index__carousel-btn:disabled { color: #9ca3af; cursor: not-allowed; }
@@ -1117,7 +1117,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
   text-align: center;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.28);
   pointer-events: none;
-  transition: opacity 240ms ease;
+  transition: opacity 240ms var(--motion-easing);
 }
 
 .works-index__badge-primary {
@@ -1155,7 +1155,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
   color: #fff;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 240ms ease;
+  transition: opacity 240ms var(--motion-easing);
 }
 
 .works-index__surface::before {
@@ -1166,7 +1166,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
   content: "";
   opacity: 0;
   pointer-events: none;
-  transition: opacity 240ms ease;
+  transition: opacity 240ms var(--motion-easing);
 }
 
 .works-index__surface:hover::before,
@@ -1252,7 +1252,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
 @media (hover: hover) {
   .works-index__card img,
   .works-index__card video {
-    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.6s var(--motion-easing);
   }
 
   .works-index__card:hover img,

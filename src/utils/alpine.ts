@@ -99,8 +99,8 @@ export function registerAlpineComponents(Alpine: AlpineType) {
 			).matches;
 			const duration = prefersReducedMotion ? "0s" : "0.5s";
 
-			nextSlide.style.transition = `transform ${duration} ease-out`;
-			currentSlide.style.transition = `transform ${duration} ease-out`;
+			nextSlide.style.transition = `transform ${duration} var(--motion-easing)`;
+			currentSlide.style.transition = `transform ${duration} var(--motion-easing)`;
 
 			nextSlide.style.transform = "translateX(0)";
 			currentSlide.style.transform = `translateX(${direction === "right" ? "-100%" : "100%"})`;
