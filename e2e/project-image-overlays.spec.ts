@@ -126,3 +126,80 @@ test("Calma gallery responds to touch swipes and respects reduced motion", async
 	expect(transition).toBe("0s");
 	await context.close();
 });
+
+test("works index mini galleries keep paired controls below media with Showcase state cues", async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto("/es/works/");
+	const gallery = page.locator("[data-works-mini-carousel]").first();
+	const previous = gallery.getByRole("button", { name: "Imagen anterior" });
+	const next = gallery.getByRole("button", { name: "Imagen siguiente" });
+	await expect(gallery).toHaveAttribute("aria-roledescription", "carousel");
+	await expect(previous).toBeDisabled();
+	await expect(next).toBeEnabled();
+	const controlsBelowMedia = await gallery.evaluate((root) => {
+		const media = root.querySelector(".works-index__carousel-slides")!.getBoundingClientRect();
+		const previous = root.querySelector("[data-carousel-prev]")!.getBoundingClientRect();
+		const next = root.querySelector("[data-carousel-next]")!.getBoundingClientRect();
+		return previous.top >= media.bottom && next.top >= media.bottom;
+	});
+	expect(controlsBelowMedia).toBe(true);
+	await next.click();
+	await expect(previous).toBeEnabled();
+	await expect(gallery.locator('[data-carousel-slide="1"]')).toHaveAttribute("aria-hidden", "false");
+	await previous.click();
+	await expect(previous).toBeDisabled();
+	await gallery.focus();
+	await page.keyboard.press("End");
+	await expect(next).toBeDisabled();
+	await expect(gallery.locator('[data-carousel-slide="4"]')).toHaveAttribute("aria-hidden", "false");
+	const focusStyle = await next.evaluate((button) => {
+		button.focus();
+		const style = getComputedStyle(button);
+		return { offset: style.outlineOffset, width: style.outlineWidth };
+	});
+	expect(focusStyle).toEqual({ offset: "0px", width: "3px" });
+});
+
+test("editorial galleries use paired Showcase controls while preserving keyboard and touch navigation", async ({ browser, baseURL }) => {
+	const context = await browser.newContext({
+		viewport: { width: 390, height: 844 },
+		isMobile: true,
+		hasTouch: true,
+		reducedMotion: "reduce",
+	});
+	const page = await context.newPage();
+	await page.goto(`${baseURL}/es/works/calma/`);
+	const gallery = page.locator('[data-block-template="gallery"] .carousel-viewport--gallery').first();
+	const previous = gallery.getByRole("button", { name: "Diapositiva anterior" });
+	const next = gallery.getByRole("button", { name: "Siguiente diapositiva" });
+	await expect(previous).toBeDisabled();
+	await expect(next).toBeEnabled();
+	await gallery.focus();
+	await page.keyboard.press("Tab");
+	await expect(next).toBeFocused();
+	const controlStyle = await next.evaluate((button) => {
+		const style = getComputedStyle(button);
+		return {
+			offset: style.outlineOffset,
+			width: style.outlineWidth,
+			style: style.outlineStyle,
+			transition: style.transitionDuration,
+		};
+	});
+	expect(controlStyle).toEqual({ offset: "3px", width: "2px", style: "solid", transition: "0s" });
+	await gallery.evaluate((element) => {
+		const touch = (type: string, x: number, active: boolean) => {
+			const point = new Touch({ identifier: 1, target: element, clientX: x, clientY: 300 });
+			element.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: active ? [point] : [], changedTouches: [point] }));
+		};
+		touch("touchstart", 280, true);
+		touch("touchmove", 180, true);
+		touch("touchend", 180, false);
+	});
+	await expect(previous).toBeEnabled();
+	await expect(gallery.getByRole("group", { name: "Diapositiva 2" })).toBeVisible();
+	await previous.click();
+	await expect(previous).toBeDisabled();
+	await expect(next).toBeEnabled();
+	await context.close();
+});
