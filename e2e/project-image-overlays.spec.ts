@@ -61,58 +61,68 @@ test("works index reveals its description on the first touch without navigation"
 	await context.close();
 });
 
-test("project gallery captions fit the image at desktop and mobile widths", async ({ page }) => {
+test("Calma project galleries navigate with accessible paired controls and fit desktop and mobile widths", async ({ page }) => {
 	for (const width of [1440, 390]) {
 		await page.setViewportSize({ width, height: 900 });
-		await page.goto("/es/works/doley/");
-		const galleryItems = page.locator(".project-gallery__item");
-		const longestCaptionIndex = await galleryItems.evaluateAll((items) => {
-			const lengths = items.map((item) => item.querySelector(".project-gallery__caption")?.textContent?.trim().length ?? 0);
-			return lengths.indexOf(Math.max(...lengths));
-		});
-		const item = galleryItems.nth(longestCaptionIndex);
-		const caption = item.locator(".project-gallery__caption");
-		await expect(caption).toBeVisible();
-		await expect(caption).toHaveCSS("opacity", "0");
-		await item.scrollIntoViewIfNeeded();
-		await item.hover();
-		await expect(caption).toHaveCSS("opacity", "1");
-		const geometry = await item.evaluate((figure) => {
-			const box = figure.getBoundingClientRect();
-			const caption = figure.querySelector<HTMLElement>(".project-gallery__caption")!;
-			const captionBox = caption.getBoundingClientRect();
-			return {
-				rightOverflow: captionBox.right - box.right,
-				bottomOverflow: captionBox.bottom - box.bottom,
-				captionText: caption.textContent?.trim() ?? "",
-				wrap: getComputedStyle(caption).overflowWrap,
-				background: getComputedStyle(figure, "::before").backgroundColor,
-			};
-		});
-		expect(geometry.captionText).not.toBe("");
-		expect(geometry.rightOverflow).toBeLessThanOrEqual(1);
-		expect(geometry.bottomOverflow).toBeLessThanOrEqual(1);
-		expect(geometry.wrap).toBe("anywhere");
-		expect(geometry.background).toBe("rgba(0, 0, 0, 0.58)");
+		await page.goto("/es/works/calma/");
+		const galleries = page.locator('[data-block-template="gallery"] .carousel-viewport--gallery');
+		await expect(galleries).toHaveCount(3);
+		const gallery = galleries.first();
+		const previous = gallery.getByRole("button", { name: "Diapositiva anterior" });
+		const next = gallery.getByRole("button", { name: "Siguiente diapositiva" });
+		await expect(gallery).toHaveAttribute("aria-roledescription", "carousel");
+		await expect(previous).toBeDisabled();
+		await expect(next).toBeEnabled();
+		await expect(gallery.getByRole("group", { name: "Diapositiva 1" })).toBeVisible();
+		await next.click();
+		await previous.click();
+		await expect(previous).toBeDisabled();
+		await expect(gallery.getByRole("group", { name: "Diapositiva 1" })).toBeVisible();
+		await next.click();
+		await expect(previous).toBeEnabled();
+		await expect(next).toBeDisabled();
+		await previous.click();
+		await expect(previous).toBeDisabled();
+		await expect(next).toBeEnabled();
+		await expect(async () => {
+			await gallery.focus();
+			await page.keyboard.press("ArrowRight");
+			await expect(previous).toBeEnabled({ timeout: 200 });
+		}).toPass();
+		await expect(next).toBeDisabled();
+		await expect(gallery.getByRole("group", { name: "Diapositiva 2" })).toBeVisible();
+		const overflow = await gallery.evaluate((element) => element.scrollWidth > element.clientWidth);
+		expect(overflow).toBe(false);
 	}
 });
 
-test("project gallery caption reveals on the first touch", async ({ browser, baseURL }) => {
+test("Calma gallery responds to touch swipes and respects reduced motion", async ({ browser, baseURL }) => {
 	const context = await browser.newContext({
 		viewport: { width: 390, height: 844 },
 		isMobile: true,
 		hasTouch: true,
+		reducedMotion: "reduce",
 	});
 	const page = await context.newPage();
-	await page.goto(`${baseURL}/es/works/doley/`);
-	const item = page.locator(".project-gallery__item").first();
-	const caption = item.locator(".project-gallery__caption");
-	await expect(item).toHaveAttribute("aria-expanded", "false");
-	await expect(caption).toHaveCSS("opacity", "0");
-	await item.scrollIntoViewIfNeeded();
-	await item.tap();
-	await expect(item).toHaveAttribute("aria-expanded", "true");
-	await expect(item).toHaveAttribute("data-overlay-pinned", "true");
-	await expect(caption).toHaveCSS("opacity", "1");
+	await page.goto(`${baseURL}/es/works/calma/`);
+	const gallery = page.locator('[data-block-template="gallery"] .carousel-viewport--gallery').first();
+	await gallery.scrollIntoViewIfNeeded();
+	await expect(gallery.getByRole("button", { name: "Diapositiva anterior" })).toBeDisabled();
+	await gallery.evaluate((element) => {
+		const dispatchTouch = (type: string, x: number, active: boolean) => {
+			const touch = new Touch({ identifier: 1, target: element, clientX: x, clientY: 300 });
+			element.dispatchEvent(new TouchEvent(type, {
+				bubbles: true,
+				touches: active ? [touch] : [],
+				changedTouches: [touch],
+			}));
+		};
+		dispatchTouch("touchstart", 280, true);
+		dispatchTouch("touchmove", 180, true);
+		dispatchTouch("touchend", 180, false);
+	});
+	await expect(gallery.getByRole("button", { name: "Diapositiva anterior" })).toBeEnabled();
+	const transition = await gallery.locator(".carousel-slide").nth(1).evaluate((slide) => getComputedStyle(slide).transitionDuration);
+	expect(transition).toBe("0s");
 	await context.close();
 });

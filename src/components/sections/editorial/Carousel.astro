@@ -11,9 +11,11 @@ interface CarouselItem {
 interface Props {
 	items?: CarouselItem[];
 	eagerFirst?: boolean;
+	label?: string;
+	gallery?: boolean;
 }
 
-const { items = [], eagerFirst = true } = Astro.props;
+const { items = [], eagerFirst = true, label, gallery = false } = Astro.props;
 const lang = Astro.url.pathname.split("/")[1] || "es";
 const translations = await getTranslations(lang);
 const previousSlideLabel = translations.accessibility.previousSlide;
@@ -33,18 +35,18 @@ function extractMediaId(value?: string | null) {
 }
 ---
 
-<div class="carousel-viewport relative overflow-hidden overflow-x-clip w-full my-8 md:my-16" id={id} x-data="carousel">
+<div class:list={['carousel-viewport relative overflow-hidden overflow-x-clip w-full', gallery ? 'carousel-viewport--gallery my-0' : 'my-8 md:my-16']} id={id} x-data="carousel" role="region" aria-roledescription="carousel" aria-label={label || (lang === "es" ? "Galería de imágenes" : lang === "ca" ? "Galeria d’imatges" : "Image gallery")} @keydown.left.prevent="prev" @keydown.right.prevent="next" tabindex="0">
   <div
-    class="carousel-track relative overflow-hidden overflow-x-clip w-full h-[50vh] md:h-[70vh]"
+    class:list={['carousel-track relative overflow-hidden overflow-x-clip w-full h-[50vh] md:h-[70vh]', { 'carousel-track--gallery': gallery }]}
     data-carousel={id}
   >
     {items.map((slide, index) => (
-      <div class="carousel-slide w-full h-full bg-gray-100 hidden first:block">
+      <div class="carousel-slide w-full h-full bg-gray-100 hidden first:block" role="group" aria-roledescription="slide" aria-label={lang === "es" ? `Diapositiva ${index + 1}` : lang === "ca" ? `Diapositiva ${index + 1}` : `Slide ${index + 1}`} x-bind:aria-hidden={`current !== ${index}`}>
         {slide.mediaId ? (
           <R2Picture
             id={extractMediaId(slide.mediaId)}
             alt={slide.alt || ''}
-			class="w-full h-full object-cover"
+            class:list={['w-full h-full', gallery ? 'object-contain' : 'object-cover']}
 			eager={eagerFirst && index === 0}
 			mediaSlot="full"
           />
@@ -54,8 +56,8 @@ function extractMediaId(value?: string | null) {
           </div>
         )}
         {slide.caption && (
-          <div class="absolute bottom-8 left-8 right-8 text-white z-10">
-            <p class="text-sm md:text-base font-light bg-black/60 p-4 inline-block backdrop-blur-sm">{slide.caption}</p>
+          <div class="absolute bottom-8 left-8 right-8 text-white z-10" aria-hidden="true">
+            <p class="max-w-full break-words text-sm md:text-base font-light bg-black/60 p-4 inline-block backdrop-blur-sm">{slide.caption}</p>
           </div>
         )}
       </div>
@@ -90,9 +92,27 @@ function extractMediaId(value?: string | null) {
     height: 100%;
   }
 
+  .carousel-viewport--gallery .carousel-track {
+    height: min(72vh, 58vw);
+    min-height: 16rem;
+    background: #f3f4f6;
+  }
+
+  .carousel-viewport--gallery .carousel-slide :global(picture) {
+    height: 100%;
+  }
+
+  .carousel-viewport--gallery .carousel-slide :global(img) {
+    max-height: 100%;
+  }
+
   .editorial-carousel-controls { display: flex; justify-content: center; gap: .5rem; padding-top: .5rem; }
   .editorial-carousel-control { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border: 0; background: transparent; color: #000; cursor: pointer; }
   .editorial-carousel-control:disabled { color: #9ca3af; cursor: not-allowed; }
   .editorial-carousel-control:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .carousel-viewport:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
   @media (prefers-reduced-motion: reduce) { .editorial-carousel-control { transition: none; } }
+  @media (max-width: 639px) {
+    .carousel-viewport--gallery .carousel-track { height: min(70vh, 100vw); min-height: 14rem; }
+  }
 </style>
