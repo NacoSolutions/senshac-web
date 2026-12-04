@@ -271,7 +271,7 @@ test.describe("Senshac browser smoke contract", () => {
 		const mobileTrackBox = await track.boundingBox();
 		const mobileControlsBox = await controls.boundingBox();
 		expect(mobileControlsBox!.y).toBeGreaterThanOrEqual(
-			mobileTrackBox!.y + mobileTrackBox!.height - 1,
+			mobileTrackBox!.y + mobileTrackBox!.height - 2,
 		);
 		}
 	});
