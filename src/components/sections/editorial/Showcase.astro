@@ -525,6 +525,14 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
     text-transform: inherit;
   }
 
+  .showcase-project-carousel__description {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    overflow-wrap: anywhere;
+  }
+
   .showcase-project-carousel[data-visible-items="2"] .showcase-project-carousel__slide {
     flex-basis: calc((100% - 1rem) / 2);
   }

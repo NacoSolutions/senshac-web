@@ -1,5 +1,38 @@
 import { expect, test } from "@playwright/test";
 
+const instagramPosts = [
+	{
+		media_type: "IMAGE",
+		media_url: "https://media.senshac.com/images/instagram/18106843550293476_thumb/1200.webp",
+		permalink: "https://www.instagram.com/p/test-gallery/",
+		caption: "Deterministic gallery post for keyboard and touch overlay checks.",
+	},
+	{
+		media_type: "IMAGE",
+		media_url: "https://media.senshac.com/images/instagram/17852446080694211_thumb/1200.webp",
+		permalink: "https://www.instagram.com/p/test-gallery-two/",
+		caption: "Second deterministic gallery post.",
+	},
+	{
+		media_type: "IMAGE",
+		media_url: "https://media.senshac.com/images/instagram/17914483824399793_thumb/1200.webp",
+		permalink: "https://www.instagram.com/p/test-gallery-three/",
+		caption: "Third deterministic gallery post.",
+	},
+	{
+		media_type: "IMAGE",
+		media_url: "https://media.senshac.com/images/instagram/17863403337632815_main/1200.webp",
+		permalink: "https://www.instagram.com/p/test-gallery-four/",
+		caption: "Fourth deterministic gallery post.",
+	},
+];
+
+test.beforeEach(async ({ page }) => {
+	await page.route("https://media.senshac.com/instagram/posts.json", (route) =>
+		route.fulfill({ json: instagramPosts }),
+	);
+});
+
 test("works index descriptions and titles stay within cards at desktop and mobile widths", async ({ page }) => {
 	for (const width of [1440, 390]) {
 		await page.setViewportSize({ width, height: 900 });
@@ -10,6 +43,7 @@ test("works index descriptions and titles stay within cards at desktop and mobil
 		await card.scrollIntoViewIfNeeded();
 		await card.hover();
 		await expect(overlay).toHaveCSS("opacity", "1");
+		await page.screenshot({ path: `/tmp/works-overlay-${width}.png`, fullPage: false });
 		const geometry = await card.evaluate((surface) => {
 			const box = surface.getBoundingClientRect();
 			const overlay = surface.querySelector<HTMLElement>(".works-index__overlay")!;
@@ -28,6 +62,10 @@ test("works index descriptions and titles stay within cards at desktop and mobil
 				barBottomInset: box.bottom - barBox.bottom,
 				ruleWidth: getComputedStyle(bar).borderBottomWidth,
 				scrim: getComputedStyle(surface, "::before").backgroundColor,
+				scrimCoversSurface: (() => {
+					const pseudo = getComputedStyle(surface, "::before");
+					return pseudo.top === "0px" && pseudo.right === "0px" && pseudo.bottom === "0px" && pseudo.left === "0px";
+				})(),
 			};
 		});
 		expect(geometry.overlayBottomOverflow).toBeLessThanOrEqual(1);
@@ -38,6 +76,7 @@ test("works index descriptions and titles stay within cards at desktop and mobil
 		expect(geometry.barBottomInset).toBeGreaterThan(0);
 		expect(geometry.ruleWidth).toBe("1px");
 		expect(geometry.scrim).toBe("rgba(0, 0, 0, 0.58)");
+		expect(geometry.scrimCoversSurface).toBe(true);
 	}
 });
 
@@ -143,6 +182,9 @@ test("works index mini galleries keep paired controls below media with Showcase 
 		return previous.top >= media.bottom && next.top >= media.bottom;
 	});
 	expect(controlsBelowMedia).toBe(true);
+	await expect(previous).toHaveCSS("width", "44px");
+	await expect(next).toHaveCSS("width", "44px");
+	await expect(previous).toHaveCSS("color", "rgb(156, 163, 175)");
 	await next.click();
 	await expect(previous).toBeEnabled();
 	await expect(gallery.locator('[data-carousel-slide="1"]')).toHaveAttribute("aria-hidden", "false");
@@ -158,6 +200,55 @@ test("works index mini galleries keep paired controls below media with Showcase 
 		return { offset: style.outlineOffset, width: style.outlineWidth };
 	});
 	expect(focusStyle).toEqual({ offset: "0px", width: "3px" });
+});
+
+test("home showcase, project galleries, and phase navigation share usable arrow controls", async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto("/es/");
+	const showcase = page.locator("[data-project-carousel]").first();
+	const showcaseButtons = showcase.locator(".showcase-project-carousel__controls button");
+	await expect(showcaseButtons).toHaveCount(2);
+	await expect(showcaseButtons.first()).toHaveCSS("width", "44px");
+	await expect(showcaseButtons.first()).toHaveCSS("color", "rgb(156, 163, 175)");
+
+	const phase = page.locator("[data-phase-scroll]");
+	if (await phase.count()) {
+		const controls = phase.locator(".editorial-phase-scroll__controls button");
+		await expect(controls.first()).toHaveCSS("width", "44px");
+		await expect(controls.first()).toHaveCSS("color", "rgb(156, 163, 175)");
+	}
+
+	const instagram = page.locator("[data-instagram-carousel]");
+	await expect(instagram).toBeVisible();
+	const controls = instagram.locator(".instagram-carousel__controls button");
+	await expect(controls).toHaveCount(2);
+	await expect(controls.first()).toHaveCSS("width", "44px");
+	const item = instagram.locator(".instagram-feed__item").first();
+	const scrim = item.locator(".instagram-feed__scrim");
+	await expect(scrim).toHaveCSS("opacity", "0");
+	await item.focus();
+	await expect(scrim).toHaveCSS("opacity", "1");
+	await page.screenshot({ path: "/tmp/home-instagram-focus-1440.png", fullPage: false });
+});
+
+test("Instagram card overlay reveals on keyboard focus and the first touch", async ({ browser, baseURL }) => {
+	const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+	const page = await context.newPage();
+	await page.route("https://media.senshac.com/instagram/posts.json", (route) => route.fulfill({ json: instagramPosts }));
+	await page.goto(`${baseURL}/es/`);
+	const item = page.locator("[data-instagram-carousel] .instagram-feed__item").first();
+	await expect(item).toHaveCount(1);
+	const scrim = item.locator(".instagram-feed__scrim");
+	await item.focus();
+	await expect(scrim).toHaveCSS("opacity", "1");
+	await item.scrollIntoViewIfNeeded();
+	await page.screenshot({ path: "/tmp/home-instagram-focus-390.png", fullPage: false });
+	await item.evaluate((element) => element.blur());
+	await item.tap();
+	await expect(item).toHaveAttribute("data-overlay-pinned", "true");
+	await expect(scrim).toHaveCSS("opacity", "1");
+	await page.screenshot({ path: "/tmp/home-instagram-touch-390.png", fullPage: false });
+	await context.close();
 });
 
 test("editorial galleries use paired Showcase controls while preserving keyboard and touch navigation", async ({ browser, baseURL }) => {

@@ -832,6 +832,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
         item.dataset.overlayTouchReady = "true";
         item.addEventListener("click", (event) => {
           if (!window.matchMedia("(hover: none)").matches) return;
+          if (event.target instanceof Element && event.target.closest("button")) return;
           if (item.dataset.overlayPinned === "true") {
             item.dataset.overlayPinned = "false";
             item.setAttribute("aria-expanded", "false");
@@ -1146,12 +1147,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
   display: flex;
   align-items: flex-start;
   padding: clamp(1rem, 2.5vw, 2rem);
-  background: linear-gradient(
-    180deg,
-    rgba(10, 10, 10, 0.68) 0%,
-    rgba(10, 10, 10, 0.34) 48%,
-    rgba(10, 10, 10, 0.48) 100%
-  );
+  background: transparent;
   color: #fff;
   opacity: 0;
   pointer-events: none;
@@ -1187,6 +1183,10 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
 }
 
 .works-index__overlay-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
   grid-column: 1;
   min-width: 0;
   margin: 0;

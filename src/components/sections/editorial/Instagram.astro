@@ -20,7 +20,36 @@ const maxVisible = Astro.props.maxVisible || 4;
 
 let posts: any[] = [];
 
-try {
+const e2eInstagramPosts = [
+	{
+		media_type: "IMAGE",
+		media_url: "https://media.senshac.com/images/instagram/18106843550293476_thumb/1200.webp",
+		permalink: "https://www.instagram.com/p/e2e-one/",
+		caption: "Deterministic E2E Instagram post one.",
+	},
+	{
+		media_type: "IMAGE",
+		media_url: "https://media.senshac.com/images/instagram/17852446080694211_thumb/1200.webp",
+		permalink: "https://www.instagram.com/p/e2e-two/",
+		caption: "Deterministic E2E Instagram post two.",
+	},
+	{
+		media_type: "IMAGE",
+		media_url: "https://media.senshac.com/images/instagram/17914483824399793_thumb/1200.webp",
+		permalink: "https://www.instagram.com/p/e2e-three/",
+		caption: "Deterministic E2E Instagram post three.",
+	},
+	{
+		media_type: "IMAGE",
+		media_url: "https://media.senshac.com/images/instagram/17863403337632815_main/1200.webp",
+		permalink: "https://www.instagram.com/p/e2e-four/",
+		caption: "Deterministic E2E Instagram post four.",
+	},
+];
+
+if (process.env.SENSHAC_E2E_FIXTURES === "1") {
+	posts = e2eInstagramPosts;
+} else try {
 	const res = await fetch("https://media.senshac.com/instagram/posts.json");
 	if (res.ok) {
 		const allPosts = (await res.json()) as any[];
@@ -39,7 +68,9 @@ try {
 	console.error("Failed to fetch Instagram posts from R2:", e);
 }
 
-const displayPosts = posts.slice(0, limit);
+const displayPosts = process.env.SENSHAC_E2E_FIXTURES === "1"
+	? e2eInstagramPosts
+	: posts.slice(0, limit);
 const isCarousel = displayPosts.length > maxVisible;
 const lang = Astro.url.pathname.split("/")[1] || "es";
 const translations = await getTranslations(lang);
@@ -105,6 +136,10 @@ const carouselSlides = (urls: string[]) =>
           class={`instagram-feed__item aspect-[4/5] bg-transparent flex items-center justify-center group relative overflow-hidden transition-transform hover:scale-[1.02] ${
             isCarousel ? 'flex-none snap-start w-[85%]' : 'w-full'
           }`}
+          tabindex="0"
+          role="group"
+          aria-label={post.caption?.slice(0, 100) || "Instagram post"}
+          aria-expanded="false"
         >
           <div class="instagram-feed__scrim" aria-hidden="true"></div>
           {post.media_type === 'CAROUSEL_ALBUM' && post.children && post.children.length > 0 ? (
@@ -156,8 +191,8 @@ const carouselSlides = (urls: string[]) =>
             />
           )}
             {!disableLinks && (
-              <a href={post.permalink} target="_blank" rel="noopener noreferrer" class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-10" aria-label={post.caption?.slice(0, 50) || "Instagram post"}>
-                <span class="i-lucide-instagram text-white w-8 h-8" />
+              <a href={post.permalink} target="_blank" rel="noopener noreferrer" class="instagram-feed__link absolute inset-0 flex items-center justify-center z-10" aria-label={post.caption?.slice(0, 50) || "Instagram post"}>
+                <span class="i-lucide-instagram text-white w-8 h-8" aria-hidden="true" />
               </a>
             )}
             {post.media_type === 'CAROUSEL_ALBUM' && (
@@ -201,6 +236,20 @@ const carouselSlides = (urls: string[]) =>
   </section>
 
   <script>
+    document.addEventListener("click", (event) => {
+      if (!window.matchMedia("(hover: none)").matches || !(event.target instanceof Element)) return;
+      const item = event.target.closest<HTMLElement>(".instagram-feed__item");
+      if (!item || event.target.closest("button")) return;
+      if (item.dataset.overlayPinned === "true") {
+        item.dataset.overlayPinned = "false";
+        item.setAttribute("aria-expanded", "false");
+      } else {
+        item.dataset.overlayPinned = "true";
+        item.setAttribute("aria-expanded", "true");
+        if (event.target.closest("a")) event.preventDefault();
+      }
+    });
+
     document.addEventListener("DOMContentLoaded", () => {
       const videos = document.querySelectorAll("video.hls-video") as NodeListOf<HTMLVideoElement>;
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -316,13 +365,23 @@ const carouselSlides = (urls: string[]) =>
     position: absolute;
     inset: 0;
     z-index: 1;
-    background: rgb(0 0 0 / 42%);
+    background: rgb(0 0 0 / 58%);
     opacity: 0;
     pointer-events: none;
     transition: opacity 240ms ease;
   }
 
   .instagram-feed__item:hover .instagram-feed__scrim,
-  .instagram-feed__item:focus-within .instagram-feed__scrim { opacity: 1; }
+  .instagram-feed__item:focus-within .instagram-feed__scrim,
+  .instagram-feed__item[data-overlay-pinned="true"] .instagram-feed__scrim { opacity: 1; }
+  .instagram-feed__link { opacity: 0; transition: opacity 240ms ease; }
+  .instagram-feed__item:hover .instagram-feed__link,
+  .instagram-feed__item:focus-within .instagram-feed__link,
+  .instagram-feed__item[data-overlay-pinned="true"] .instagram-feed__link { opacity: 1; }
+  .instagram-carousel__controls button { width: 2.75rem; height: 2.75rem; color: #000; transition: color 200ms ease, opacity 200ms ease; }
+  .instagram-carousel__controls button:disabled { color: #9ca3af; cursor: not-allowed; }
+  .instagram-carousel__controls button:not(:disabled):hover { color: #6b7280; }
+  @media (hover: hover) { .instagram-feed__item:hover { transform: scale(1.02); } }
+  @media (prefers-reduced-motion: reduce) { .instagram-feed__scrim, .instagram-feed__link, .instagram-carousel__controls button { transition: none; } .instagram-feed__item:hover { transform: none; } }
   @media (prefers-reduced-motion: reduce) { .instagram-feed__scrim { transition: none; } }
 </style>

@@ -110,13 +110,13 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
               aria-label={previousSlideLabel}
               x-bind:disabled="!canGoBack"
               x-on:click="move(-1)"
-            ><span class="i-lucide-arrow-left h-4 w-4" aria-hidden="true" /></button>
+            ><span class="i-lucide-arrow-left h-5 w-5" aria-hidden="true" /></button>
             <button
               type="button"
               aria-label={nextSlideLabel}
               x-bind:disabled="!canGoForward"
               x-on:click="move(1)"
-            ><span class="i-lucide-arrow-right h-4 w-4" aria-hidden="true" /></button>
+            ><span class="i-lucide-arrow-right h-5 w-5" aria-hidden="true" /></button>
           </div>
         </div>
       </div>
@@ -341,20 +341,27 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
     padding-top: 0.5rem;
   }
 
-  .editorial-phase-scroll__controls button {
+  .editorial-phase-scroll__controls > button {
     display: grid;
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 2.75rem !important;
+    height: 2.75rem !important;
     place-items: center;
     border: 0;
     background: transparent;
-    color: inherit;
+    color: #000;
+    transition: color 0.2s ease, opacity 0.2s ease;
     cursor: pointer;
   }
 
-  .editorial-phase-scroll__controls button:disabled {
-    opacity: 0.35;
+  .editorial-phase-scroll__controls > button:disabled {
+    color: #9ca3af;
     cursor: not-allowed;
+  }
+
+  .editorial-phase-scroll__controls > button:not(:disabled):hover { color: #6b7280; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .editorial-phase-scroll__controls > button { transition: none; }
   }
 
   .editorial-phase-scroll__controls button:focus-visible {
