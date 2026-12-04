@@ -209,7 +209,8 @@ test("home showcase, project galleries, and phase navigation share usable arrow 
 	const showcaseButtons = showcase.locator(".showcase-project-carousel__controls button");
 	await expect(showcaseButtons).toHaveCount(2);
 	await expect(showcaseButtons.first()).toHaveCSS("width", "44px");
-	await expect(showcaseButtons.first()).toHaveCSS("color", "rgb(156, 163, 175)");
+	await expect(showcaseButtons.first()).toBeEnabled();
+	await expect(showcaseButtons.last()).toBeEnabled();
 
 	const phase = page.locator("[data-phase-scroll]");
 	if (await phase.count()) {
