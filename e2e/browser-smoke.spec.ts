@@ -161,8 +161,7 @@ test.describe("Senshac browser smoke contract", () => {
 		const phase = page.locator("[data-phase-scroll]");
 		if ((await phase.count()) === 0) {
 			test.skip(true, "paired content revision is not present in web CI");
-			return;
-		}
+		} else {
 		const track = phase.locator("[data-phase-track]");
 		const controls = phase.locator(".editorial-phase-scroll__controls");
 		await expect(controls.locator("button")).toHaveCount(2);
@@ -274,6 +273,7 @@ test.describe("Senshac browser smoke contract", () => {
 		expect(mobileControlsBox!.y).toBeGreaterThanOrEqual(
 			mobileTrackBox!.y + mobileTrackBox!.height - 1,
 		);
+		}
 	});
 
 });
