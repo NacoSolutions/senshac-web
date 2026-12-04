@@ -109,7 +109,7 @@ export default defineConfig({
 		"container-content": "max-w-[1440px] mx-auto px-[15px]",
 		"editorial-shell": "w-[min(100%-3rem,1440px)] mx-auto",
 		"editorial-shell-wide": "w-[calc(100%-3rem)] md:w-[88vw] max-w-none mx-auto",
-		"editorial-section": "py-[clamp(4rem,8vw,8rem)]",
+		"editorial-section": "py-[clamp(2.5rem,5vw,5rem)]",
 
 		// Canonical 12-column editorial grid (2000pt artboard, 120pt/6vw margins -> 88vw shell, 24pt/gap-6 gutter)
 		"editorial-grid-12": "grid grid-cols-1 md:grid-cols-12 gap-y-8 md:gap-x-6",

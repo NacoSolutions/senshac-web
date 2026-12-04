@@ -121,7 +121,7 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
       )}
       <div class="border-t border-[#111]">
         {items.map((item, index) => (
-          <article class="grid gap-4 py-6 border-b border-[#111] md:grid-cols-2 md:gap-8 md:py-10">
+          <article class="grid gap-4 py-4 border-b border-[#111] last:border-b md:grid-cols-2 md:gap-8 md:py-6">
             {itemHeadingLevel === "h3" ? (
               <h3 data-tina-field={tinaField(tinaData.items[index], 'title')} class="m-0 text-[clamp(1.15rem,2.3vw,2rem)] font-medium leading-[1.05] uppercase">{item.href ? <a href={item.href} class="no-underline transition-opacity">{item.title} <span aria-hidden="true" class={inquiryStyle && index < 3 ? "editorial-inquiry-arrow" : undefined}>↗</span></a> : item.title}</h3>
             ) : (
@@ -179,6 +179,8 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
     text-transform: none;
   }
 
+  .editorial-inquiry-flows article:nth-last-child(2) { border-bottom: 1px solid #111; }
+
   .editorial-inquiry-flows article:nth-child(-n + 3) a {
     display: flex;
     align-items: baseline;
@@ -200,9 +202,6 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
     transform: translateY(-0.2em);
   }
 
-  .editorial-inquiry-flows article:nth-last-child(2) {
-    border-bottom: 0;
-  }
 
   .editorial-inquiry-flows article:last-child {
     margin-top: clamp(1rem, 3vw, 2.5rem);
@@ -297,7 +296,7 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
 
   .editorial-phase-scroll__number {
     display: block;
-    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+    margin: 0.75rem 0 clamp(2.5rem, 5vw, 4rem);
     font-size: clamp(2.5rem, 5vw, 4.5rem);
     font-weight: 700;
     line-height: 0.9;

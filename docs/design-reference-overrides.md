@@ -16,6 +16,7 @@ This register records explicit owner-approved deviations from the supplied InDes
 - **Doley swatch:** the updated swatch replaces the five earlier images.
 - **Project navigation:** include previous and next project links at the bottom of project pages, following the stable localized project index order.
 - **Carousel and image overlays:** show a clean image at rest; reveal a full-image smoke/scrim on hover, keyboard focus, and touch interaction to support readable text. Keep paired previous/next arrows below controls where the design places them below the image, use gray/black availability cues, and defer counts/totals. Keep media autoplay and pause behavior intact.
+- **Home project carousel overlay:** show only each project title at the top of the hover/focus/touch overlay; omit the description and horizontal rule, per explicit owner override.
 - **Motion:** use the approved site-wide easing direction and respect reduced-motion preferences.
 - **Links:** use the approved no-underline link treatment.
 - **Chrome dividers:** use slim transparent separators in header/footer chrome.

@@ -126,25 +126,31 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
         aria-label={projectCarouselLabel}
         x-data={`{
           scrollStep: ${scrollStep},
+          visibleProjectCount: ${visibleProjectCount},
           canGoBack: false,
           canGoForward: true,
           currentIndex: 0,
           pendingIndex: null,
+          autoplayTimer: null,
+          startAutoplay() {
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || this.autoplayTimer) return;
+            this.autoplayTimer = window.setInterval(() => this.move(1), 6500);
+          },
+          stopAutoplay() {
+            window.clearInterval(this.autoplayTimer);
+            this.autoplayTimer = null;
+          },
           syncOverlayHeights() {
             const overlays = Array.from(this.$refs.track.querySelectorAll(".showcase-project-carousel__overlay"));
             if (!overlays.length) return;
-            overlays.forEach((el) => { el.style.minHeight = ""; });
-            const maxHeight = Math.max(...overlays.map((el) => el.getBoundingClientRect().height));
-            if (maxHeight > 0) {
-              overlays.forEach((el) => { el.style.minHeight = Math.ceil(maxHeight) + 'px'; });
-            }
+            overlays.forEach((overlay) => { overlay.style.minHeight = ""; });
+            const maxHeight = Math.max(...overlays.map((overlay) => overlay.getBoundingClientRect().height));
+            overlays.forEach((overlay) => { overlay.style.minHeight = Math.ceil(maxHeight) + "px"; });
           },
           updateScrollState() {
-            this.syncOverlayHeights();
             const track = this.$refs.track;
-            const bounds = track.getBoundingClientRect();
             const slides = Array.from(track.querySelectorAll("[data-project-slide]"));
-            const index = slides.findIndex((slide) => slide.getBoundingClientRect().right > bounds.left + 1);
+            const index = slides.findIndex((slide) => slide.getBoundingClientRect().right > track.getBoundingClientRect().left + 1);
             if (index >= 0 && this.pendingIndex === null) this.currentIndex = index;
             this.canGoBack = track.scrollLeft > 1;
             this.canGoForward = track.scrollLeft + track.clientWidth < track.scrollWidth - 1;
@@ -155,19 +161,23 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
           },
           move(direction) {
             const track = this.$refs.track;
-            const bounds = track.getBoundingClientRect();
             const slides = Array.from(track.querySelectorAll("[data-project-slide]"));
-            const index = this.currentIndex;
-            const targetIndex = Math.max(0, Math.min(slides.length - 1, index + direction * this.scrollStep));
-            if (index < 0 || targetIndex === index) return;
+            const maxIndex = slides.length - this.visibleProjectCount;
+            if (maxIndex <= 0) return;
+            let targetIndex = this.currentIndex + direction * this.scrollStep;
+            if (targetIndex > maxIndex) targetIndex = 0;
+            if (targetIndex < 0) targetIndex = maxIndex;
+            if (targetIndex === this.currentIndex) return;
             this.currentIndex = targetIndex;
             this.pendingIndex = targetIndex;
-            const left = track.scrollLeft + slides[targetIndex].getBoundingClientRect().left - bounds.left;
-            const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-            track.scrollTo({ left, behavior });
+            track.scrollTo({ left: slides[targetIndex].offsetLeft - slides[0].offsetLeft, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
           },
         }`}
-        x-init="updateScrollState()"
+        x-init="updateScrollState(); startAutoplay()"
+        x-on:mouseenter="stopAutoplay()"
+        x-on:mouseleave="startAutoplay()"
+        x-on:focusin="stopAutoplay()"
+        x-on:focusout="startAutoplay()"
         x-on:resize.window="updateScrollState()"
       >
         <div
@@ -215,10 +225,7 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
                 )}
               </div>
               <div class="showcase-project-carousel__overlay">
-                {slide.description && <p class="showcase-project-carousel__description">{slide.description}</p>}
                 <div class="showcase-project-carousel__meta">
-                  {slide.category && <p class="showcase-project-carousel__category">{slide.category}</p>}
-                  {slide.category && <span aria-hidden="true">/</span>}
                   <h3>{slide.title}</h3>
                 </div>
               </div>
@@ -381,7 +388,7 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
     z-index: 2;
     inset: 0;
     display: grid;
-    grid-template-rows: 1fr auto auto;
+    grid-template-rows: auto;
     align-content: stretch;
     padding: clamp(1rem, 3vw, 2rem);
     opacity: 0;
@@ -396,17 +403,10 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
     opacity: 1;
   }
 
-  .showcase-project-carousel__overlay::after {
-    grid-row: 3;
-    grid-column: 1 / -1;
-    align-self: end;
-    border-bottom: 1px solid #fff;
-    content: "";
-  }
 
   .showcase-project-carousel__overlay {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: 1fr auto auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
     align-items: start;
     gap: 0.25rem 1rem;
     color: #fff;
@@ -434,11 +434,11 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
   }
 
   .showcase-project-carousel__meta {
-    grid-column: 1 / -1;
-    grid-row: 2;
+    grid-column: 1;
+    grid-row: 1;
     display: inline-flex;
     align-items: baseline;
-    justify-content: flex-end;
+    justify-content: flex-start;
     gap: 0.4em;
     font-family: var(--font-jozsika, "Jozsika", serif);
     font-size: clamp(1rem, 1.35vw, 1.25rem);
@@ -446,7 +446,7 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
     letter-spacing: 0.08em;
     text-transform: uppercase;
     white-space: nowrap;
-    text-align: right;
+    text-align: left;
   }
 
   .showcase-project-carousel__category {
