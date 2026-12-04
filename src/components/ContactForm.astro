@@ -65,7 +65,7 @@ const paths = inquiry.paths;
 const directCopy =
 	DIRECT_COPY[lang as keyof typeof DIRECT_COPY] ?? DIRECT_COPY.es;
 const modeSwitchClass =
-	"mt-6 inline-flex min-h-11 items-center text-sm text-gray-700 no-underline transition-colors hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black";
+	"mt-6 inline-flex min-h-11 items-center text-sm text-gray-700 no-underline transition-colors hover:text-black focus:outline focus:outline-2 focus:outline-offset-4 focus:outline-black";
 
 const serviceCatalog = new Map<string, any>();
 for (const path of paths) {
