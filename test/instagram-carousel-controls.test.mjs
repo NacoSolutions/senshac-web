@@ -13,6 +13,6 @@ test("Instagram carousel shows three posts and has matching conditional controls
   assert.ok(renderer.includes("<EditorialInstagram {...block} tinaData={block} maxVisible={3} />"));
   assert.ok(instagram.includes("displayPosts.length > maxVisible"));
   assert.ok(instagram.includes("instagram-carousel__controls"));
-  assert.ok(instagram.includes("aria-label={previousSlideLabel}"));
-  assert.ok(instagram.includes("aria-label={nextSlideLabel}"));
+  assert.match(instagram, /<CarouselControls class="instagram-carousel__controls"[\s\S]*previousLabel=\{previousSlideLabel\}/);
+  assert.ok(instagram.includes("nextLabel={nextSlideLabel}"));
 });

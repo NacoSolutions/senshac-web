@@ -3,6 +3,7 @@ import { tinaField } from "@tinacms/astro/tina-field";
 import { getTranslations } from "../../../utils/translations";
 import RichText from "./RichText.astro";
 import MediaPlaceholder from "./MediaPlaceholder.astro";
+import CarouselControls from "./CarouselControls.astro";
 
 interface Item {
 	number?: string;
@@ -104,20 +105,7 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
               </article>
             ))}
           </div>
-          <div class="editorial-phase-scroll__controls">
-            <button
-              type="button"
-              aria-label={previousSlideLabel}
-              x-bind:disabled="!canGoBack"
-              x-on:click="move(-1)"
-            ><span class="i-lucide-arrow-left h-5 w-5" aria-hidden="true" /></button>
-            <button
-              type="button"
-              aria-label={nextSlideLabel}
-              x-bind:disabled="!canGoForward"
-              x-on:click="move(1)"
-            ><span class="i-lucide-arrow-right h-5 w-5" aria-hidden="true" /></button>
-          </div>
+          <CarouselControls class="editorial-phase-scroll__controls" previousLabel={previousSlideLabel} nextLabel={nextSlideLabel} previousDisabled="!canGoBack" nextDisabled="!canGoForward" previousClick="move(-1)" nextClick="move(1)" />
         </div>
       </div>
     </div>
@@ -334,39 +322,7 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
   }
 
   .editorial-phase-scroll__controls {
-    display: flex;
     flex: 0 0 auto;
-    justify-content: center;
-    gap: 0.5rem;
-    padding-top: 0.5rem;
-  }
-
-  .editorial-phase-scroll__controls > button {
-    display: grid;
-    width: 2.75rem !important;
-    height: 2.75rem !important;
-    place-items: center;
-    border: 0;
-    background: transparent;
-    color: #000;
-    transition: color 0.2s ease, opacity 0.2s ease;
-    cursor: pointer;
-  }
-
-  .editorial-phase-scroll__controls > button:disabled {
-    color: #9ca3af;
-    cursor: not-allowed;
-  }
-
-  .editorial-phase-scroll__controls > button:not(:disabled):hover { color: #6b7280; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .editorial-phase-scroll__controls > button { transition: none; }
-  }
-
-  .editorial-phase-scroll__controls button:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 3px;
   }
 
   @media (min-width: 768px) {

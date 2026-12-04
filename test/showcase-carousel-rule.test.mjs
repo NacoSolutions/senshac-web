@@ -6,6 +6,7 @@ const showcase = await readFile(
 	new URL("../src/components/sections/editorial/Showcase.astro", import.meta.url),
 	"utf8",
 );
+const sharedControls = await readFile(new URL("../src/components/sections/editorial/CarouselControls.astro", import.meta.url), "utf8");
 const blocks = await readFile(new URL("../src/components/BlocksRenderer.astro", import.meta.url), "utf8");
 const works = await readFile(new URL("../src/pages/[lang]/works/index.astro", import.meta.url), "utf8");
 
@@ -40,8 +41,9 @@ test("project gallery blocks use the shared accessible carousel and preserve edi
 	assert.match(carousel, /x-bind:aria-hidden=\{`current !== \$\{index\}`\}/);
 	assert.match(carousel, /@keydown\.left\.prevent="prev"/);
 	assert.match(carousel, /@keydown\.right\.prevent="next"/);
-	assert.match(carousel, /x-bind:disabled="current === 0"/);
-	assert.match(carousel, /x-bind:disabled="current === total - 1"/);
+	assert.match(carousel, /previousDisabled="current === 0"/);
+	assert.match(carousel, /nextDisabled="current === total - 1"/);
+	assert.match(carousel, /<CarouselControls/);
 	assert.match(carousel, /prefers-reduced-motion/);
 });
 
@@ -64,13 +66,15 @@ test("works index overlays are hidden by default with a full-width scrim and ins
 
 test("home showcase carousel controls use paired arrows below media with shared state cues", () => {
 	const controls = showcase.match(/\.showcase-project-carousel__controls\s*\{([^}]+)\}/s)?.[1];
-	const button = showcase.match(/\.showcase-project-carousel__controls button\s*\{([^}]+)\}/s)?.[1];
 	assert.ok(controls?.includes("justify-content: center"));
 	assert.ok(controls?.includes("padding-top: 0.5rem"));
-	assert.ok(button?.includes("background: transparent"));
-	assert.ok(button?.includes("color: #000"));
-	assert.match(showcase, /\.showcase-project-carousel__controls button:not\(:disabled\):hover/);
-	assert.match(showcase, /\.showcase-project-carousel__controls button:disabled/);
-	assert.match(showcase, /\.showcase-project-carousel__controls button:focus-visible/);
-	assert.match(showcase, /\.showcase-project-carousel__controls button,[\s\S]*?prefers-reduced-motion/);
+	assert.match(showcase, /<CarouselControls class="showcase-project-carousel__controls"/);
+	assert.match(sharedControls, /width: 2\.75rem/);
+	assert.match(sharedControls, /height: 2\.75rem/);
+	assert.match(sharedControls, /background: transparent/);
+	assert.match(sharedControls, /color: #000/);
+	assert.match(sharedControls, /color: #9ca3af/);
+	assert.match(sharedControls, /:focus-visible/);
+	assert.match(sharedControls, /i-lucide-arrow-left h-5 w-5/);
+	assert.match(sharedControls, /i-lucide-arrow-right h-5 w-5/);
 });
