@@ -416,3 +416,32 @@ test("Home preserves a single-column mobile flow without horizontal overflow", a
 	expect(mobile.fontSize).toBeGreaterThanOrEqual(36);
 	expect(mobile.fontSize).toBeLessThanOrEqual(52);
 });
+
+for (const viewport of [
+	{ width: 1440, height: 900, name: "desktop" },
+	{ width: 390, height: 844, name: "mobile" },
+]) {
+	test(`Home spacing tokens keep section, card, and accordion gaps compact at ${viewport.name}`, async ({ page }) => {
+		await page.setViewportSize({ width: viewport.width, height: viewport.height });
+		const response = await page.goto("/es/", { waitUntil: "domcontentloaded" });
+		expect(response?.status()).toBe(200);
+
+		const gaps = await page.evaluate(() => {
+			const blocks = [...document.querySelectorAll<HTMLElement>("#main > [data-tina-field]")];
+			const sectionRects = blocks.map((block) => block.querySelector(".editorial-section")?.getBoundingClientRect()).filter((rect): rect is DOMRect => Boolean(rect));
+			const sectionGaps = sectionRects.slice(1).map((rect, index) => rect.top - sectionRects[index].bottom);
+			const cardGrid = document.querySelector<HTMLElement>('[data-showcase-items].grid:not(.rude-feature)');
+			const cards = [...(cardGrid?.children ?? [])] as HTMLElement[];
+			const cardGap = cards.length > 1 ? cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().right : null;
+			const accordionRows = [...document.querySelectorAll<HTMLElement>("[data-editorial-accordion] details")];
+			const accordionGaps = accordionRows.slice(1).map((row, index) => row.getBoundingClientRect().top - accordionRows[index].getBoundingClientRect().bottom);
+			return { sectionGaps, cardGap, accordionGaps };
+		});
+		expect(gaps.sectionGaps.length).toBeGreaterThan(0);
+		for (const gap of gaps.sectionGaps) expect(gap).toBeGreaterThanOrEqual(0);
+		for (const gap of gaps.sectionGaps) expect(gap).toBeLessThanOrEqual(24);
+		if (gaps.cardGap !== null) expect(gaps.cardGap).toBeGreaterThanOrEqual(0);
+		if (gaps.cardGap !== null) expect(gaps.cardGap).toBeLessThanOrEqual(24);
+		for (const gap of gaps.accordionGaps) expect(Math.abs(gap)).toBeLessThanOrEqual(1);
+	});
+}

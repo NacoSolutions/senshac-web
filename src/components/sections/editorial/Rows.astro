@@ -121,7 +121,7 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
       )}
       <div class="border-t-0">
         {items.map((item, index) => (
-          <article class="grid gap-4 py-4 border-b border-[#111] last:border-b md:grid-cols-2 md:gap-8 md:py-6">
+          <article class="grid gap-[var(--card-gap)] py-[var(--accordion-item-pad)] border-b border-[#111] last:border-b md:grid-cols-2 md:gap-[var(--block-gap)] md:py-[var(--accordion-item-pad)]">
             {itemHeadingLevel === "h3" ? (
               <h3 data-tina-field={tinaField(tinaData.items[index], 'title')} class="m-0 text-[clamp(1.15rem,2.3vw,2rem)] font-medium leading-[1.05] uppercase">{item.href ? <a href={item.href} class="no-underline transition-opacity">{item.title} <span aria-hidden="true" class={inquiryStyle && index < 3 ? "editorial-inquiry-arrow" : undefined}>↗</span></a> : item.title}</h3>
             ) : (
@@ -228,7 +228,7 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
-    gap: clamp(1.5rem, 3vw, 3rem);
+    gap: var(--block-gap);
     border: 0;
   }
 
@@ -291,7 +291,7 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
   .editorial-phase-scroll__card {
     flex: 0 0 85%;
     min-width: 0;
-    padding: 0.25rem 0;
+    padding: var(--accordion-item-pad) 0;
     scroll-snap-align: start;
   }
 
