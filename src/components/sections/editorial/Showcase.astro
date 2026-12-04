@@ -261,7 +261,7 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
         )}
       </div>
     ) : items.length > 0 ? (
-      <div data-showcase-items class:list={["grid gap-8 grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))]", { "rude-feature": rudeFeature }]}>
+      <div data-showcase-items class:list={["grid gap-[var(--card-gap)] grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))]", { "rude-feature": rudeFeature }]}>
         {items.map((item, index) =>
           item.link ? (
             <a data-tina-field={tinaField(tinaData.items[index], 'link')} href={item.link} class:list={["flex flex-col gap-4 decoration-none text-inherit", { "rude-feature__item": rudeFeature }]}>
@@ -343,7 +343,7 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
 
   .showcase-project-carousel__track {
     display: flex;
-    gap: 1rem;
+    gap: var(--card-gap);
     overflow-x: auto;
     overscroll-behavior-inline: contain;
     scroll-snap-type: x mandatory;

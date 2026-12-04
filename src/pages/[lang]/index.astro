@@ -69,10 +69,10 @@ const site = await getSiteConfig();
     .home-page > [data-block-template="showcase"] .rude-feature__overlay { font-family: var(--site-font-display, "Jozsika", serif); }
     .home-page > [data-block-template="text"] .editorial-lede > h2 { font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif); }
     .home-page > [data-block-template="showcase"]:nth-child(5) [data-showcase-items].rude-feature > :first-child { margin-right: clamp(0.75rem, 2vw, 2rem); }
-    .home-page > [data-block-template="text"] .editorial-section { padding-block: clamp(2rem, 4vw, 4rem); }
+    .home-page > [data-block-template="text"] .editorial-section { padding-block: var(--section-pad-block); }
     .home-page > [data-block-template="showcase"] .editorial-section,
     .home-page > [data-block-template="accordion"] .editorial-section,
-    .home-page > [data-block-template="list"] .editorial-section { padding-block: clamp(2rem, 4vw, 4rem); }
+    .home-page > [data-block-template="list"] .editorial-section { padding-block: var(--section-pad-block); }
 
     @media (min-width: 768px) {
       .home-page .editorial-shell,
