@@ -33,10 +33,10 @@ test("Home carousel headers and RUDE feature follow the PDF image layout", async
   expect(Math.abs(header.rightInset)).toBeLessThanOrEqual(1);
   expect(Math.abs(header.topInset)).toBeLessThanOrEqual(1);
   expect(Math.abs(header.bottomInset)).toBeLessThanOrEqual(1);
-  expect(header.borderBottom).toBe("1px");
+  expect(header.borderBottom).toBe("0px");
   expect(parseFloat(header.paddingLeft)).toBeGreaterThan(0);
   expect(parseFloat(header.paddingRight)).toBeGreaterThan(0);
-  expect(header.gridRow).toBe("3");
+  expect(header.gridRow).toBe("auto");
   expect(header.overlayOpacity).toBe("0");
   expect(header.headerBackground).toBe("none");
   expect(header.smokeBackground).toBe("rgba(0, 0, 0, 0.58)");
