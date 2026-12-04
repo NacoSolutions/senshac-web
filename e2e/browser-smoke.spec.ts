@@ -268,11 +268,14 @@ test.describe("Senshac browser smoke contract", () => {
 		);
 		expect(mobileOverflow).toBeGreaterThan(0);
 		await expect(controls.locator("button")).toHaveCount(2);
-		const mobileTrackBox = await track.boundingBox();
-		const mobileControlsBox = await controls.boundingBox();
-		expect(mobileControlsBox!.y).toBeGreaterThanOrEqual(
-			mobileTrackBox!.y + mobileTrackBox!.height - 2,
-		);
+		await expect
+			.poll(async () => {
+				const mobileTrackBox = await track.boundingBox();
+				const mobileControlsBox = await controls.boundingBox();
+				if (!mobileTrackBox || !mobileControlsBox) return false;
+				return mobileControlsBox.y >= mobileTrackBox.y + mobileTrackBox.height - 2;
+			})
+			.toBe(true);
 		}
 	});
 
