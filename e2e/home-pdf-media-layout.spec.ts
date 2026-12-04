@@ -74,16 +74,16 @@ test("Home carousel reveals its caption on the first touch without leaving the p
   await context.close();
 });
 
-test("Home Instagram feed fills the three-post row at desktop and mobile sizes", async ({ page }) => {
+test("Home Instagram carousel keeps a three-card viewport with paired controls", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/es/");
   const instagram = page.locator('.home-page [data-block-template="feed"] [data-instagram-carousel]');
   await expect(instagram).toBeVisible();
   await expect(instagram).toHaveAttribute("data-visible-items", "3");
   const available = Number(await instagram.getAttribute("data-available-items"));
-  expect(available).toBe(3);
+  expect(available).toBe(4);
   const items = instagram.locator("[data-instagram-track] > .instagram-feed__item");
-  await expect(items).toHaveCount(3);
+  await expect(items).toHaveCount(4);
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const cards = await items.evaluateAll((elements) =>
@@ -98,5 +98,13 @@ test("Home Instagram feed fills the three-post row at desktop and mobile sizes",
     const coverage = cards.at(-1)!.right - cards[0].left;
     expect(coverage).toBeGreaterThanOrEqual(trackBox!.width - 2);
   }
-  await expect(instagram.locator(".instagram-carousel__controls")).toHaveCount(0);
+  const controls = instagram.locator(".instagram-carousel__controls button");
+  await expect(controls).toHaveCount(2);
+  await expect(controls.first()).toHaveCSS("width", "44px");
+  await instagram.locator("[data-instagram-track]").evaluate((track: HTMLElement) => {
+    track.scrollLeft = track.scrollWidth;
+    track.dispatchEvent(new Event("scroll"));
+  });
+  await expect(controls.last()).toBeDisabled();
+  await expect(controls.first()).toBeEnabled();
 });
