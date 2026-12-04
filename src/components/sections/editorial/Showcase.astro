@@ -131,6 +131,7 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
           canGoForward: true,
           currentIndex: 0,
           pendingIndex: null,
+          loopOffset: 0,
           autoplayTimer: null,
           startAutoplay() {
             if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || this.autoplayTimer) return;
@@ -149,23 +150,37 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
           },
           updateScrollState() {
             const track = this.$refs.track;
-            const slides = Array.from(track.querySelectorAll("[data-project-slide]"));
+            const slides = Array.from(track.querySelectorAll("[data-project-slide]:not([data-project-clone])"));
             const index = slides.findIndex((slide) => slide.getBoundingClientRect().right > track.getBoundingClientRect().left + 1);
             if (index >= 0 && this.pendingIndex === null) this.currentIndex = index;
-            this.canGoBack = track.scrollLeft > 1;
-            this.canGoForward = track.scrollLeft + track.clientWidth < track.scrollWidth - 1;
+            this.canGoBack = slides.length > this.visibleProjectCount;
+            this.canGoForward = slides.length > this.visibleProjectCount;
           },
           finishScroll() {
+            if (this.loopOffset && this.$refs.track.scrollLeft >= this.loopOffset - 1) {
+              this.$refs.track.scrollTo({ left: this.$refs.track.scrollLeft - this.loopOffset, behavior: "auto" });
+            }
+            this.loopOffset = 0;
             this.pendingIndex = null;
             this.updateScrollState();
           },
           move(direction) {
             const track = this.$refs.track;
-            const slides = Array.from(track.querySelectorAll("[data-project-slide]"));
+            const slides = Array.from(track.querySelectorAll("[data-project-slide]:not([data-project-clone])"));
             const maxIndex = slides.length - this.visibleProjectCount;
             if (maxIndex <= 0) return;
             let targetIndex = this.currentIndex + direction * this.scrollStep;
-            if (targetIndex > maxIndex) targetIndex = 0;
+            if (targetIndex > maxIndex) {
+              const clone = track.querySelector("[data-project-clone]");
+              if (!clone) targetIndex = 0;
+              else {
+                this.loopOffset = clone.offsetLeft - slides[0].offsetLeft;
+                this.pendingIndex = 0;
+                track.scrollTo({ left: this.loopOffset, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+                this.currentIndex = 0;
+                return;
+              }
+            }
             if (targetIndex < 0) targetIndex = maxIndex;
             if (targetIndex === this.currentIndex) return;
             this.currentIndex = targetIndex;
@@ -231,6 +246,15 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
               </div>
             </a>
           ))}
+          {projectSlides.length > visibleProjectCount && (
+            <div class="showcase-project-carousel__slide" data-project-slide data-project-clone aria-hidden="true" inert>
+              <div class="showcase-project-carousel__media">
+                {projectSlides[0].mediaId ? (
+                  <R2Picture id={projectSlides[0].mediaId} alt="" class="w-full h-full object-cover" mediaSlot="full" sizes="100vw" />
+                ) : <div class="showcase-project-carousel__placeholder" aria-hidden="true">{placeholderLabel ?? projectSlides[0].title}</div>}
+              </div>
+            </div>
+          )}
         </div>
         {projectSlides.length > visibleProjectCount && (
           <CarouselControls class="showcase-project-carousel__controls" previousLabel={previousSlideLabel} nextLabel={nextSlideLabel} previousDisabled="!canGoBack" nextDisabled="!canGoForward" previousClick="move(-1)" nextClick="move(1)" />
@@ -571,6 +595,7 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
     bottom: clamp(1rem, 2vw, 2rem);
     left: clamp(1rem, 2vw, 2rem);
     color: #fff;
+    font-family: var(--site-font-display, "Jozsika", serif);
   }
 
   @media (prefers-reduced-motion: reduce) {

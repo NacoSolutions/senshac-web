@@ -32,7 +32,7 @@ const items = itemList ?? [];
         <RichText content={intro} />
       </div>
     )}
-    <div data-editorial-accordion>
+    <div data-editorial-accordion class="border-t-0">
       {items.map((item, index) => (
         <details class="border-b border-[#111] group" open={item.open}>
           <summary class="grid grid-cols-[3rem_1fr_1.5rem] items-start gap-4 py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
