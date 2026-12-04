@@ -23,7 +23,7 @@ export default defineConfig({
 	webServer: baseURL
 		? undefined
 		: {
-			command: `${contentPath ? `TINA_LOCAL_CONTENT_PATH="${contentPath}" ` : ""}bun run build && bunx wrangler pages dev dist --ip 127.0.0.1 --port 4321`,
+			command: `${contentPath ? `TINA_LOCAL_CONTENT_PATH="${contentPath}" ` : ""}SENSHAC_E2E_FIXTURES=1 bun run build && bunx wrangler pages dev dist --ip 127.0.0.1 --port 4321`,
 			url: "http://127.0.0.1:4321/es/",
 			reuseExistingServer: !ci,
 			timeout: 180_000,
