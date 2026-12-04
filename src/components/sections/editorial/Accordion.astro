@@ -32,11 +32,11 @@ const items = itemList ?? [];
         <RichText content={intro} />
       </div>
     )}
-    <div class="border-t border-[#111]" data-editorial-accordion>
+    <div data-editorial-accordion>
       {items.map((item, index) => (
         <details class="border-b border-[#111] group" open={item.open}>
-          <summary class="grid grid-cols-[3rem_1fr_1.5rem] items-start gap-4 py-6 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-            <span data-tina-field={tinaField(tinaData.items[index], 'number')} class="text-[0.85rem]">{item.number}</span>
+          <summary class="grid grid-cols-[3rem_1fr_1.5rem] items-start gap-4 py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            <span data-tina-field={tinaField(tinaData.items[index], 'number')} class="text-[0.85rem]">{item.number?.replace(/\.?$/, ".")}</span>
             <span data-tina-field={tinaField(tinaData.items[index], 'title')} class="editorial-heading--compact">{item.title}</span>
             <span class="editorial-toggle mt-1" aria-hidden="true"></span>
           </summary>

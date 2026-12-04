@@ -10,16 +10,17 @@ const sharedControls = await readFile(new URL("../src/components/sections/editor
 const blocks = await readFile(new URL("../src/components/BlocksRenderer.astro", import.meta.url), "utf8");
 const works = await readFile(new URL("../src/pages/[lang]/works/index.astro", import.meta.url), "utf8");
 
-test("carousel image overlay is hidden by default and has a full-bleed scrim with an inset rule", () => {
+test("carousel image overlay shows only the title over a full-bleed scrim", () => {
 	const header = showcase.match(/\.showcase-project-carousel__overlay\s*\{([^}]+)\}/s)?.[1];
 	const scrim = showcase.match(/\.showcase-project-carousel__slide::before\s*\{([^}]+)\}/s)?.[1];
-	const rule = showcase.match(/\.showcase-project-carousel__overlay::after\s*\{([^}]+)\}/s)?.[1];
+	const overlay = showcase.match(/<div class="showcase-project-carousel__overlay">([\s\S]*?)<\/div>/)?.[1];
 	assert.ok(header?.includes("opacity: 0"));
 	assert.ok(header?.includes("inset: 0"));
 	assert.ok(scrim?.includes("inset: 0"));
 	assert.ok(scrim?.includes("background: rgba(0, 0, 0, 0.58)"));
-	assert.ok(rule?.includes("border-bottom: 1px solid #fff"));
-	assert.ok(rule?.includes("grid-row: 3"));
+	assert.ok(overlay?.includes("<h3>{slide.title}</h3>"));
+	assert.ok(!overlay?.includes("slide.description"));
+	assert.ok(!showcase.includes(".showcase-project-carousel__overlay::after"));
 	assert.ok(showcase.includes("data-overlay-pinned=\"true\""));
 	assert.ok(showcase.includes("aria-expanded=\"false\""));
 	assert.match(showcase, /enableProjectOverlayTouch[\s\S]*event\.preventDefault\(\)/);

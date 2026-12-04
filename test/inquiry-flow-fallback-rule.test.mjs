@@ -14,5 +14,5 @@ test("inquiry fallback has no horizontal rules", () => {
 	assert.ok(lastPrimary, "last primary choice styling exists");
 	assert.doesNotMatch(fallback, /border-top:\s*1px/);
 	assert.match(fallback, /border-bottom:\s*0/);
-	assert.match(lastPrimary, /border-bottom:\s*0/);
+	assert.match(lastPrimary, /border-bottom:\s*1px solid #111/);
 });
