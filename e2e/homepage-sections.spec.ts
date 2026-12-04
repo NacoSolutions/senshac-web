@@ -97,9 +97,7 @@ test("Home preserves current live block order and opening carousel", async ({
 		await expect(slide.locator("h3")).toHaveText(/\S+/);
 		await expect(slide).toHaveAttribute("href", /^\/es\/works\/.+/);
 	}
-	const slideDescription = projectCarousel.locator(".showcase-project-carousel__description").first();
-	await expect(slideDescription).toBeVisible();
-	await expect(slideDescription).toHaveText(/\S+/);
+	await expect(projectCarousel.locator(".showcase-project-carousel__description")).toHaveCount(0);
 	const openingSlideStyle = await projectCarousel.locator("[data-project-slide]").first().evaluate((slide) => {
 		const overlay = slide.querySelector(".showcase-project-carousel__overlay");
 		if (!overlay) return null;
@@ -124,9 +122,8 @@ test("Home preserves current live block order and opening carousel", async ({
 	expect(openingSlideStyle).not.toBeNull();
 	expect(Math.abs(openingSlideStyle?.overlayTopInset ?? 0)).toBeLessThanOrEqual(1);
 	expect(Math.abs(openingSlideStyle?.overlayBottomInset ?? 0)).toBeLessThanOrEqual(1);
-	expect(openingSlideStyle?.ruleWidth).toBe("1px");
-	expect(openingSlideStyle?.ruleColor).toBe("rgb(255, 255, 255)");
-	expect(openingSlideStyle?.ruleRow).toBe("3");
+	expect(openingSlideStyle?.ruleWidth).toBe("0px");
+	expect(openingSlideStyle?.ruleRow).toBe("auto");
 	expect(parseFloat(openingSlideStyle?.ruleLeftInset ?? "0")).toBeGreaterThan(0);
 	expect(parseFloat(openingSlideStyle?.ruleRightInset ?? "0")).toBeGreaterThan(0);
 	expect(openingSlideStyle?.overlayOpacity).toBe("0");
@@ -265,7 +262,7 @@ for (const locale of locales) {
 					bodyCopy: box(block(3)?.querySelector(".editorial-body"))?.left ?? null,
 					rudeMedia: box(block(4)?.querySelector("[data-showcase-items] > :nth-child(2)"))?.left ?? null,
 					benefitIntro: box(block(5)?.querySelector(".editorial-lede"))?.left ?? null,
-					benefitRows: box(block(5)?.querySelector(".border-t"))?.left ?? null,
+					benefitRows: box(block(5)?.querySelector("[data-editorial-accordion]"))?.left ?? null,
 					benefitSummary: box(block(5)?.querySelector("details > div .editorial-body"))?.left ?? null,
 					processCopy: box(block(7)?.querySelector(".editorial-phase-scroll__copy"))?.left ?? null,
 					processCarousel: box(block(7)?.querySelector(".editorial-phase-scroll__carousel"))?.left ?? null,
@@ -332,7 +329,7 @@ for (const locale of locales) {
 
 		const typeTargets = {
 			heroTitle: 30,
-			headline: 30,
+			headline: 36,
 			bodyCopy: 18,
 			benefitTitle: 21.6,
 			processNumber: 38.4,
@@ -371,11 +368,9 @@ test("Home preserves a single-column mobile flow without horizontal overflow", a
 		const overlay = slide.querySelector(".showcase-project-carousel__overlay");
 		if (!overlay) throw new Error("Carousel slide has no overlay");
 		const meta = overlay.querySelector(".showcase-project-carousel__meta");
-		const description = overlay.querySelector(".showcase-project-carousel__description");
-		if (!meta || !description) throw new Error("Carousel overlay is missing its title or description");
+		if (!meta) throw new Error("Carousel overlay is missing its title");
 		const slideBounds = slide.getBoundingClientRect();
 		const metaBounds = meta.getBoundingClientRect();
-		const descriptionStyle = getComputedStyle(description);
 		return {
 			title: slide.querySelector("h3")?.textContent ?? "untitled",
 			bottom: overlay.getBoundingClientRect().bottom,
@@ -385,7 +380,6 @@ test("Home preserves a single-column mobile flow without horizontal overflow", a
 			slideLeft: slideBounds.left,
 			slideRight: slideBounds.right,
 			metaWhitespace: getComputedStyle(meta).whiteSpace,
-			descriptionLineClamp: descriptionStyle.webkitLineClamp,
 		};
 	}));
 	expect(overlayBounds.length).toBeGreaterThanOrEqual(2);
@@ -393,8 +387,7 @@ test("Home preserves a single-column mobile flow without horizontal overflow", a
 		expect(bounds.bottom, "Mobile overlay extends past slide " + bounds.title).toBeLessThanOrEqual(bounds.slideBottom + 1);
 		expect(bounds.metaLeft, "Mobile title starts before slide " + bounds.title).toBeGreaterThanOrEqual(bounds.slideLeft);
 		expect(bounds.metaRight, "Mobile title overflows slide " + bounds.title).toBeLessThanOrEqual(bounds.slideRight);
-		expect(bounds.metaWhitespace, "Mobile title remains nowrap " + bounds.title).toBe("normal");
-		expect(bounds.descriptionLineClamp, "Mobile description should retain readable copy " + bounds.title).toBe("4");
+		expect(bounds.metaWhitespace, "Mobile title should wrap " + bounds.title).toBe("normal");
 	}
 
 	const mobile = await page.evaluate(() => {

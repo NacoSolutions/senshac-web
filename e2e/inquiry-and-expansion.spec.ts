@@ -37,7 +37,7 @@ test("home inquiry paths distinguish primary choices from the fallback", async (
 			bottom: style.borderBottomWidth,
 		};
 	});
-	expect(fallbackRules).toEqual({ previousBottom: "0px", top: "0px", bottom: "0px" });
+	expect(fallbackRules).toEqual({ previousBottom: "1px", top: "0px", bottom: "0px" });
 });
 
 test("home hero CTA keeps its CMS destination and northeast arrow", async ({ page }) => {
