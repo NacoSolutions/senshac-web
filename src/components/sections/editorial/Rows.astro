@@ -52,8 +52,7 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
         {title && <h2 id="home-phase-title" data-tina-field={tinaField(tinaData, "title")}>{title}</h2>}
         {intro && <div data-tina-field={tinaField(tinaData, "intro")}><RichText content={intro} /></div>}
       </div>
-      <div class="editorial-phase-scroll__layout">
-        <div class="editorial-phase-scroll__image">
+      <div class="editorial-phase-scroll__layout" data-phase-layout>
           <MediaPlaceholder
             mediaId={mediaId}
             alt={imageAlt}
@@ -144,6 +143,7 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
   .editorial-phase-scroll__copy {
     max-width: 52rem;
     margin: 0 0 clamp(2rem, 4vw, 3.25rem) auto;
+    width: 100%;
     font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
   }
 
@@ -223,7 +223,7 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
     line-height: 1.45;
   }
 
-  .editorial-phase-scroll__layout {
+  .editorial-phase-scroll__layout[data-phase-layout] {
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
@@ -339,7 +339,7 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
   }
 
   @media (max-width: 767px) {
-    .editorial-phase-scroll__layout {
+    .editorial-phase-scroll__layout[data-phase-layout] {
       grid-template-columns: minmax(0, 1fr);
       gap: 0;
     }
