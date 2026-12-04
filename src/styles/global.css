@@ -1,7 +1,7 @@
 /* src/styles/global.css — global resets only; all component styles live in their component files */
 
 body {
-	font-size: 1.25rem;
+	font-size: 1.125rem;
 }
 
 a {
@@ -65,7 +65,7 @@ textarea {
 	box-shadow: none;
 	background: transparent;
 	font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
-	font-size: 1.25rem;
+	font-size: 1.125rem;
 }
 
 input[type="text"]:focus,
