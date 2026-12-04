@@ -126,8 +126,30 @@ html.has-reveal .works-index__card,
 html.has-reveal .contact-block__card {
 	opacity: 0;
 	transform: translateY(24px);
-	transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-		transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+	transition: opacity 0.75s var(--site-ease),
+		transform 0.75s var(--site-ease);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 360ms;
+	animation-timing-function: var(--site-ease);
+}
+
+::view-transition-old(root) {
+	animation-name: senshac-page-out;
+}
+
+::view-transition-new(root) {
+	animation-name: senshac-page-in;
+}
+
+@keyframes senshac-page-out {
+	to { opacity: 0; transform: translateY(-0.5rem); }
+}
+
+@keyframes senshac-page-in {
+	from { opacity: 0; transform: translateY(0.5rem); }
 }
 
 html.has-reveal main section.is-revealed,
@@ -171,6 +193,11 @@ html.has-reveal .contact-block__card.is-revealed {
 	#consultation-success:not([hidden]),
 	#consultation-error:not([hidden]),
 	#consultation-file-list:not([hidden]) {
+		animation: none;
+	}
+
+	::view-transition-old(root),
+	::view-transition-new(root) {
 		animation: none;
 	}
 }
