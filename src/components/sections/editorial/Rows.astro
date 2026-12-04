@@ -53,6 +53,7 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
         {intro && <div data-tina-field={tinaField(tinaData, "intro")}><RichText content={intro} /></div>}
       </div>
       <div class="editorial-phase-scroll__layout" data-phase-layout>
+        <div class="editorial-phase-scroll__image">
           <MediaPlaceholder
             mediaId={mediaId}
             alt={imageAlt}
