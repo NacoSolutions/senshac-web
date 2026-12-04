@@ -4,6 +4,7 @@ import { getCollection } from "astro:content";
 import { getTranslations } from "../../../utils/translations";
 import R2Picture from "../../R2Picture.astro";
 import MediaPlaceholder from "./MediaPlaceholder.astro";
+import CarouselControls from "./CarouselControls.astro";
 
 interface Item {
 	title?: string;
@@ -225,10 +226,7 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
           ))}
         </div>
         {projectSlides.length > visibleProjectCount && (
-          <div class="showcase-project-carousel__controls">
-            <button type="button" aria-label={previousSlideLabel} x-bind:disabled="!canGoBack" x-on:click="move(-1)"><span class="i-lucide-arrow-left h-4 w-4" aria-hidden="true" /></button>
-            <button type="button" aria-label={nextSlideLabel} x-bind:disabled="!canGoForward" x-on:click="move(1)"><span class="i-lucide-arrow-right h-4 w-4" aria-hidden="true" /></button>
-          </div>
+          <CarouselControls class="showcase-project-carousel__controls" previousLabel={previousSlideLabel} nextLabel={nextSlideLabel} previousDisabled="!canGoBack" nextDisabled="!canGoForward" previousClick="move(-1)" nextClick="move(1)" />
         )}
       </div>
     ) : items.length > 0 ? (
@@ -466,19 +464,6 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
     padding-top: 0.5rem;
   }
 
-  .showcase-project-carousel__controls button {
-    display: grid;
-    width: 2.75rem;
-    height: 2.75rem;
-    place-items: center;
-    border: 0;
-    background: transparent;
-    color: #000;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: color 0.2s ease, opacity 0.2s ease;
-  }
-
   @media (hover: hover) {
     [data-project-slide] img {
       transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
@@ -491,7 +476,6 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
 
   @media (prefers-reduced-motion: reduce) {
     [data-project-slide] img,
-    .showcase-project-carousel__controls button,
     .showcase-project-carousel__slide::before,
     .showcase-project-carousel__overlay {
       transition: none;
@@ -500,20 +484,6 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
     [data-project-slide]:hover img {
       transform: none;
     }
-  }
-
-  .showcase-project-carousel__controls button:disabled {
-    color: #9ca3af;
-    cursor: not-allowed;
-  }
-
-  .showcase-project-carousel__controls button:not(:disabled):hover {
-    color: #6b7280;
-  }
-
-  .showcase-project-carousel__controls button:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 3px;
   }
 
   .showcase-project-carousel__overlay h3 {
