@@ -368,7 +368,7 @@ test("Home preserves a single-column mobile flow without horizontal overflow", a
 	await page.setViewportSize({ width: 390, height: 844 });
 	const response = await page.goto("/es/", { waitUntil: "domcontentloaded" });
 	expect(response?.status()).toBe(200);
-	const mobileSlides = page.locator("[data-project-carousel] [data-project-slide]");
+	const mobileSlides = page.locator("[data-project-carousel] [data-project-slide]:not([data-project-clone])");
 	const overlayBounds = await mobileSlides.evaluateAll((slides) => slides.map((slide) => {
 		const overlay = slide.querySelector(".showcase-project-carousel__overlay");
 		if (!overlay) throw new Error("Carousel slide has no overlay");
