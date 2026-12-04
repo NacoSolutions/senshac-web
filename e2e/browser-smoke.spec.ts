@@ -159,7 +159,10 @@ test.describe("Senshac browser smoke contract", () => {
 		await page.setViewportSize({ width: 1280, height: 800 });
 		await expectPage(page, "/es/");
 		const phase = page.locator("[data-phase-scroll]");
-		test.skip((await phase.count()) === 0, "paired content revision is not present in web CI");
+		if ((await phase.count()) === 0) {
+			test.skip(true, "paired content revision is not present in web CI");
+			return;
+		}
 		const track = phase.locator("[data-phase-track]");
 		const controls = phase.locator(".editorial-phase-scroll__controls");
 		await expect(controls.locator("button")).toHaveCount(2);
