@@ -5,6 +5,7 @@ import Header from "../components/Header.astro";
 import TinaIsland from "@tinacms/astro/TinaIsland.astro";
 // src/layouts/Base.astro
 import SEO from "../components/SEO.astro";
+import { ClientRouter } from "astro:transitions";
 import "virtual:uno.css";
 import globalStyles from "../styles/global.css?url";
 import typographyStyles from "../styles/typography.css?url";
@@ -94,6 +95,7 @@ const deferredFontScript = `window.addEventListener('load',()=>{const style=docu
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <ClientRouter />
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />

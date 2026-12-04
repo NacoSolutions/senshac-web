@@ -1,8 +1,15 @@
 :root {
+	--site-ease: cubic-bezier(0.45, 0, 0.55, 1);
 	--site-font-body: "Sinteca", system-ui, sans-serif;
 	--site-font-display: "Jozsika", serif;
 	--font-sans: var(--site-font-body, "Sinteca", system-ui, sans-serif);
 	--font-jozsika: var(--site-font-display, "Jozsika", serif);
+}
+
+.editorial-heading--compact {
+	font-size: clamp(1.15rem, 2.3vw, 2rem);
+	line-height: 1.05;
+	text-transform: uppercase;
 }
 
 :root[data-typography-preset="sinteca"] {

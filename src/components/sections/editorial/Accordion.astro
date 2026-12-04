@@ -37,8 +37,8 @@ const items = itemList ?? [];
         <details class="border-b border-[#111] group" open={item.open}>
           <summary class="grid grid-cols-[3rem_1fr_1.5rem] items-start gap-4 py-6 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
             <span data-tina-field={tinaField(tinaData.items[index], 'number')} class="text-[0.85rem]">{item.number}</span>
-            <span data-tina-field={tinaField(tinaData.items[index], 'title')} class="text-[clamp(1.15rem,2.3vw,2rem)] font-medium leading-[1.05] uppercase">{item.title}</span>
-            <span class="relative w-4 h-4 flex items-center justify-center mt-1 transition-transform duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-open:rotate-45 before:absolute before:w-4 before:h-[1px] before:bg-current before:content-empty after:absolute after:w-4 after:h-[1px] after:bg-current after:content-empty after:rotate-90" aria-hidden="true"></span>
+            <span data-tina-field={tinaField(tinaData.items[index], 'title')} class="editorial-heading--compact">{item.title}</span>
+            <span class="editorial-toggle mt-1" aria-hidden="true"></span>
           </summary>
           <div class="max-w-[53rem] px-4 pb-10 pl-16" data-accordion-content>
             <div>
@@ -100,7 +100,7 @@ const items = itemList ?? [];
             ],
             {
               duration: 320,
-              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              easing: getComputedStyle(document.documentElement).getPropertyValue('--site-ease').trim() || 'cubic-bezier(0.45, 0, 0.55, 1)',
             },
           );
 
@@ -125,7 +125,7 @@ const items = itemList ?? [];
             ],
             {
               duration: 260,
-              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              easing: getComputedStyle(document.documentElement).getPropertyValue('--site-ease').trim() || 'cubic-bezier(0.45, 0, 0.55, 1)',
             },
           );
 
@@ -145,3 +145,28 @@ const items = itemList ?? [];
     }
   })();
 </script>
+
+<style>
+  .editorial-toggle {
+    position: relative;
+    display: block;
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    transition: transform 250ms var(--site-ease);
+  }
+  .editorial-toggle::before,
+  .editorial-toggle::after {
+    position: absolute;
+    inset: 50% auto auto 0;
+    width: 1rem;
+    height: 1px;
+    background: currentColor;
+    content: "";
+  }
+  .editorial-toggle::after { transform: rotate(90deg); }
+  details[open] .editorial-toggle { transform: rotate(45deg); }
+  @media (prefers-reduced-motion: reduce) {
+    .editorial-toggle { transition: none; }
+  }
+</style>
