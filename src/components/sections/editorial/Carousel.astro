@@ -1,5 +1,6 @@
 ---
 import R2Picture from "../../R2Picture.astro";
+import CarouselControls from "./CarouselControls.astro";
 import { getTranslations } from "../../../utils/translations";
 
 interface CarouselItem {
@@ -56,8 +57,8 @@ function extractMediaId(value?: string | null) {
           </div>
         )}
         {slide.caption && (
-          <div class="absolute bottom-8 left-8 right-8 text-white z-10" aria-hidden="true">
-            <p class="max-w-full break-words text-sm md:text-base font-light bg-black/60 p-4 inline-block backdrop-blur-sm">{slide.caption}</p>
+          <div class="carousel-caption" aria-hidden="true">
+            <p class="carousel-caption__description">{slide.caption}</p>
           </div>
         )}
       </div>
@@ -66,14 +67,14 @@ function extractMediaId(value?: string | null) {
 
   {items.length > 1 && (
     <>
-      <div class="editorial-carousel-controls" aria-label={lang === "es" ? "Controles de diapositivas" : lang === "ca" ? "Controls de diapositives" : "Slide controls"}>
-      <button type="button" class="editorial-carousel-control" aria-label={previousSlideLabel} x-bind:disabled="current === 0" @click.prevent="prev">
-        <span class="i-lucide-arrow-left w-5 h-5" aria-hidden="true" />
-      </button>
-      <button type="button" class="editorial-carousel-control" aria-label={nextSlideLabel} x-bind:disabled="current === total - 1" @click.prevent="next">
-        <span class="i-lucide-arrow-right w-5 h-5" aria-hidden="true" />
-      </button>
-      </div>
+      <CarouselControls
+        previousLabel={previousSlideLabel}
+        nextLabel={nextSlideLabel}
+        previousDisabled="current === 0"
+        nextDisabled="current === total - 1"
+        previousClick="prev"
+        nextClick="next"
+        />
     </>
   )}
 </div>
@@ -103,6 +104,30 @@ function extractMediaId(value?: string | null) {
     transition: opacity 240ms ease;
   }
 
+  .carousel-caption {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto auto;
+    align-items: start;
+    gap: 0.25rem 1rem;
+    padding: clamp(1rem, 3vw, 2rem);
+    color: #fff;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 240ms ease;
+  }
+
+  .carousel-slide:hover .carousel-caption,
+  .carousel-viewport:focus-within .carousel-slide:not([aria-hidden="true"]) .carousel-caption { opacity: 1; }
+  .carousel-caption::after { grid-row: 3; grid-column: 1 / -1; align-self: end; border-bottom: 1px solid #fff; content: ""; }
+  .carousel-caption p { margin: 0; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; }
+  .carousel-caption__description { grid-column: 1 / -1; grid-row: 1; width: 100%; font-family: "Sinteca", system-ui, sans-serif; font-size: 0.8125rem !important; letter-spacing: 0.01em !important; line-height: 1.35; text-transform: none !important; white-space: normal; overflow-wrap: anywhere; }
+  .carousel-caption__meta { grid-column: 1 / -1; grid-row: 2; display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 0.4em; font-family: var(--font-jozsika, "Jozsika", serif); font-size: clamp(1rem, 1.35vw, 1.25rem); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; text-align: right; }
+  .carousel-caption__meta h3 { margin: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; }
+
   .carousel-viewport:focus-within .carousel-slide:not([aria-hidden="true"])::before,
   .carousel-slide:not([aria-hidden="true"]):hover::before { opacity: 1; }
   .carousel-slide > div[aria-hidden="true"] { pointer-events: none; }
@@ -121,13 +146,8 @@ function extractMediaId(value?: string | null) {
     max-height: 100%;
   }
 
-  .editorial-carousel-controls { display: flex; justify-content: center; gap: .5rem; padding-top: .5rem; }
-  .editorial-carousel-control { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border: 0; background: transparent; color: #000; cursor: pointer; transition: color .2s ease, opacity .2s ease; }
-  .editorial-carousel-control:hover:not(:disabled) { opacity: .6; }
-  .editorial-carousel-control:disabled { color: #9ca3af; cursor: not-allowed; }
-  .editorial-carousel-control:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
   .carousel-viewport:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-  @media (prefers-reduced-motion: reduce) { .editorial-carousel-control, .carousel-slide::before { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .carousel-slide::before, .carousel-caption { transition: none; } }
   @media (max-width: 639px) {
     .carousel-viewport--gallery .carousel-track { height: min(70vh, 100vw); min-height: 14rem; }
   }

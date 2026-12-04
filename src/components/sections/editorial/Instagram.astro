@@ -2,6 +2,7 @@
 import { tinaField } from "@tinacms/astro/tina-field";
 import { getTranslations } from "../../../utils/translations";
 import RichText from "./RichText.astro";
+import CarouselControls from "./CarouselControls.astro";
 
 interface Props {
 	title?: string;
@@ -219,10 +220,7 @@ const carouselSlides = (urls: string[]) =>
       ))}
       </div>
       {isCarousel && (
-        <div class="instagram-carousel__controls flex justify-center gap-2 pt-2">
-          <button type="button" aria-label={previousSlideLabel} class="grid h-11 w-11 place-items-center border-0 bg-transparent text-black disabled:text-gray-400 focus-visible:outline-2 focus-visible:outline-offset-2" x-bind:disabled="!canGoBack" x-on:click="move(-1)"><span class="i-lucide-arrow-left h-5 w-5" aria-hidden="true" /></button>
-          <button type="button" aria-label={nextSlideLabel} class="grid h-11 w-11 place-items-center border-0 bg-transparent text-black disabled:text-gray-400 focus-visible:outline-2 focus-visible:outline-offset-2" x-bind:disabled="!canGoForward" x-on:click="move(1)"><span class="i-lucide-arrow-right h-5 w-5" aria-hidden="true" /></button>
-        </div>
+        <CarouselControls class="instagram-carousel__controls" previousLabel={previousSlideLabel} nextLabel={nextSlideLabel} previousDisabled="!canGoBack" nextDisabled="!canGoForward" previousClick="move(-1)" nextClick="move(1)" />
       )}
     </div>
 
@@ -378,10 +376,7 @@ const carouselSlides = (urls: string[]) =>
   .instagram-feed__item:hover .instagram-feed__link,
   .instagram-feed__item:focus-within .instagram-feed__link,
   .instagram-feed__item[data-overlay-pinned="true"] .instagram-feed__link { opacity: 1; }
-  .instagram-carousel__controls button { width: 2.75rem; height: 2.75rem; color: #000; transition: color 200ms ease, opacity 200ms ease; }
-  .instagram-carousel__controls button:disabled { color: #9ca3af; cursor: not-allowed; }
-  .instagram-carousel__controls button:not(:disabled):hover { color: #6b7280; }
   @media (hover: hover) { .instagram-feed__item:hover { transform: scale(1.02); } }
-  @media (prefers-reduced-motion: reduce) { .instagram-feed__scrim, .instagram-feed__link, .instagram-carousel__controls button { transition: none; } .instagram-feed__item:hover { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .instagram-feed__scrim, .instagram-feed__link { transition: none; } .instagram-feed__item:hover { transform: none; } }
   @media (prefers-reduced-motion: reduce) { .instagram-feed__scrim { transition: none; } }
 </style>
