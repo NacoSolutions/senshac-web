@@ -366,13 +366,13 @@ const carouselSlides = (urls: string[]) =>
     background: rgb(0 0 0 / 58%);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 240ms ease;
+    transition: opacity 240ms var(--site-ease);
   }
 
   .instagram-feed__item:hover .instagram-feed__scrim,
   .instagram-feed__item:focus-within .instagram-feed__scrim,
   .instagram-feed__item[data-overlay-pinned="true"] .instagram-feed__scrim { opacity: 1; }
-  .instagram-feed__link { opacity: 0; transition: opacity 240ms ease; }
+  .instagram-feed__link { opacity: 0; transition: opacity 240ms var(--site-ease); }
   .instagram-feed__item:hover .instagram-feed__link,
   .instagram-feed__item:focus-within .instagram-feed__link,
   .instagram-feed__item[data-overlay-pinned="true"] .instagram-feed__link { opacity: 1; }
