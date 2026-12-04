@@ -4,6 +4,13 @@ body {
 	font-size: 1.125rem;
 }
 
+:root {
+	--section-pad-block: clamp(1.5rem, 2.5vw, 2.25rem);
+	--block-gap: clamp(1.25rem, 2vw, 1.75rem);
+	--card-gap: clamp(0.75rem, 1.5vw, 1.25rem);
+	--accordion-item-pad: 0.75rem;
+}
+
 a {
 	/* Keep utility classes such as UnoCSS `underline` from overriding the site baseline. */
 	text-decoration-line: none !important;

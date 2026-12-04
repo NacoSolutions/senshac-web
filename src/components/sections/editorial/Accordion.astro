@@ -35,12 +35,12 @@ const items = itemList ?? [];
     <div data-editorial-accordion class="border-t-0">
       {items.map((item, index) => (
         <details class="border-b border-[#111] group" open={item.open}>
-          <summary class="grid grid-cols-[3rem_1fr_1.5rem] items-start gap-4 py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+          <summary class="grid grid-cols-[3rem_1fr_1.5rem] items-start gap-[var(--card-gap)] py-[var(--accordion-item-pad)] cursor-pointer list-none [&::-webkit-details-marker]:hidden">
             <span data-tina-field={tinaField(tinaData.items[index], 'number')} class="text-[0.85rem]">{item.number?.replace(/\.?$/, ".")}</span>
             <span data-tina-field={tinaField(tinaData.items[index], 'title')} class="editorial-heading--compact">{item.title}</span>
             <span class="editorial-toggle mt-1" aria-hidden="true"></span>
           </summary>
-          <div class="max-w-[53rem] px-4 pb-10 pl-16" data-accordion-content>
+          <div class="max-w-[53rem] px-4 pb-[var(--block-gap)] pl-16" data-accordion-content>
             <div>
             {item.summary && <p data-tina-field={tinaField(tinaData.items[index], 'summary')} class="editorial-body">{item.summary}</p>}
               {item.details && item.details.length > 0 && (
