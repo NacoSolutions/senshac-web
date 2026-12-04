@@ -175,7 +175,7 @@ test("Home preserves current live block order and opening carousel", async ({
 	expect(Math.abs(highlightGeometry.rude - highlightGeometry.rail)).toBeLessThanOrEqual(3);
 	await expect(block(5).getByRole("heading", { name: "El espacio debe trabajar para ti, y no al revés. El diseño inteligente te ayuda a:" })).toBeVisible();
 	await expect(block(8).getByRole("heading", { name: "¿En qué punto estás ahora mismo?" })).toBeVisible();
-	await expect(block(8).getByText("Cada negocio es un mundo y tiene sus propios retos. Para poder ayudarte, necesito entender tu situación.", { exact: true })).toBeVisible();
+	await expect(block(8).getByText("Cada negocio es un mundo y tiene sus propios retos. Para poder ayudarte, necesitamos entender tu situación.", { exact: true })).toBeVisible();
 	const featuredHeading = block(9).getByRole("heading", {
 		name: "PROYECTOS DESTACADOS",
 		exact: true,
