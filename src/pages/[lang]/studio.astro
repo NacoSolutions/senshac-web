@@ -259,7 +259,7 @@ const isPairedStudioMedia = (block: any) => block === missionSketch || block ===
       }
 
       .studio-page [data-block-template="text"] .editorial-body,
-      .studio-page [data-block-template="list"] .editorial-shell > .border-t {
+      .studio-page [data-block-template="list"] .editorial-shell > :is(.border-t, .border-t-0) {
         grid-column: 6 / 13;
         max-width: none;
       }
