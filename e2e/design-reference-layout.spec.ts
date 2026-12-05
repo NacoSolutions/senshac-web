@@ -1,5 +1,25 @@
 import { expect, test } from "@playwright/test";
 
+test("methods pages do not overflow horizontally at desktop or mobile sizes", async ({ page }) => {
+	for (const viewport of [
+		{ width: 1440, height: 900 },
+		{ width: 390, height: 844 },
+	]) {
+		await page.setViewportSize(viewport);
+		for (const language of ["es", "ca", "en"]) {
+			await page.goto(`/${language}/methods`);
+			const dimensions = await page.evaluate(() => ({
+				clientWidth: document.documentElement.clientWidth,
+				scrollWidth: document.documentElement.scrollWidth,
+			}));
+			expect(
+				dimensions.scrollWidth,
+				`${language} methods page at ${viewport.width}px should fit its viewport`,
+			).toBeLessThanOrEqual(dimensions.clientWidth);
+		}
+	}
+});
+
 test("methods service details toggle by mouse, keyboard, and touch with one open card", async ({ page, browser }) => {
 	const card = (index: number) => page.locator('.services-page [data-block-template="list"]:nth-child(3) article').nth(index);
 	await page.setViewportSize({ width: 1440, height: 900 });

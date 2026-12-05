@@ -312,6 +312,17 @@ const currentLang = lang ?? "es";
       grid-template-columns: 1fr 1.5rem;
     }
 
+    .services-page [data-block-template="accordion"]:nth-child(8) details > summary > span:nth-child(2) {
+      grid-column: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .services-page [data-block-template="accordion"]:nth-child(8) details > summary > span:nth-child(3) {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
     .services-page [data-block-template="accordion"]:nth-child(8) details > summary > span:nth-child(1):empty {
       display: none;
     }
