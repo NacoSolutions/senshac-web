@@ -110,10 +110,11 @@ export function registerAlpineComponents(Alpine: AlpineType) {
 			const prefersReducedMotion = window.matchMedia(
 				"(prefers-reduced-motion: reduce)",
 			).matches;
-			const duration = prefersReducedMotion ? "0s" : "0.5s";
+			const duration = prefersReducedMotion ? "0s" : "0.65s";
 
-			nextSlide.style.transition = `transform ${duration} ease-out`;
-			currentSlide.style.transition = `transform ${duration} ease-out`;
+			const easing = getComputedStyle(document.documentElement).getPropertyValue("--site-ease").trim() || "cubic-bezier(0.45, 0, 0.55, 1)";
+			nextSlide.style.transition = `transform ${duration} ${easing}`;
+			currentSlide.style.transition = `transform ${duration} ${easing}`;
 
 			nextSlide.style.transform = "translateX(0)";
 			currentSlide.style.transform = `translateX(${direction === "right" ? "-100%" : "100%"})`;

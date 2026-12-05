@@ -606,7 +606,7 @@ const serializedClientConfig = JSON.stringify(clientConfig).replace(/</g, "\\u00
 						{ height: `${endHeight}px`, opacity: 1 },
 					],
 					{
-						duration: isComboSwitch ? 420 : 480,
+						duration: isComboSwitch ? 520 : 560,
 					easing: getComputedStyle(document.documentElement).getPropertyValue('--site-ease').trim() || 'cubic-bezier(0.45, 0, 0.55, 1)',
 					},
 				);
@@ -637,7 +637,7 @@ const serializedClientConfig = JSON.stringify(clientConfig).replace(/</g, "\\u00
 					{ height: '0px', opacity: 0 },
 				],
 				{
-					duration: 420,
+					duration: 520,
 						easing: getComputedStyle(document.documentElement).getPropertyValue('--site-ease').trim() || 'cubic-bezier(0.45, 0, 0.55, 1)',
 				},
 			);
