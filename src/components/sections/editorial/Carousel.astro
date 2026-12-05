@@ -101,7 +101,7 @@ function extractMediaId(value?: string | null) {
     content: "";
     opacity: 0;
     pointer-events: none;
-    transition: opacity 240ms var(--site-ease);
+    transition: opacity var(--duration-overlay, 380ms) var(--site-ease);
   }
 
   .carousel-caption {
@@ -117,7 +117,7 @@ function extractMediaId(value?: string | null) {
     color: #fff;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 240ms var(--site-ease);
+    transition: opacity var(--duration-overlay, 380ms) var(--site-ease);
   }
 
   .carousel-slide:hover .carousel-caption,

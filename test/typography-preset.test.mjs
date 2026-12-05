@@ -58,3 +58,21 @@ test("both layouts use the normalized site preset and shared font-role tokens", 
 	assert.match(global, /font-family:\s*var\(--site-font-body/);
 	assert.match(global, /font-family:\s*var\(--site-font-display/);
 });
+
+test("global editorial motion tokens and page transitions honor reduced motion", async () => {
+	const global = await readFile(new URL("../src/styles/global.css", import.meta.url), "utf8");
+	for (const token of [
+		"--duration-overlay: 380ms",
+		"--duration-expand: 480ms",
+		"--duration-page: 600ms",
+		"--duration-carousel: 650ms",
+		"--duration-reveal: 950ms",
+	]) assert.ok(global.includes(token), token);
+	assert.match(global, /body > div > header,[\s\S]*?view-transition-name:\s*site-header/);
+	assert.match(global, /main#main\s*\{\s*view-transition-name:\s*main-content/s);
+	assert.match(global, /::view-transition-old\(main-content\)\s*\{\s*animation:\s*senshac-page-out 280ms var\(--site-ease\) both/s);
+	assert.match(global, /::view-transition-new\(main-content\)\s*\{\s*animation:\s*senshac-page-in var\(--duration-page, 600ms\) var\(--site-ease\) 90ms both/s);
+	assert.match(global, /::view-transition-old\(\*\),[\s\S]*?::view-transition-new\(\*\)\s*\{\s*animation:\s*none !important/s);
+	assert.match(global, /data-astro-transition-fallback="old"\] main#main/);
+	assert.match(global, /data-astro-transition-fallback="new"\] main#main/);
+});
