@@ -40,7 +40,7 @@ const items = itemList ?? [];
             <span data-tina-field={tinaField(tinaData.items[index], 'title')} class="editorial-heading--compact">{item.title}</span>
             <span class="editorial-toggle mt-1" aria-hidden="true"></span>
           </summary>
-          <div class="max-w-[53rem] px-4 pb-[var(--block-gap)] pl-16" data-accordion-content>
+          <div class="max-w-[53rem] px-4 pb-[var(--block-gap)] pl-16" data-accordion-content hidden={!item.open}>
             <div>
             {item.summary && <p data-tina-field={tinaField(tinaData.items[index], 'summary')} class="editorial-body">{item.summary}</p>}
               {item.details && item.details.length > 0 && (
@@ -165,6 +165,8 @@ const items = itemList ?? [];
     content: "";
   }
   .editorial-toggle::after { transform: rotate(90deg); }
+  details[open] [data-accordion-content] { display: block; }
+  details:not([open]) > [data-accordion-content] { display: none; }
   details[open] .editorial-toggle { transform: rotate(45deg); }
   @media (prefers-reduced-motion: reduce) {
     .editorial-toggle { transition: none; }
