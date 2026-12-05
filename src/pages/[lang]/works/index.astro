@@ -719,6 +719,18 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
                         />
                       </div>
                     ))}
+                    <div class="works-index__overlay">
+                      <div class="works-index__overlay-bar">
+                        {block.small.description && (
+                          <p class="works-index__overlay-description">{block.small.description}</p>
+                        )}
+                        <div class="works-index__overlay-meta">
+                          <span class="works-index__overlay-category">{block.small.category}</span>
+                          <span aria-hidden="true">/</span>
+                          <h2 class="works-index__overlay-title">{block.small.title}</h2>
+                        </div>
+                      </div>
+                    </div>
                   </div>
 
                   {block.small.badge && (
@@ -730,41 +742,26 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
                     </div>
                   )}
 
-                  <div class="works-index__overlay">
-                    <div class="works-index__overlay-bar">
-                      {block.small.description && (
-                        <p class="works-index__overlay-description">{block.small.description}</p>
-                      )}
-                      <div class="works-index__overlay-meta">
-                        <span class="works-index__overlay-category">{block.small.category}</span>
-                        <span aria-hidden="true">/</span>
-                        <h2 class="works-index__overlay-title">{block.small.title}</h2>
-                      </div>
-                    </div>
+                  <div class="works-index__carousel-controls">
+                    <button
+                      type="button"
+                      class="works-index__carousel-btn"
+                      data-carousel-prev
+                      disabled
+                      aria-label={controls.prev}
+                    >
+                      <span class="i-lucide-arrow-left h-5 w-5" aria-hidden="true"></span>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="works-index__carousel-btn"
+                      data-carousel-next
+                      aria-label={controls.next}
+                    >
+                      <span class="i-lucide-arrow-right h-5 w-5" aria-hidden="true"></span>
+                    </button>
                   </div>
-
-                  <button
-                    type="button"
-                    class="works-index__carousel-btn works-index__carousel-btn--prev"
-                    data-carousel-prev
-                    disabled
-                    aria-label={controls.prev}
-                  >
-                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                      <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                  </button>
-
-                  <button
-                    type="button"
-                    class="works-index__carousel-btn works-index__carousel-btn--next"
-                    data-carousel-next
-                    aria-label={controls.next}
-                  >
-                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                      <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                  </button>
 
                 </div>
               ) : (
@@ -824,8 +821,10 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
   </main>
 </Base>
 
-<script is:inline>
+<script is:inline data-astro-rerun>
   (() => {
+    if (window.__worksOverlayTouchRegistered) return;
+    window.__worksOverlayTouchRegistered = true;
     const enableImageOverlayTouch = () => {
       document.querySelectorAll("[data-image-overlay]").forEach((item) => {
         if (item.dataset.overlayTouchReady === "true") return;
@@ -1036,8 +1035,16 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
 
 .works-index__carousel {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
+  background: transparent;
+}
+
+.works-index__carousel-slides {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+  background: #dedede;
 }
 
 .works-index__carousel-slide {
@@ -1054,10 +1061,20 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
   z-index: 1;
 }
 
+.works-index__carousel-controls {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  background: transparent;
+}
+
 .works-index__carousel-btn {
   position: relative;
   top: auto;
-  z-index: 3;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1076,22 +1093,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
 
 .works-index__carousel-btn:disabled { color: #9ca3af; cursor: not-allowed; }
 
-.works-index__carousel-btn svg {
-  width: 1rem;
-  height: 1rem;
-}
-
-.works-index__carousel-btn--prev {
-  grid-column: 1;
-  grid-row: 2;
-  justify-self: end;
-}
-
-.works-index__carousel-btn--next {
-  grid-column: 2;
-  grid-row: 2;
-  justify-self: start;
-}
+.works-index__carousel-btn:not(:disabled):hover { color: #6b7280; }
 
 .works-index__carousel-btn:hover:not(:disabled) {
   opacity: 0.6;
@@ -1143,39 +1145,40 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
 .works-index__overlay {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   align-items: flex-start;
-  padding: clamp(1rem, 2.5vw, 2rem);
+  padding: clamp(1rem, 3vw, 2rem);
   background: transparent;
   color: #fff;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 240ms ease;
+  transition: opacity 240ms var(--site-ease);
 }
 
-.works-index__surface::before {
+.works-index__carousel-slides::before {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   inset: 0;
   background: rgba(0, 0, 0, 0.58);
   content: "";
   opacity: 0;
   pointer-events: none;
-  transition: opacity 240ms ease;
+  transition: opacity 240ms var(--site-ease);
 }
 
-.works-index__surface:hover::before,
-.works-index__surface:focus-visible::before,
-.works-index__surface:focus-within::before,
-.works-index__surface[data-overlay-pinned="true"]::before {
+.works-index__carousel-slides:hover::before,
+.works-index__carousel:hover .works-index__carousel-slides::before,
+.works-index__carousel:focus-visible .works-index__carousel-slides::before,
+.works-index__carousel:focus-within .works-index__carousel-slides::before,
+.works-index__surface[data-overlay-pinned="true"] .works-index__carousel-slides::before {
   opacity: 1;
 }
 
 .works-index__overlay-bar {
   display: grid;
   width: 100%;
-  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 0.4rem 1.25rem;
   padding-bottom: 0.75rem;
@@ -1192,7 +1195,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
   margin: 0;
   max-width: 44ch;
   font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
-  font-size: clamp(0.78rem, 0.92vw, 0.88rem);
+  font-size: 0.8125rem;
   font-weight: 400;
   line-height: 1.35;
   color: rgba(255, 255, 255, 0.94);
@@ -1200,19 +1203,19 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
 }
 
 .works-index__overlay-meta {
-  grid-column: 2;
+  grid-column: 1;
   min-width: 0;
   display: inline-flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 0.38em;
   font-family: var(--site-font-display, "Jozsika", serif);
-  font-size: clamp(0.95rem, 1.25vw, 1.2rem);
+  font-size: clamp(1rem, 1.35vw, 1.25rem);
   font-weight: 500;
   letter-spacing: 0.08em;
   line-height: 1.2;
-  text-align: right;
+  text-align: left;
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
@@ -1228,9 +1231,36 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
   overflow-wrap: anywhere;
 }
 
-.works-index__surface:hover .works-index__overlay,
-.works-index__surface:focus-visible .works-index__overlay,
-.works-index__surface:focus-within .works-index__overlay {
+.works-index__carousel-slides:hover .works-index__overlay,
+.works-index__carousel:hover .works-index__overlay,
+.works-index__carousel:focus-visible .works-index__overlay,
+.works-index__carousel:focus-within .works-index__overlay,
+.works-index__surface[data-overlay-pinned="true"] .works-index__overlay {
+  opacity: 1;
+}
+
+.works-index__surface:not(.works-index__carousel)::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.58);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms var(--site-ease);
+}
+
+.works-index__surface:not(.works-index__carousel):hover::before,
+.works-index__surface:not(.works-index__carousel):focus-visible::before,
+.works-index__surface:not(.works-index__carousel):focus-within::before,
+.works-index__surface:not(.works-index__carousel)[data-overlay-pinned="true"]::before {
+  opacity: 1;
+}
+
+.works-index__surface:not(.works-index__carousel):hover .works-index__overlay,
+.works-index__surface:not(.works-index__carousel):focus-visible .works-index__overlay,
+.works-index__surface:not(.works-index__carousel):focus-within .works-index__overlay,
+.works-index__surface:not(.works-index__carousel)[data-overlay-pinned="true"] .works-index__overlay {
   opacity: 1;
 }
 
@@ -1241,7 +1271,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
 }
 
 .works-index__overlay {
-  padding: clamp(1rem, 2.5vw, 2rem);
+  padding: clamp(1rem, 3vw, 2rem);
 }
 
 .works-index__overlay-bar {
@@ -1281,8 +1311,6 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
 
   .works-index__overlay-meta {
     grid-column: 1;
-    justify-content: flex-start;
-    text-align: left;
   }
 
   .works-index__overlay-description {

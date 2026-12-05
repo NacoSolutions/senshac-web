@@ -184,7 +184,36 @@ test("works index mini galleries keep paired controls below media with Showcase 
 	expect(controlsBelowMedia).toBe(true);
 	await expect(previous).toHaveCSS("width", "44px");
 	await expect(next).toHaveCSS("width", "44px");
+	await expect(previous.locator("span")).toHaveClass(/i-lucide-arrow-left/);
+	await expect(next.locator("span")).toHaveClass(/i-lucide-arrow-right/);
+	await expect(previous).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 	await expect(previous).toHaveCSS("color", "rgb(156, 163, 175)");
+	const frame = gallery.locator(".works-index__carousel-slides");
+	await frame.hover();
+	await expect.poll(() => frame.evaluate((element) => getComputedStyle(element, "::before").opacity)).toBe("1");
+	const scrimStack = await gallery.evaluate((root) => {
+		const frame = root.querySelector<HTMLElement>(".works-index__carousel-slides")!;
+		const active = frame.querySelector<HTMLElement>('[data-active="true"]')!;
+		const control = root.querySelector<HTMLElement>("[data-carousel-next]")!;
+		return {
+			frameBackground: getComputedStyle(frame).backgroundColor,
+			scrim: getComputedStyle(frame, "::before").backgroundColor,
+			scrimOpacity: getComputedStyle(frame, "::before").opacity,
+			activeZ: Number(getComputedStyle(active).zIndex),
+			scrimZ: Number(getComputedStyle(frame, "::before").zIndex),
+			controlBackground: getComputedStyle(control).backgroundColor,
+			controlOpacity: getComputedStyle(control).opacity,
+		};
+	});
+	expect(scrimStack).toEqual({
+		frameBackground: "rgb(222, 222, 222)",
+		scrim: "rgba(0, 0, 0, 0.58)",
+		scrimOpacity: "1",
+		activeZ: 1,
+		scrimZ: 2,
+		controlBackground: "rgba(0, 0, 0, 0)",
+		controlOpacity: "1",
+	});
 	await next.click();
 	await expect(previous).toBeEnabled();
 	await expect(gallery.locator('[data-carousel-slide="1"]')).toHaveAttribute("aria-hidden", "false");

@@ -49,7 +49,7 @@ test("project gallery blocks use the shared accessible carousel and preserve edi
 });
 
 test("works index overlays are hidden by default with a full-width scrim and inset header rule", () => {
-	const scrim = works.match(/\.works-index__surface::before\s*\{([^}]+)\}/s)?.[1];
+	const scrim = works.match(/\.works-index__carousel-slides::before\s*\{([^}]+)\}/s)?.[1];
 	const overlay = works.match(/\.works-index__overlay\s*\{([^}]+)\}/s)?.[1];
 	const bar = works.match(/\.works-index__overlay-bar\s*\{([^}]+)\}/s)?.[1];
 	assert.ok(scrim?.includes("inset: 0"));
@@ -57,12 +57,19 @@ test("works index overlays are hidden by default with a full-width scrim and ins
 	assert.ok(overlay?.includes("inset: 0"));
 	assert.ok(overlay?.includes("opacity: 0"));
 	assert.ok(bar?.includes("border-bottom: 1px solid rgba(255, 255, 255, 0.85)"));
-	assert.match(works, /\.works-index__surface:focus-visible \.works-index__overlay/);
-	assert.match(works, /\.works-index__surface\[data-overlay-pinned="true"\]::before/);
+	assert.match(works, /\.works-index__carousel:focus-visible \.works-index__overlay/);
+	assert.match(works, /\.works-index__carousel-slides::before/);
+	assert.match(works, /\.works-index__surface:not\(\.works-index__carousel\)\[data-overlay-pinned="true"\]::before/);
+	assert.match(works, /\.works-index__surface\[data-overlay-pinned="true"\] \.works-index__overlay/);
 	const mobile = works.match(/@media \(max-width: 47\.99rem\)\s*\{([\s\S]*?)\n\}/)?.[1];
 	assert.ok(mobile?.includes("grid-template-columns: minmax(0, 1fr)"));
 	assert.ok(mobile?.includes("max-width: none"));
 	assert.match(works, /\.works-index__overlay-description\s*\{[^}]*overflow-wrap: anywhere/s);
+	assert.match(works, /class="i-lucide-arrow-left h-5 w-5"/);
+	assert.match(works, /class="i-lucide-arrow-right h-5 w-5"/);
+	assert.match(works, /\.works-index__overlay\s*\{[^}]*padding: clamp\(1rem, 3vw, 2rem\)/s);
+	assert.match(works, /font-size: 0\.8125rem/);
+	assert.match(works, /font-size: clamp\(1rem, 1\.35vw, 1\.25rem\)/);
 });
 
 test("home showcase carousel controls use paired arrows below media with shared state cues", () => {
