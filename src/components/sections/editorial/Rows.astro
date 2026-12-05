@@ -127,12 +127,14 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
             ) : (
               <h2 data-tina-field={tinaField(tinaData.items[index], 'title')} class="m-0 text-[clamp(1.15rem,2.3vw,2rem)] font-medium leading-[1.05] uppercase">{item.href ? <a href={item.href} class="no-underline transition-opacity">{item.title} <span aria-hidden="true" class={inquiryStyle && index < 3 ? "editorial-inquiry-arrow" : undefined}>↗</span></a> : item.title}</h2>
             )}
-            <div>
-              <div data-tina-field={tinaField(tinaData.items[index], 'text')} class="[&>p]:m-0 [&>p]:text-base [&>p]:leading-[1.45]"><RichText content={item.text} /></div>
-              {item.ctaText && item.href && (
-                <a data-tina-field={tinaField(tinaData.items[index], 'ctaText')} href={item.href} class="editorial-link mt-6 inline-flex">{stripTrailingArrow(item.ctaText)}</a>
-              )}
-            </div>
+            {(item.text || (item.ctaText && item.href)) && (
+              <div>
+                {item.text && <div data-tina-field={tinaField(tinaData.items[index], 'text')} class="[&>p]:m-0 [&>p]:text-base [&>p]:leading-[1.45]"><RichText content={item.text} /></div>}
+                {item.ctaText && item.href && (
+                  <a data-tina-field={tinaField(tinaData.items[index], 'ctaText')} href={item.href} class="editorial-link mt-6 inline-flex">{stripTrailingArrow(item.ctaText)}</a>
+                )}
+              </div>
+            )}
           </article>
         ))}
       </div>
@@ -156,12 +158,12 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
     line-height: 1.35;
   }
 
-  .editorial-inquiry-flows .border-t {
+  .editorial-inquiry-flows :is(.border-t, .border-t-0) {
     border-top: 0;
   }
 
-  .editorial-inquiry-flows .border-t > article {
-    grid-template-columns: minmax(0, 1fr);
+  .editorial-inquiry-flows :is(.border-t, .border-t-0) > article {
+    grid-template-columns: minmax(0, 1fr) !important;
     gap: 0;
     padding-top: 1.25rem;
     padding-bottom: 0;
@@ -171,7 +173,7 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
     margin-block: 0;
   }
 
-  .editorial-inquiry-flows .border-t > article:first-child {
+  .editorial-inquiry-flows :is(.border-t, .border-t-0) > article:first-child {
     padding-top: 0;
   }
 
@@ -216,7 +218,7 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
 
   .editorial-inquiry-flows article:last-child h2,
   .editorial-inquiry-flows article:last-child h3 {
-    font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+    font-size: clamp(1rem, 1.25vw, 1.1875rem);
     font-weight: 400;
     line-height: 1.2;
     text-transform: none;

@@ -274,10 +274,11 @@ const serializedClientConfig = JSON.stringify(clientConfig).replace(/</g, "\\u00
 	</div>
 )}
 
-<script is:inline>
+<script is:inline data-astro-rerun>
 	(() => {
 		const container = document.getElementById('contact-form-container');
-		if (!container) return;
+		if (!container || container.dataset.contactFormInitialized === 'true') return;
+		container.dataset.contactFormInitialized = 'true';
 
 		let turnstilePromise = null;
 		const loadTurnstileScript = () => {
