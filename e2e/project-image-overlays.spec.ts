@@ -193,9 +193,11 @@ test("works index mini galleries keep paired controls below media with Showcase 
 	await expect.poll(() => frame.evaluate((element) => getComputedStyle(element, "::before").opacity)).toBe("1");
 	const scrimStack = await gallery.evaluate((root) => {
 		const frame = root.querySelector<HTMLElement>(".works-index__carousel-slides")!;
+		const card = root.closest<HTMLElement>(".works-index__card")!;
 		const active = frame.querySelector<HTMLElement>('[data-active="true"]')!;
 		const control = root.querySelector<HTMLElement>("[data-carousel-next]")!;
 		return {
+			cardBackground: getComputedStyle(card).backgroundColor,
 			frameBackground: getComputedStyle(frame).backgroundColor,
 			scrim: getComputedStyle(frame, "::before").backgroundColor,
 			scrimOpacity: getComputedStyle(frame, "::before").opacity,
@@ -206,6 +208,7 @@ test("works index mini galleries keep paired controls below media with Showcase 
 		};
 	});
 	expect(scrimStack).toEqual({
+		cardBackground: "rgba(0, 0, 0, 0)",
 		frameBackground: "rgb(222, 222, 222)",
 		scrim: "rgba(0, 0, 0, 0.58)",
 		scrimOpacity: "1",
