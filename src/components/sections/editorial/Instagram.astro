@@ -234,22 +234,26 @@ const carouselSlides = (urls: string[]) =>
   </section>
 
   <script>
-    document.addEventListener("click", (event) => {
-      if (!window.matchMedia("(hover: none)").matches || !(event.target instanceof Element)) return;
-      const item = event.target.closest<HTMLElement>(".instagram-feed__item");
-      if (!item || event.target.closest("button")) return;
-      if (item.dataset.overlayPinned === "true") {
-        item.dataset.overlayPinned = "false";
-        item.setAttribute("aria-expanded", "false");
-      } else {
-        item.dataset.overlayPinned = "true";
-        item.setAttribute("aria-expanded", "true");
-        if (event.target.closest("a")) event.preventDefault();
-      }
-    });
+    if (!(window as any).__senshacInstagramTouchBound) {
+      (window as any).__senshacInstagramTouchBound = true;
+      document.addEventListener("click", (event) => {
+        if (!window.matchMedia("(hover: none)").matches || !(event.target instanceof Element)) return;
+        const item = event.target.closest<HTMLElement>(".instagram-feed__item");
+        if (!item || event.target.closest("button")) return;
+        if (item.dataset.overlayPinned === "true") {
+          item.dataset.overlayPinned = "false";
+          item.setAttribute("aria-expanded", "false");
+        } else {
+          item.dataset.overlayPinned = "true";
+          item.setAttribute("aria-expanded", "true");
+          if (event.target.closest("a")) event.preventDefault();
+        }
+      });
+    }
 
-    document.addEventListener("DOMContentLoaded", () => {
-      const videos = document.querySelectorAll("video.hls-video") as NodeListOf<HTMLVideoElement>;
+    const initializeInstagram = () => {
+      const videos = [...document.querySelectorAll("video.hls-video") as NodeListOf<HTMLVideoElement>]
+        .filter((video) => video.dataset.instagramInitialized !== "true");
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       let hlsLoader: Promise<typeof import('hls.js')> | null = null;
 
@@ -299,6 +303,7 @@ const carouselSlides = (urls: string[]) =>
       }, { threshold: 0.1 });
 
       videos.forEach((video) => {
+        video.dataset.instagramInitialized = "true";
         if (prefersReducedMotion) {
           video.removeAttribute('autoplay');
           video.pause();
@@ -307,6 +312,8 @@ const carouselSlides = (urls: string[]) =>
       });
 
       document.querySelectorAll<HTMLButtonElement>(".novedades-video-toggle").forEach(btn => {
+        if (btn.dataset.videoToggleBound === "true") return;
+        btn.dataset.videoToggleBound = "true";
         btn.addEventListener('click', (e) => {
           e.preventDefault();
           const container = btn.closest('.group');
@@ -327,7 +334,10 @@ const carouselSlides = (urls: string[]) =>
           }
         });
       });
-    });
+    };
+
+    initializeInstagram();
+    document.addEventListener("astro:page-load", initializeInstagram);
   </script>
 )}
 

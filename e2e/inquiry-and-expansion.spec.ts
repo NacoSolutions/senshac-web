@@ -312,3 +312,54 @@ test("homepage accordion toggles with keyboard activation", async ({
 	await expect(content).toBeHidden();
 	await expect(content).toHaveJSProperty("offsetHeight", 0);
 });
+
+test("client navigation rebinds FAQ and service card interactions", async ({ page }) => {
+	await page.goto("/es/");
+	await page.locator('header a[href="/es/methods"]').click();
+	await expect(page).toHaveURL(/\/es\/methods$/);
+
+	const faq = page.locator('.services-page [data-block-template="accordion"] details').first();
+	const summary = faq.locator("summary");
+	const faqContent = faq.locator("[data-accordion-content]");
+	await summary.click();
+	await expect(faqContent).toHaveJSProperty("hidden", false);
+	await expect.poll(() => faqContent.evaluate((element) => element.getBoundingClientRect().height)).toBeGreaterThan(0);
+	await summary.click();
+	await expect(faqContent).toHaveJSProperty("hidden", true);
+
+	const serviceToggle = page.locator('[data-service-toggle]').first();
+	const serviceCard = serviceToggle.locator("xpath=ancestor::article");
+	const serviceDetails = serviceCard.locator("[data-service-details]");
+	await serviceToggle.click();
+	await expect(serviceToggle).toHaveAttribute("aria-expanded", "true");
+	await expect.poll(() => serviceDetails.evaluate((element) => element.getBoundingClientRect().height)).toBeGreaterThan(0);
+	await serviceToggle.click();
+	await expect(serviceToggle).toHaveAttribute("aria-expanded", "false");
+	await expect.poll(() => serviceDetails.evaluate((element) => element.getBoundingClientRect().height)).toBe(0);
+});
+
+test("Spanish desktop editorial rails retain their layout and typography", async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+
+	await page.goto("/es/methods");
+	const steps = page.locator('.services-page [data-block-template="accordion"]:nth-child(5) [data-editorial-accordion]');
+	await expect.poll(() => steps.evaluate((element) => element.getBoundingClientRect().width)).toBeGreaterThan(500);
+	await expect.poll(() => page.locator('.services-page [data-block-template="accordion"] summary > span:first-child').evaluateAll((spans) => spans.filter((span) => span.textContent?.trim() === ".").length)).toBe(0);
+
+	await page.goto("/es/studio");
+	const awards = page.locator('.studio-page [data-block-template="list"] .editorial-shell > :is(.border-t, .border-t-0)');
+	await expect.poll(() => awards.evaluate((element) => element.getBoundingClientRect().width)).toBeGreaterThan(500);
+
+	await page.goto("/es/");
+	const situationList = page.locator('.home-page [data-block-template="list"]:nth-child(9) .editorial-shell > :is(.border-t, .border-t-0)');
+	await expect.poll(() => situationList.evaluate((element) => element.getBoundingClientRect().left)).toBeGreaterThan(550);
+	await expect.poll(() => situationList.evaluate((element) => element.getBoundingClientRect().width)).toBeGreaterThan(600);
+	const situationItems = situationList.locator("article");
+	await expect.poll(() => situationItems.first().evaluate((element) => element.getBoundingClientRect().width)).toBeGreaterThan(500);
+	const [firstFontSize, fourthFontSize] = await Promise.all([
+		situationItems.nth(0).locator("h2, h3").evaluate((element) => parseFloat(getComputedStyle(element).fontSize)),
+		situationItems.nth(3).locator("h2, h3").evaluate((element) => parseFloat(getComputedStyle(element).fontSize)),
+	]);
+	expect(fourthFontSize).toBeLessThan(firstFontSize);
+	await expect.poll(() => page.locator('.home-page > [data-block-template="accordion"] .editorial-lede h2').evaluate((element) => getComputedStyle(element).fontFamily)).toMatch(/^Sinteca/);
+});

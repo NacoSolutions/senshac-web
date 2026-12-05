@@ -64,7 +64,7 @@ const pageChrome = {
       }
     }
   </style>
-  <script is:inline>
+  <script is:inline data-astro-rerun>
     (() => {
       const updateFooter = () => {
         const footer = document.querySelector("footer");
@@ -75,9 +75,13 @@ const pageChrome = {
         footer.dataset.atBottom = isAtBottom ? "true" : "false";
       };
 
+      if (!window.__senshacContactFooterBound) {
+        window.__senshacContactFooterBound = true;
+        window.addEventListener("scroll", updateFooter, { passive: true });
+        window.addEventListener("resize", updateFooter, { passive: true });
+        document.addEventListener("astro:page-load", updateFooter);
+      }
       updateFooter();
-      window.addEventListener("scroll", updateFooter, { passive: true });
-      window.addEventListener("resize", updateFooter, { passive: true });
     })();
   </script>
 </Base>

@@ -605,7 +605,7 @@ const copy = content[lang];
 		</section>
 	</main>
 
-	<script is:inline>
+	<script is:inline data-astro-rerun>
 		(() => {
 			const form = document.getElementById("consultation-form");
 			const successBanner = document.getElementById("consultation-success");
@@ -629,7 +629,8 @@ const copy = content[lang];
 				}
 			}
 
-			if (fileInput && fileList) {
+			if (fileInput && fileList && fileInput.dataset.fileListBound !== "true") {
+				fileInput.dataset.fileListBound = "true";
 				fileInput.addEventListener("change", () => {
 					const names = Array.from(fileInput.files || []).map((file) => file.name);
 					fileList.textContent = names.join(" · ");
@@ -637,7 +638,8 @@ const copy = content[lang];
 				});
 			}
 
-			if (!form) return;
+			if (!form || form.dataset.consultationHandlersBound === "true") return;
+			form.dataset.consultationHandlersBound = "true";
 			let turnstilePromise = null;
 			const loadTurnstileScript = () => {
 				if (window.turnstile) return Promise.resolve(window.turnstile);

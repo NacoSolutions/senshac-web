@@ -36,7 +36,7 @@ const items = itemList ?? [];
       {items.map((item, index) => (
         <details class="border-b border-[#111] group" open={item.open}>
           <summary class="grid grid-cols-[3rem_1fr_1.5rem] items-start gap-[var(--card-gap)] py-[var(--accordion-item-pad)] cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-            <span data-tina-field={tinaField(tinaData.items[index], 'number')} class="text-[0.85rem]">{item.number?.replace(/\.?$/, ".")}</span>
+            <span data-tina-field={tinaField(tinaData.items[index], 'number')} class="text-[0.85rem]">{item.number?.trim() ? item.number.trim().replace(/\.?$/, ".") : ""}</span>
             <span data-tina-field={tinaField(tinaData.items[index], 'title')} class="editorial-heading--compact">{item.title}</span>
             <span class="editorial-toggle mt-1" aria-hidden="true"></span>
           </summary>
@@ -61,7 +61,7 @@ const items = itemList ?? [];
   </div>
 </section>
 
-<script is:inline>
+<script is:inline data-astro-rerun>
   (() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const accordions = document.querySelectorAll('[data-editorial-accordion] details');

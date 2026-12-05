@@ -401,7 +401,7 @@ const currentLang = lang ?? "es";
         margin-bottom: 0;
       }
 
-      .services-page__blocks > [data-block-template="accordion"]:nth-child(5) .editorial-shell > .border-t {
+      .services-page__blocks > [data-block-template="accordion"]:nth-child(5) .editorial-shell > :is(.border-t, .border-t-0) {
         grid-column: 6 / 13;
       }
 
@@ -454,12 +454,14 @@ const currentLang = lang ?? "es";
     }
   </style>
   <script>
-    const currentLang = document.querySelector<HTMLElement>(".services-page")?.dataset.lang ?? "es";
-    const cards = document.querySelectorAll<HTMLElement>(
-      '.services-page [data-block-template="list"]:nth-child(3) article',
-    );
+    const initializeServiceCards = () => {
+      const currentLang = document.querySelector<HTMLElement>(".services-page")?.dataset.lang ?? "es";
+      const cards = document.querySelectorAll<HTMLElement>(
+        '.services-page [data-block-template="list"]:nth-child(3) article',
+      );
 
-    cards.forEach((card, index) => {
+      cards.forEach((card, index) => {
+      if (card.dataset.serviceToggleReady === "true") return;
       const heading = card.querySelector("h2, h3");
       const content = card.querySelector("div");
       if (!heading || !content) return;
@@ -514,6 +516,11 @@ const currentLang = lang ?? "es";
 
       content.append(toggle, detailRegion);
       toggle.dataset.showLabel = localized.show;
-    });
+      card.dataset.serviceToggleReady = "true";
+      });
+    };
+
+    initializeServiceCards();
+    document.addEventListener("astro:page-load", initializeServiceCards);
   </script>
 </Base>
