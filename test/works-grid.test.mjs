@@ -28,7 +28,10 @@ test("works page models full and split blocks with mini-carousel, video slot, he
 	assert.match(works, /grid-template-rows: minmax\(0, 1fr\) auto/);
 	assert.match(works, /width: 2\.75rem/);
 	assert.doesNotMatch(works, /data-carousel-dot|carousel-dots/);
-	assert.match(works, /<script is:inline>/);
+	assert.match(works, /<script is:inline data-astro-rerun>/);
+	assert.match(works, /window\.__worksOverlayTouchRegistered/);
+	assert.match(works, /class="i-lucide-arrow-left h-5 w-5"/);
+	assert.match(works, /class="i-lucide-arrow-right h-5 w-5"/);
 	for (const label of [
 		"Imagen anterior",
 		"Imatge anterior",
