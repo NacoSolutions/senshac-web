@@ -5,6 +5,11 @@ body {
 }
 
 :root {
+	--duration-overlay: 380ms;
+	--duration-expand: 480ms;
+	--duration-page: 600ms;
+	--duration-carousel: 650ms;
+	--duration-reveal: 950ms;
 	--section-pad-block: clamp(1.5rem, 2.5vw, 2.25rem);
 	--block-gap: clamp(1.25rem, 2vw, 1.75rem);
 	--card-gap: clamp(0.75rem, 1.5vw, 1.25rem);
@@ -132,31 +137,63 @@ html.has-reveal main section,
 html.has-reveal .works-index__card,
 html.has-reveal .contact-block__card {
 	opacity: 0;
-	transform: translateY(24px);
-	transition: opacity 0.75s var(--site-ease),
-		transform 0.75s var(--site-ease);
+	transform: translateY(28px);
+	transition: opacity var(--duration-reveal, 950ms) var(--site-ease),
+		transform var(--duration-reveal, 950ms) var(--site-ease);
+}
+
+body > div > header,
+header[data-header-style] {
+	view-transition-name: site-header;
+}
+
+main#main {
+	view-transition-name: main-content;
 }
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-	animation-duration: 360ms;
+	transform: none;
+	animation-duration: 320ms;
 	animation-timing-function: var(--site-ease);
 }
 
-::view-transition-old(root) {
-	animation-name: senshac-page-out;
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+	transform: none;
+	animation-duration: 320ms;
+	animation-timing-function: var(--site-ease);
 }
 
-::view-transition-new(root) {
-	animation-name: senshac-page-in;
+::view-transition-old(main-content) {
+	animation: senshac-page-out 280ms var(--site-ease) both;
+}
+
+::view-transition-new(main-content) {
+	animation: senshac-page-in var(--duration-page, 600ms) var(--site-ease) 90ms both;
 }
 
 @keyframes senshac-page-out {
-	to { opacity: 0; transform: translateY(-0.5rem); }
+	to { opacity: 0; transform: translateY(-14px); }
 }
 
 @keyframes senshac-page-in {
-	from { opacity: 0; transform: translateY(0.5rem); }
+	from { opacity: 0; transform: translateY(18px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+
+/* Astro's router fallback keeps the header in the document and animates main only. */
+html[data-astro-transition-fallback="old"] main#main {
+	animation: senshac-page-out 280ms var(--site-ease) both;
+}
+
+html[data-astro-transition-fallback="new"] main#main {
+	animation: senshac-page-in var(--duration-page, 600ms) var(--site-ease) both;
+}
+
+html[data-astro-transition-fallback] body > div > header,
+html[data-astro-transition-fallback] header[data-header-style] {
+	transform: none;
 }
 
 html.has-reveal main section.is-revealed,
@@ -183,7 +220,7 @@ html.has-reveal .contact-block__card.is-revealed {
 #consultation-success:not([hidden]),
 #consultation-error:not([hidden]),
 #consultation-file-list:not([hidden]) {
-	animation: senshacFadeSlideIn 360ms ease-out;
+	animation: senshacFadeSlideIn 480ms var(--site-ease);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -206,5 +243,14 @@ html.has-reveal .contact-block__card.is-revealed {
 	::view-transition-old(root),
 	::view-transition-new(root) {
 		animation: none;
+	}
+
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
+	}
+
+	html[data-astro-transition-fallback] main#main {
+		animation: none !important;
 	}
 }

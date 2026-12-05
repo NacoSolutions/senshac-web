@@ -134,7 +134,7 @@ const carouselSlides = (urls: string[]) =>
     >
       {displayPosts.map((post) => (
         <div
-          class={`instagram-feed__item aspect-[4/5] bg-transparent flex items-center justify-center group relative overflow-hidden transition-transform hover:scale-[1.02] ${
+          class={`instagram-feed__item aspect-[4/5] bg-transparent flex items-center justify-center group relative overflow-hidden hover:scale-[1.02] ${
             isCarousel ? 'flex-none snap-start w-[85%]' : 'w-full'
           }`}
           tabindex="0"
@@ -376,13 +376,15 @@ const carouselSlides = (urls: string[]) =>
     background: rgb(0 0 0 / 58%);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 240ms var(--site-ease);
+    transition: opacity var(--duration-overlay, 380ms) var(--site-ease);
   }
+
+  .instagram-feed__item { transition: transform 0.75s var(--site-ease); }
 
   .instagram-feed__item:hover .instagram-feed__scrim,
   .instagram-feed__item:focus-within .instagram-feed__scrim,
   .instagram-feed__item[data-overlay-pinned="true"] .instagram-feed__scrim { opacity: 1; }
-  .instagram-feed__link { opacity: 0; transition: opacity 240ms var(--site-ease); }
+  .instagram-feed__link { opacity: 0; transition: opacity var(--duration-overlay, 380ms) var(--site-ease); }
   .instagram-feed__item:hover .instagram-feed__link,
   .instagram-feed__item:focus-within .instagram-feed__link,
   .instagram-feed__item[data-overlay-pinned="true"] .instagram-feed__link { opacity: 1; }

@@ -1055,7 +1055,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
   opacity: 0;
   transform: scale(1.015);
   pointer-events: none;
-  transition: opacity 420ms var(--site-ease), transform 420ms var(--site-ease);
+  transition: opacity var(--duration-carousel, 650ms) var(--site-ease), transform var(--duration-carousel, 650ms) var(--site-ease);
 }
 
 .works-index__carousel-slide[data-active="true"] {
@@ -1092,7 +1092,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
   cursor: pointer;
   opacity: 1;
   transform: none;
-  transition: opacity 200ms ease;
+  transition: opacity 320ms var(--site-ease);
 }
 
 .works-index__carousel-btn:disabled { color: #9ca3af; cursor: not-allowed; }
@@ -1124,7 +1124,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
   text-align: center;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.28);
   pointer-events: none;
-  transition: opacity 240ms ease;
+  transition: opacity var(--duration-overlay, 380ms) var(--site-ease);
 }
 
 .works-index__badge-primary {
@@ -1157,7 +1157,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
   color: #fff;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 240ms var(--site-ease);
+  transition: opacity var(--duration-overlay, 380ms) var(--site-ease);
 }
 
 .works-index__carousel-slides::before {
@@ -1168,7 +1168,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
   content: "";
   opacity: 0;
   pointer-events: none;
-  transition: opacity 240ms var(--site-ease);
+  transition: opacity var(--duration-overlay, 380ms) var(--site-ease);
 }
 
 .works-index__carousel-slides:hover::before,
@@ -1251,7 +1251,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
   content: "";
   opacity: 0;
   pointer-events: none;
-  transition: opacity 240ms var(--site-ease);
+  transition: opacity var(--duration-overlay, 380ms) var(--site-ease);
 }
 
 .works-index__surface:not(.works-index__carousel):hover::before,
@@ -1286,7 +1286,7 @@ const breadcrumbs = [{ name: "Works", url: `/${lang}/works` }];
 @media (hover: hover) {
   .works-index__card img,
   .works-index__card video {
-    transition: transform 0.6s var(--site-ease);
+    transition: transform 0.85s var(--site-ease);
   }
 
   .works-index__card:hover img,

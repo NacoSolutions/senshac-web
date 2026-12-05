@@ -108,7 +108,7 @@ const items = itemList ?? [];
               { height: `${endHeight}px`, opacity: 1 },
             ],
             {
-              duration: 320,
+              duration: 480,
               easing: getComputedStyle(document.documentElement).getPropertyValue('--site-ease').trim() || 'cubic-bezier(0.45, 0, 0.55, 1)',
             },
           );
@@ -133,7 +133,7 @@ const items = itemList ?? [];
               { height: '0px', opacity: 0 },
             ],
             {
-              duration: 260,
+              duration: 420,
               easing: getComputedStyle(document.documentElement).getPropertyValue('--site-ease').trim() || 'cubic-bezier(0.45, 0, 0.55, 1)',
             },
           );
@@ -164,7 +164,7 @@ const items = itemList ?? [];
     width: 1rem;
     height: 1rem;
     flex: none;
-    transition: transform 250ms var(--site-ease);
+    transition: transform var(--duration-expand, 480ms) var(--site-ease);
   }
   .editorial-toggle::before,
   .editorial-toggle::after {

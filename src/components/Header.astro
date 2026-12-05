@@ -98,7 +98,7 @@ const getLocalizedPath = (targetLang: string) => {
   x-init="scrolled = window.scrollY > 50; window.addEventListener('scroll', () => { scrolled = window.scrollY > 50 }, { passive: true })"
 >
   <header
-    class:list={[mode === "fixed" ? "fixed" : "relative", "top-0 left-0 right-0 z-50 transition-all duration-300", initialAppearance]}
+    class:list={[mode === "fixed" ? "fixed" : "relative", "top-0 left-0 right-0 z-50 transition-all duration-[320ms] ease-[var(--site-ease)]", initialAppearance]}
     data-header-style={headerStyle}
     data-chrome-mode={mode}
     data-chrome-at-final={finalAppearance}
@@ -248,13 +248,13 @@ const getLocalizedPath = (targetLang: string) => {
     letter-spacing: 0.08em;
     text-transform: uppercase;
     cursor: pointer;
-    transition: opacity 0.2s, color 0.2s;
+    transition: opacity 320ms var(--site-ease), color 320ms var(--site-ease);
   }
 
   .lang-trigger svg {
     width: 0.75rem;
     height: 0.75rem;
-    transition: transform 0.2s;
+    transition: transform 320ms var(--site-ease);
   }
 
   .lang-trigger[aria-expanded="true"] svg {
@@ -294,7 +294,7 @@ const getLocalizedPath = (targetLang: string) => {
     letter-spacing: 0.08em;
     text-transform: uppercase;
     text-decoration: none;
-    transition: background-color 0.15s, color 0.15s;
+    transition: background-color 280ms var(--site-ease), color 280ms var(--site-ease);
   }
 
   .lang-menu--dark .lang-menu__item {
