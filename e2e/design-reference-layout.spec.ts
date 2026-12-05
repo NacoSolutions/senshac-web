@@ -1,5 +1,24 @@
 import { expect, test } from "@playwright/test";
 
+test("methods service cards have a non-zero gap at desktop and mobile", async ({ page }) => {
+	for (const viewport of [
+		{ width: 1440, height: 900 },
+		{ width: 390, height: 844 },
+	]) {
+		await page.setViewportSize(viewport);
+		await page.goto("/es/methods");
+		const cards = page.locator('.services-page [data-block-template="list"]:nth-child(3) article');
+		await expect(cards).toHaveCount(3);
+		const gap = await cards.nth(1).evaluate((second) => {
+			const first = second.previousElementSibling;
+			if (!(first instanceof HTMLElement)) return null;
+			return second.getBoundingClientRect().top - first.getBoundingClientRect().bottom;
+		});
+		expect(gap, `service card gap at ${viewport.width}px`).not.toBeNull();
+		expect(gap).toBeGreaterThan(0);
+	}
+});
+
 test("methods pages do not overflow horizontally at desktop or mobile sizes", async ({ page }) => {
 	for (const viewport of [
 		{ width: 1440, height: 900 },
