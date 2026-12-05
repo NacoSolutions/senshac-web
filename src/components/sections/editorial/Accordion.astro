@@ -89,6 +89,7 @@ const items = itemList ?? [];
         const isOpening = !details.open;
 
         if (isOpening) {
+          content.hidden = false;
           details.open = true;
           const endHeight = content.scrollHeight;
           content.style.overflow = 'hidden';
@@ -131,6 +132,7 @@ const items = itemList ?? [];
 
           activeAnimation.onfinish = () => {
             details.open = false;
+            content.hidden = true;
             content.style.height = '';
             content.style.overflow = '';
             activeAnimation = null;
