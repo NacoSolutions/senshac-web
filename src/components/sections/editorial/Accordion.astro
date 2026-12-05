@@ -37,7 +37,7 @@ const items = itemList ?? [];
         <details class="border-b border-[#111] group" open={item.open}>
           <summary class="grid grid-cols-[3rem_1fr_1.5rem] items-start gap-[var(--card-gap)] py-[var(--accordion-item-pad)] cursor-pointer list-none [&::-webkit-details-marker]:hidden">
             <span data-tina-field={tinaField(tinaData.items[index], 'number')} class="text-[0.85rem]">{item.number?.trim() ? item.number.trim().replace(/\.?$/, ".") : ""}</span>
-            <span data-tina-field={tinaField(tinaData.items[index], 'title')} class="editorial-heading--compact">{item.title}</span>
+            <span data-tina-field={tinaField(tinaData.items[index], 'title')} class="editorial-heading--compact mb-0">{item.title}</span>
             <span class="editorial-toggle mt-1" aria-hidden="true"></span>
           </summary>
           <div class="max-w-[53rem] px-4 pb-[var(--block-gap)] pl-16" data-accordion-content hidden={!item.open}>
@@ -76,9 +76,11 @@ const items = itemList ?? [];
 
       let activeAnimation = null;
 
-      summary.addEventListener('click', (event) => {
-        if (prefersReducedMotion.matches) return;
+      details.addEventListener('toggle', () => {
+        if (!activeAnimation) content.hidden = !details.open;
+      });
 
+      summary.addEventListener('click', (event) => {
         event.preventDefault();
 
         if (activeAnimation) {
@@ -87,6 +89,12 @@ const items = itemList ?? [];
         }
 
         const isOpening = !details.open;
+
+        if (prefersReducedMotion.matches) {
+          details.open = isOpening;
+          content.hidden = !isOpening;
+          return;
+        }
 
         if (isOpening) {
           content.hidden = false;
@@ -149,6 +157,7 @@ const items = itemList ?? [];
 </script>
 
 <style>
+  [data-editorial-accordion] summary .editorial-heading--compact { margin-bottom: 0; }
   .editorial-toggle {
     position: relative;
     display: block;

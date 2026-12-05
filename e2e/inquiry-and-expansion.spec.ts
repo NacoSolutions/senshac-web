@@ -313,6 +313,36 @@ test("homepage accordion toggles with keyboard activation", async ({
 	await expect(content).toHaveJSProperty("offsetHeight", 0);
 });
 
+test("home and methods accordions toggle with compact summaries under both motion preferences", async ({ browser, baseURL }) => {
+	for (const reducedMotion of ["no-preference", "reduce"] as const) {
+		const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion });
+		const page = await context.newPage();
+		for (const path of ["/es/", "/es/methods"]) {
+			await page.goto(`${baseURL}${path}`);
+			const details = page.locator("[data-editorial-accordion] details").first();
+			const summary = details.locator("summary");
+			const title = summary.locator(".editorial-heading--compact");
+			const content = details.locator("[data-accordion-content]");
+			const metrics = await summary.evaluate((element) => ({
+				height: element.getBoundingClientRect().height,
+				marginBottom: getComputedStyle(element.querySelector(".editorial-heading--compact")!).marginBottom,
+			}));
+			expect(metrics.marginBottom).toBe("0px");
+			expect(metrics.height).toBeLessThanOrEqual(68);
+			await summary.click();
+			await expect(details).toHaveAttribute("open", "");
+			await expect(content).toHaveJSProperty("hidden", false);
+			await expect.poll(() => content.evaluate((element) => element.getBoundingClientRect().height)).toBeGreaterThan(0);
+			await summary.click();
+			await expect(details).not.toHaveAttribute("open", "");
+			await expect(content).toHaveJSProperty("hidden", true);
+			await expect.poll(() => content.evaluate((element) => element.getBoundingClientRect().height)).toBe(0);
+			await title.waitFor();
+		}
+		await context.close();
+	}
+});
+
 test("client navigation rebinds FAQ and service card interactions", async ({ page }) => {
 	await page.goto("/es/");
 	await page.locator('header a[href="/es/methods"]').click();
