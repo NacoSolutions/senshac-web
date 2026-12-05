@@ -298,10 +298,17 @@ test("homepage accordion toggles with keyboard activation", async ({
 	await page.goto("/es/");
 	const summary = page.locator("details > summary").first();
 	const details = summary.locator("..");
+	const content = details.locator("[data-accordion-content]");
 	await expect(summary).toBeVisible();
+	await expect(content).toBeHidden();
+	await expect(content).toHaveJSProperty("offsetHeight", 0);
 	await summary.focus();
 	await summary.press("Enter");
 	await expect(details).toHaveAttribute("open", "");
+	await expect(content).toBeVisible();
+	await expect.poll(() => content.evaluate((element) => element.getBoundingClientRect().height)).toBeGreaterThan(0);
 	await summary.press("Space");
 	await expect(details).not.toHaveAttribute("open", "");
+	await expect(content).toBeHidden();
+	await expect(content).toHaveJSProperty("offsetHeight", 0);
 });
