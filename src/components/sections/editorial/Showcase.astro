@@ -156,7 +156,11 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
           updateScrollState() {
             const track = this.$refs.track;
             const slides = Array.from(track.querySelectorAll("[data-project-slide]:not([data-project-clone])"));
-            const index = slides.findIndex((slide) => slide.getBoundingClientRect().right > track.getBoundingClientRect().left + 1);
+            const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+            const stepPx = (track.clientWidth - gap) * 0.42 + gap;
+            const index = this.visibleProjectCount === 2 && window.innerWidth >= 768
+              ? Math.min(slides.length - 1, Math.max(0, Math.round(track.scrollLeft / stepPx)))
+              : slides.findIndex((slide) => slide.getBoundingClientRect().right > track.getBoundingClientRect().left + 1);
             if (index >= 0 && this.pendingIndex === null) this.currentIndex = index;
             this.syncFocus();
             this.canGoBack = slides.length > this.visibleProjectCount;
@@ -183,8 +187,8 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
               const clone = track.querySelector("[data-project-clone]");
               if (!clone) targetIndex = 0;
               else {
-                const smallWidth = this.visibleProjectCount === 2 ? track.clientWidth * 0.417 : slides[0].getBoundingClientRect().width;
-                const gap = this.visibleProjectCount === 2 ? track.clientWidth * 0.0055 : parseFloat(getComputedStyle(track).columnGap) || 0;
+                const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+                const smallWidth = this.visibleProjectCount === 2 ? (track.clientWidth - gap) * 0.42 : slides[0].getBoundingClientRect().width;
                 this.loopOffset = (slides.length - 1) * (smallWidth + gap);
                 this.pendingIndex = maxIndex + 1;
                 this.currentIndex = maxIndex + 1;
@@ -198,8 +202,8 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
             this.currentIndex = targetIndex;
             this.pendingIndex = targetIndex;
             this.syncFocus();
-            const smallWidth = this.visibleProjectCount === 2 ? track.clientWidth * 0.417 : slides[0].getBoundingClientRect().width;
-            const gap = this.visibleProjectCount === 2 ? track.clientWidth * 0.0055 : parseFloat(getComputedStyle(track).columnGap) || 0;
+            const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+            const smallWidth = this.visibleProjectCount === 2 ? (track.clientWidth - gap) * 0.42 : slides[0].getBoundingClientRect().width;
             track.scrollTo({ left: targetIndex * (smallWidth + gap), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
           },
         }`}
@@ -273,6 +277,7 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
           {visibleProjectCount === 2 && projectSlides.length > 1 && projectSlides.slice(0, 2).map((slide) => (
             <div class="showcase-project-carousel__slide" data-project-slide data-project-clone aria-hidden="true" inert>
               <div class="showcase-project-carousel__media">{slide.mediaId ? <R2Picture id={slide.mediaId} alt="" class="w-full h-full object-cover" mediaSlot="full" sizes="100vw" /> : <div class="showcase-project-carousel__placeholder" aria-hidden="true">{placeholderLabel ?? slide.title}</div>}</div>
+              <div class="showcase-project-carousel__overlay"><div class="showcase-project-carousel__meta"><h3>{slide.title}</h3></div></div>
             </div>
           ))}
         </div>
@@ -388,9 +393,9 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
   }
 
   @media (min-width: 768px) {
-    .showcase-project-carousel[data-visible-items="2"] .showcase-project-carousel__track { gap: clamp(0.375rem, 0.55vw, 0.625rem); scroll-snap-type: none; }
-    .showcase-project-carousel[data-visible-items="2"] .showcase-project-carousel__slide { flex: 0 0 calc(42vw - 0.3vw); height: clamp(18rem, 39.35vw, 44rem); aspect-ratio: auto; transition: flex-basis var(--duration-carousel, 650ms) var(--site-ease); }
-    .showcase-project-carousel[data-visible-items="2"] .showcase-project-carousel__slide[data-focused="true"] { flex-basis: calc(58vw - 0.3vw); }
+    .showcase-project-carousel[data-visible-items="2"] .showcase-project-carousel__track { --showcase-gap: clamp(0.375rem, 0.55vw, 0.625rem); gap: var(--showcase-gap); scroll-snap-type: none; }
+    .showcase-project-carousel[data-visible-items="2"] .showcase-project-carousel__slide { flex: 0 0 calc((100% - var(--showcase-gap)) * 0.42); height: clamp(18rem, 39.35vw, 44rem); aspect-ratio: auto; transition: flex-basis var(--duration-carousel, 650ms) var(--site-ease); }
+    .showcase-project-carousel[data-visible-items="2"] .showcase-project-carousel__slide[data-focused="true"] { flex-basis: calc((100% - var(--showcase-gap)) * 0.58); }
     .showcase-project-carousel__track[data-wrapping="true"] .showcase-project-carousel__slide { transition: none !important; }
   }
 
@@ -554,10 +559,6 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
     overflow-wrap: anywhere;
   }
 
-  .showcase-project-carousel[data-visible-items="2"] .showcase-project-carousel__slide {
-    flex-basis: calc((100% - 1rem) / 2);
-  }
-
   @media (max-width: 47.999rem) {
     [data-project-slide] {
       flex: 0 0 100% !important;
@@ -588,10 +589,6 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
   @media (min-width: 48rem) {
     .showcase-project-carousel[data-visible-items="1"] .showcase-project-carousel__slide {
       flex-basis: 100%;
-    }
-
-    .showcase-project-carousel[data-visible-items="2"] .showcase-project-carousel__slide {
-      flex-basis: calc((100% - 1rem) / 2);
     }
 
     .showcase-project-carousel[data-visible-items="3"] .showcase-project-carousel__slide {
