@@ -18,6 +18,8 @@ test("works page models full and split blocks with mini-carousel, video slot, he
 	assert.match(works, /data-works-block="full"/);
 	assert.match(works, /data-works-block="split-hero"/);
 	assert.match(works, /data-works-block="split-small"/);
+	assert.match(works, /class:list=\{\[[\s\S]*?"works-index__card--small"[\s\S]*?\]\}[\s\S]*?data-works-block="split-small"/);
+	assert.match(works, /@media \(max-width: 47\.99rem\)[\s\S]*?\.works-index__card--small[\s\S]*?display: none/);
 
 	// Mini-carousel support and localized controls
 	assert.match(works, /data-works-mini-carousel/);
