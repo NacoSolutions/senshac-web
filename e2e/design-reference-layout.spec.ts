@@ -141,19 +141,19 @@ test("Home hero typography and CTA white-strip placement follow feedback", async
   });
   expect(metrics).not.toBeNull();
   if (!metrics) throw new Error("Hero geometry unavailable");
-  expect(metrics.titleSize).toBe(30);
-  expect(metrics.introSize).toBe(18);
-  expect(Number(metrics.introWeight)).toBeGreaterThanOrEqual(400);
+  expect(metrics.titleSize).toBeGreaterThanOrEqual(43);
+  expect(metrics.introSize).toBeGreaterThanOrEqual(25);
+  expect(Number(metrics.introWeight)).toBe(600);
   expect(metrics.background).toBe("rgba(0, 0, 0, 0)");
   expect(metrics.label).toContain("Conócenos");
   expect(metrics.cta.right).toBeCloseTo(metrics.shellRight ?? 0, 0);
   expect(metrics.ctaDisplay).toBe("flex");
-  expect(metrics.ctaMarginTop).toBe(0);
+  expect(metrics.ctaMarginTop).toBeGreaterThanOrEqual(16);
   expect(metrics.ctaArrowDisplay).not.toBe("none");
   expect(metrics.ctaTextBorder).toBe("1px");
   expect(metrics.ctaTextDecoration).toBe("none");
   expect(metrics.cta.top).toBeGreaterThanOrEqual(metrics.image.bottom);
-  expect(metrics.cta.top - metrics.image.bottom).toBeLessThanOrEqual(1);
+  expect(metrics.cta.top - metrics.image.bottom).toBeGreaterThanOrEqual(12);
   expect(metrics.paddingTop).toBeGreaterThanOrEqual(8);
   expect(metrics.paddingTop).toBeLessThanOrEqual(14);
   expect(metrics.paddingBottom).toBeGreaterThanOrEqual(8);
@@ -261,6 +261,24 @@ test("Studio proposition is centered and project CTA copy shares the right colum
 	expect(Math.abs(bodyBox.x + bodyBox.width / 2 - whyCenter)).toBeLessThan(3);
 	expect(Math.abs(ctaHeadingBox.x - ctaBodyBox.x)).toBeLessThan(3);
 	expect(ctaHeadingBox.x).toBeGreaterThan(shellBox.x + shellBox.width * 0.4);
+});
+
+test("Studio divider star clears the proposition heading", async ({ page }) => {
+	for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }]) {
+		await page.setViewportSize(viewport);
+		await page.goto("/es/studio");
+		const geometry = await page.locator('.studio-page [data-studio-role="proposition"]').evaluate((section) => {
+			const star = section.querySelector("::before");
+			const heading = section.querySelector(".editorial-heading");
+			if (!heading) return null;
+			const headingTop = heading.getBoundingClientRect().top;
+			const style = getComputedStyle(section, "::before");
+			const bottom = section.getBoundingClientRect().top + parseFloat(style.top) + parseFloat(style.width);
+			return { bottom, headingTop };
+		});
+		expect(geometry).not.toBeNull();
+		if (geometry) expect(geometry.headingTop - geometry.bottom).toBeGreaterThanOrEqual(64);
+	}
 });
 
 test("Studio media sits beside its matching copy on desktop and stacks on mobile", async ({ page }) => {

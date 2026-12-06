@@ -35,49 +35,54 @@ const displayCtaText = ctaText?.replace(/\s*↗[\uFE0E\uFE0F]?$/u, "");
 ---
 
 <section class="home-hero" aria-labelledby={title ? "home-hero-title" : undefined}>
-  <div class="home-hero__media">
-    <MediaPlaceholder
-      mediaId={mediaId}
-      alt={imageAlt}
-      kind={mediaType || 'image'}
-      label={placeholderLabel}
-      aspect="wide"
-      objectFit={objectFit}
-      eager={eager}
-      variant="banner"
-      mediaSlot="full"
-      fieldMarker={tinaField(tinaData, 'mediaId')}
-    />
-  </div>
-  <div class="home-hero__scrim" aria-hidden="true"></div>
-  <div class="editorial-shell home-hero__content">
-    <div class="home-hero__copy">
-      {intro && (
-        <div data-tina-field={tinaField(tinaData, 'intro')} class="editorial-lede home-hero__intro" x-reveal>
-          <RichText content={intro} />
-        </div>
-      )}
-      <h2 id={title ? "home-hero-title" : undefined} data-tina-field={tinaField(tinaData, 'title')} class="editorial-display home-hero__title">{title}</h2>
-
+  <div class="home-hero__frame">
+    <div class="home-hero__media">
+      <MediaPlaceholder
+        mediaId={mediaId}
+        alt={imageAlt}
+        kind={mediaType || 'image'}
+        label={placeholderLabel}
+        aspect="wide"
+        objectFit={objectFit}
+        eager={eager}
+        variant="banner"
+        mediaSlot="full"
+        fieldMarker={tinaField(tinaData, 'mediaId')}
+      />
+    </div>
+    <div class="editorial-shell home-hero__content">
+      <div class="home-hero__copy">
+        {intro && (
+          <div data-tina-field={tinaField(tinaData, 'intro')} class="editorial-lede home-hero__intro" x-reveal>
+            <RichText content={intro} />
+          </div>
+        )}
+        <h2 id={title ? "home-hero-title" : undefined} data-tina-field={tinaField(tinaData, 'title')} class="editorial-display home-hero__title">{title}</h2>
+      </div>
     </div>
   </div>
-  {displayCtaText && ctaLink && <a data-tina-field={tinaField(tinaData, 'ctaLink')} class="editorial-link home-hero__cta" href={ctaLink}><span class="home-hero__cta-label" data-tina-field={tinaField(tinaData, 'ctaText')}>{displayCtaText}</span><svg class="home-hero__cta-arrow h-[1.1em] w-[1.1em] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7" /><path d="M7 7h10v10" /></svg></a>}
+  {displayCtaText && ctaLink && <a data-tina-field={tinaField(tinaData, 'ctaLink')} class="editorial-link home-hero__cta" href={ctaLink}><span class="home-hero__cta-label" data-tina-field={tinaField(tinaData, 'ctaText')}>{displayCtaText}</span><svg class="home-hero__cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7" /><path d="M7 7h10v10" /></svg></a>}
 </section>
 
 <style>
   .home-hero {
     position: relative;
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    min-height: min(100svh, 60rem);
-    overflow: hidden;
+    display: flex;
+    flex-direction: column;
     background: #fff;
     color: #fff;
   }
 
+  .home-hero__frame {
+    position: relative;
+    height: min(86svh, 54rem);
+    min-height: 32rem;
+    overflow: hidden;
+  }
+
   .home-hero__media {
     position: absolute;
-    inset: 0 0 calc(3.31rem + 0.25rem);
+    inset: 0;
     display: flex;
     overflow: hidden;
   }
@@ -101,21 +106,22 @@ const displayCtaText = ctaText?.replace(/\s*↗[\uFE0E\uFE0F]?$/u, "");
     object-fit: cover;
   }
 
-  .home-hero__scrim {
+  .home-hero__media::after {
     position: absolute;
-    inset: 0 0 2.5rem;
+    inset: 0;
     background: linear-gradient(180deg, rgb(0 0 0 / 8%) 30%, rgb(0 0 0 / 64%) 100%);
+    content: "";
   }
 
   .home-hero__content {
-    grid-row: 1;
-    position: relative;
+    position: absolute;
+    inset: 0;
     display: flex;
-    height: calc(min(100svh, 60rem) - 3.3rem);
+    height: 100%;
     box-sizing: border-box;
     align-items: flex-end;
     padding-top: clamp(7rem, 14vh, 11rem);
-    padding-bottom: calc(clamp(3rem, 8vh, 7rem) + 2.5rem + 0.25rem);
+    padding-bottom: clamp(3rem, 8vh, 7rem);
   }
 
   .home-hero__copy {
@@ -129,8 +135,8 @@ const displayCtaText = ctaText?.replace(/\s*↗[\uFE0E\uFE0F]?$/u, "");
   .home-hero__title {
     max-width: 17ch;
     margin: 0 0 0 auto;
-    font-size: clamp(2.75rem, 5vw, 5rem);
-    font-weight: 500;
+    font-size: var(--type-hero-title);
+    font-weight: 600;
     line-height: 1.1;
   }
 
@@ -138,15 +144,15 @@ const displayCtaText = ctaText?.replace(/\s*↗[\uFE0E\uFE0F]?$/u, "");
     max-width: 31rem;
     margin: 0 0 clamp(0.75rem, 2vw, 1.5rem) auto;
     color: inherit;
-    font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+    font-size: var(--type-hero-intro);
+    font-weight: 600;
     line-height: 1.4;
   }
 
   .home-hero__cta {
-    grid-row: 2;
     display: flex;
     justify-content: flex-end;
-    margin: 0 0 0 6vw;
+    margin: clamp(1rem, 1.75vw, 1.5rem) 6vw clamp(0.5rem, 1.25vw, 1rem) auto;
     width: 88vw;
     box-sizing: border-box;
     padding: 0.55em 0;
@@ -160,6 +166,8 @@ const displayCtaText = ctaText?.replace(/\s*↗[\uFE0E\uFE0F]?$/u, "");
     & .home-hero__cta-label {
       font-family: var(--site-font-display, "Jozsika", serif);
       font-size: clamp(1.5rem, 2.4vw, 2rem);
+      font-weight: 300;
+      text-transform: none;
       border-bottom: 1px solid currentColor;
       padding-bottom: 0.1em;
     }
@@ -169,14 +177,15 @@ const displayCtaText = ctaText?.replace(/\s*↗[\uFE0E\uFE0F]?$/u, "");
       content: none;
     }
   }
+  .home-hero__cta-arrow { width: 0.85em; height: 0.85em; flex: none; }
 
   @media (max-width: 47.99rem) {
     .home-hero {
-      min-height: min(100svh, 54rem);
+      min-height: 0;
     }
 
     .home-hero__content {
-      height: calc(min(100svh, 54rem) - 2.5rem);
+      height: 100%;
       padding-top: 7rem;
       padding-bottom: 3rem;
     }
@@ -199,16 +208,10 @@ const displayCtaText = ctaText?.replace(/\s*↗[\uFE0E\uFE0F]?$/u, "");
       font-size: 0.95rem;
     }
 
-    .home-hero__media {
-      inset: 0 0 2.5rem;
-    }
-
-    .home-hero__scrim {
-      bottom: 2.5rem;
-    }
+    .home-hero__frame { height: min(72svh, 36rem); min-height: 28rem; }
 
     .home-hero__cta {
-      margin-left: 0;
+      margin: clamp(1rem, 1.75vw, 1.5rem) 1.5rem clamp(0.5rem, 1.25vw, 1rem) auto;
       width: 100%;
       padding-inline: 1.5rem;
     }

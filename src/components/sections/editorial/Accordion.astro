@@ -19,9 +19,10 @@ interface Props {
 	intro?: any;
 	items?: Item[] | null;
 	tinaData?: any;
+	layout?: "standard" | "stacked-summary";
 }
 
-const { intro, items: itemList, tinaData } = Astro.props;
+const { intro, items: itemList, tinaData, layout = "standard" } = Astro.props;
 const items = itemList ?? [];
 ---
 
@@ -35,20 +36,20 @@ const items = itemList ?? [];
     <div data-editorial-accordion class="border-t-0">
       {items.map((item, index) => (
         <details class="border-b border-[#111] group" open={item.open}>
-          <summary class="grid grid-cols-[3rem_1fr_1.5rem] items-start gap-[var(--card-gap)] py-[var(--accordion-item-pad)] cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-            <span data-tina-field={tinaField(tinaData.items[index], 'number')} class="text-[0.85rem]">{item.number?.trim() ? item.number.trim().replace(/\.?$/, ".") : ""}</span>
-            <span data-tina-field={tinaField(tinaData.items[index], 'title')} class="editorial-heading--compact mb-0">{item.title}</span>
-            <span class="editorial-toggle mt-1" aria-hidden="true"></span>
+          <summary class:list={["editorial-accordion__summary grid grid-cols-[auto_1fr_1.5rem] items-baseline gap-x-2 py-[var(--accordion-item-pad)] cursor-pointer list-none [&::-webkit-details-marker]:hidden", { "editorial-accordion__summary--stacked": layout === "stacked-summary" }]}>
+            <span data-tina-field={tinaField(tinaData.items[index], 'number')} class="editorial-accordion__number">{item.number?.trim() ? item.number.trim().replace(/\.$/, "") : ""}</span>
+            <span data-tina-field={tinaField(tinaData.items[index], 'title')} class="editorial-accordion__title editorial-heading--compact mb-0">{item.title}</span>
+            <span class="editorial-toggle" aria-hidden="true"></span>
+            {layout === "stacked-summary" && item.summary && <span class="editorial-accordion__summary-copy" data-tina-field={tinaField(tinaData.items[index], 'summary')}>{item.summary}</span>}
           </summary>
           <div class="max-w-[53rem] px-4 pb-[var(--block-gap)] pl-16" data-accordion-content hidden={!item.open}>
             <div>
-            {item.summary && <p data-tina-field={tinaField(tinaData.items[index], 'summary')} class="editorial-body">{item.summary}</p>}
+            {layout !== "stacked-summary" && item.summary && <p data-tina-field={tinaField(tinaData.items[index], 'summary')} class="editorial-body">{item.summary}</p>}
               {item.details && item.details.length > 0 && (
                 <div class="grid gap-6 mt-8">
                   {item.details.map((detail, detailIndex) => (
                     <div>
-                      {detail.label && <h3 data-tina-field={tinaField(tinaData.items[index].details[detailIndex], 'label')} class="m-0 mb-1 font-sans text-base font-semibold">{detail.label}</h3>}
-                      {detail.text && <div data-tina-field={tinaField(tinaData.items[index].details[detailIndex], 'text')} class="[&>p]:m-0 [&>p]:text-base [&>p]:leading-[1.45]"><RichText content={detail.text} /></div>}
+                      {detail.text && <div data-tina-field={tinaField(tinaData.items[index].details[detailIndex], 'text')} class="editorial-accordion__detail-text"><RichText content={detail.text} /></div>}
                     </div>
                   ))}
                 </div>
@@ -158,6 +159,14 @@ const items = itemList ?? [];
 
 <style>
   [data-editorial-accordion] summary .editorial-heading--compact { margin-bottom: 0; }
+  .editorial-accordion__number, .editorial-accordion__title { font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif); font-size: var(--type-accordion-title); font-weight: 600; line-height: 1.2; }
+  .editorial-accordion__title { text-transform: uppercase; }
+  .editorial-accordion__summary--stacked { grid-template-columns: minmax(0, 1fr) 1.5rem; align-items: start; row-gap: 0.15rem; }
+  .editorial-accordion__summary--stacked .editorial-accordion__number, .editorial-accordion__summary--stacked .editorial-accordion__title, .editorial-accordion__summary--stacked .editorial-accordion__summary-copy { grid-column: 1 / -1; }
+  .editorial-accordion__summary--stacked .editorial-accordion__summary-copy { font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif); font-size: var(--type-body-compact); font-weight: 400; line-height: 1.45; text-transform: none; }
+  .editorial-accordion__summary--stacked .editorial-toggle { grid-column: 2; grid-row: 3; align-self: end; justify-self: end; }
+  .editorial-accordion__detail-text { font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif); font-size: var(--type-body-compact); line-height: 1.45; }
+  .editorial-accordion__detail-text :global(p) { margin: 0; }
   .editorial-toggle {
     position: relative;
     display: block;
@@ -178,7 +187,7 @@ const items = itemList ?? [];
   .editorial-toggle::after { transform: rotate(90deg); }
   details[open] [data-accordion-content] { display: block; }
   details:not([open]) > [data-accordion-content] { display: none; }
-  details[open] .editorial-toggle { transform: rotate(45deg); }
+  details[open] .editorial-toggle::after { display: none; }
   @media (prefers-reduced-motion: reduce) {
     .editorial-toggle { transition: none; }
   }

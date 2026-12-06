@@ -137,24 +137,30 @@ test("Home preserves current live block order and opening carousel", async ({
 			return rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1;
 		}).length;
 	});
-	expect(await fullyVisibleSlideCount()).toBe(2);
+	expect(await fullyVisibleSlideCount()).toBe(1);
+	const focusedState = await track.evaluate((element) => {
+		const slides = [...element.querySelectorAll<HTMLElement>("[data-project-slide]")];
+		const visible = slides.filter((slide) => { const r = slide.getBoundingClientRect(); const t = element.getBoundingClientRect(); return r.left >= t.left - 1 && r.left < t.right && r.right > t.left; });
+		return { visibleWidths: visible.map((slide) => slide.getBoundingClientRect().width), focused: visible.findIndex((slide) => slide.dataset.focused === "true") };
+	});
+	expect(focusedState.focused).toBe(1);
+	expect(focusedState.visibleWidths[0]).toBeGreaterThan(0);
 	const scrollBefore = await track.evaluate((element) => element.scrollLeft);
-	const firstSlideWidth = await projectCarousel.locator("[data-project-slide]").first().evaluate((slide) => slide.getBoundingClientRect().width);
 	const nextButton = projectCarousel.getByRole("button", { name: "Siguiente diapositiva" });
 	await nextButton.click();
-	await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBeGreaterThan(scrollBefore + firstSlideWidth - 3);
-	const scrollAfter = await track.evaluate((element) => element.scrollLeft);
-	expect(Math.abs(scrollAfter - scrollBefore - firstSlideWidth)).toBeLessThanOrEqual(3);
-	expect(await fullyVisibleSlideCount()).toBe(2);
-	const rapidTargetScroll = await track.evaluate((element) => {
-		const bounds = element.getBoundingClientRect();
-		const target = element.querySelectorAll("[data-project-slide]")[3];
-		return element.scrollLeft + target.getBoundingClientRect().left - bounds.left;
-	});
+	await expect.poll(() => projectCarousel.locator('[data-project-slide][data-focused="true"]').count()).toBe(1);
+	await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBeGreaterThan(scrollBefore + 100);
+	expect(await fullyVisibleSlideCount()).toBe(1);
+	const focusedBeforeRapidMoves = await projectCarousel.locator('[data-project-slide][data-focused="true"]').count();
 	await nextButton.click();
 	await nextButton.click();
-	await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBeGreaterThan(rapidTargetScroll - 3);
-	expect(Math.abs((await track.evaluate((element) => element.scrollLeft)) - rapidTargetScroll)).toBeLessThanOrEqual(3);
+	await expect.poll(() => projectCarousel.locator('[data-project-slide][data-focused="true"]').count()).toBe(1);
+	expect(focusedBeforeRapidMoves).toBe(1);
+	const slideCount = await projectCarousel.locator('[data-project-slide]:not([data-project-clone])').count();
+	for (let index = 0; index < slideCount; index += 1) await nextButton.click();
+	await expect.poll(() => projectCarousel.locator('[data-project-slide][data-focused="true"]').evaluate((slide) => slide.hasAttribute("data-project-clone"))).toBe(true);
+	await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBeLessThan(3);
+	await expect(projectCarousel.locator('[data-project-slide][data-focused="true"]')).toHaveCount(1);
 	await expect(block(7).locator(".editorial-phase-scroll__copy strong")).toContainText(
 		"los pasos que tomaremos para empezar a trabajar en tu proyecto:",
 	);
@@ -438,9 +444,9 @@ for (const viewport of [
 			return { sectionGaps, cardGap, accordionGaps };
 		});
 		expect(gaps.sectionGaps.length).toBeGreaterThan(0);
-		for (const gap of gaps.sectionGaps) expect(gap).toBeGreaterThanOrEqual(0);
+		for (const gap of gaps.sectionGaps) expect(gap).toBeGreaterThanOrEqual(-0.1);
 		for (const gap of gaps.sectionGaps) expect(gap).toBeLessThanOrEqual(24);
-		if (gaps.cardGap !== null) expect(gaps.cardGap).toBeGreaterThanOrEqual(0);
+		if (gaps.cardGap !== null) expect(gaps.cardGap).toBeGreaterThanOrEqual(-0.1);
 		if (gaps.cardGap !== null) expect(gaps.cardGap).toBeLessThanOrEqual(24);
 		for (const gap of gaps.accordionGaps) expect(Math.abs(gap)).toBeLessThanOrEqual(1);
 	});

@@ -10,7 +10,7 @@ body {
 	--duration-page: 600ms;
 	--duration-carousel: 650ms;
 	--duration-reveal: 950ms;
-	--section-pad-block: clamp(1.5rem, 2.5vw, 2.25rem);
+	--section-pad-block: clamp(1.75rem, 3vw, 2.75rem);
 	--block-gap: clamp(1.25rem, 2vw, 1.75rem);
 	--card-gap: clamp(0.75rem, 1.5vw, 1.25rem);
 	--accordion-item-pad: 0.75rem;
@@ -138,8 +138,6 @@ html.has-reveal .works-index__card,
 html.has-reveal .contact-block__card {
 	opacity: 0;
 	transform: translateY(28px);
-	transition: opacity var(--duration-reveal, 950ms) var(--site-ease),
-		transform var(--duration-reveal, 950ms) var(--site-ease);
 }
 
 body > div > header,
@@ -201,6 +199,8 @@ html.has-reveal .works-index__card.is-revealed,
 html.has-reveal .contact-block__card.is-revealed {
 	opacity: 1;
 	transform: none;
+	transition: opacity var(--duration-reveal, 950ms) var(--site-ease),
+		transform var(--duration-reveal, 950ms) var(--site-ease);
 }
 
 /* Form feedback & banner fade-in */
@@ -254,3 +254,4 @@ html.has-reveal .contact-block__card.is-revealed {
 		animation: none !important;
 	}
 }
+ :root { --section-pad-block: clamp(1.75rem, 3vw, 2.75rem); }

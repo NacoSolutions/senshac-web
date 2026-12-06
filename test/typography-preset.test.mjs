@@ -59,6 +59,14 @@ test("both layouts use the normalized site preset and shared font-role tokens", 
 	assert.match(global, /font-family:\s*var\(--site-font-display/);
 });
 
+test("the strict scale is active and the balanced scale remains documented", async () => {
+	const css = await readFile(new URL("../src/styles/typography.css", import.meta.url), "utf8");
+	const reference = await readFile(new URL("../docs/typography-scale-reference.md", import.meta.url), "utf8");
+	assert.match(css, /--type-body:\s*clamp\(1\.125rem,\s*1\.8vw,\s*1\.625rem\)/);
+	assert.match(reference, /Option 1\.A \(saved reference\)/);
+	assert.match(reference, /--type-body:\s*clamp\(1\.125rem, 1\.3vw, 1\.25rem\)/);
+});
+
 test("global editorial motion tokens and page transitions honor reduced motion", async () => {
 	const global = await readFile(new URL("../src/styles/global.css", import.meta.url), "utf8");
 	for (const token of [

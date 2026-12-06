@@ -116,12 +116,12 @@ const isPairedStudioMedia = (block: any) => block === missionSketch || block ===
 
     .studio-page [data-block-template="list"] + [data-studio-role="proposition"] {
       position: relative;
-      padding-top: clamp(5rem, 8vw, 7rem);
+      padding-top: clamp(9rem, 18vw, 16rem);
     }
 
     .studio-page [data-block-template="list"] + [data-studio-role="proposition"]::before {
       position: absolute;
-      top: 1.5rem;
+      top: clamp(1.5rem, 3vw, 2.5rem);
       left: 50%;
       width: clamp(3.125rem, 12vw, 11rem);
       aspect-ratio: 1;

@@ -152,7 +152,9 @@ const deferredFontScript = `window.addEventListener('load',()=>{const style=docu
         };
 
         applyRevealClass();
-        document.addEventListener('astro:after-swap', applyRevealClass);
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', observeRevealTargets, { once: true });
+        else observeRevealTargets();
+        document.addEventListener('astro:after-swap', observeRevealTargets);
         document.addEventListener('astro:page-load', observeRevealTargets);
       })();
     </script>
