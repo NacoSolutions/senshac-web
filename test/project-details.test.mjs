@@ -60,14 +60,16 @@ async function renderDetails(props) {
 }
 
 test("project details omit legacy metadata and retain title and media", async () => {
-	const html = await renderDetails(calmaDetails);
-	assert.match(html, /Calma/);
+	const html = await renderDetails({ ...calmaDetails });
+	assert.equal(html, "");
 	assert.doesNotMatch(html, /HABITACIÓN FAMILIAR DE HOTEL|Propuesta presentada con noordstudio_/);
 	assert.doesNotMatch(html, /SERVICES|CATEGORY|AREA|LOCATION/);
 	assert.doesNotMatch(html, /grid-cols-2 md:grid-cols-4/);
 });
 
 test("project details tolerate omitted values and labels", async () => {
+	const source = await readFile(componentPath, "utf8");
+	assert.match(source, /\{mediaId && <section/);
 	const html = await renderDetails({ title: "Older project", category: "INTERIOR" });
 	assert.doesNotMatch(html, /INTERIOR/);
 	assert.doesNotMatch(html, /CATEGORY/);
@@ -83,5 +85,5 @@ test("project details tolerate omitted values and labels", async () => {
 	assert.doesNotMatch(labeledHtml, /grid-cols-2 md:grid-cols-4/);
 
 	const emptyHtml = await renderDetails({ title: "Empty project" });
-	assert.doesNotMatch(emptyHtml, /Project details|grid-cols-2 md:grid-cols-4/);
+	assert.equal(emptyHtml, "");
 });

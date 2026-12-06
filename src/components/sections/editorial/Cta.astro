@@ -11,7 +11,7 @@ const { text, link, tinaData } = Astro.props;
 const stripTrailingArrow = (value?: string) => value?.replace(/\s*↗[\uFE0E\uFE0F]?$/u, "");
 ---
 
-<section class="py-8 border-y border-[#111] text-center">
+<section class="py-8 text-center">
   <div class="editorial-shell">
     <a data-tina-field={tinaField(tinaData, 'link')} href={link || '#'} class="inline-flex items-center gap-[0.25em] text-[clamp(1.15rem,2vw,1.6rem)] decoration-none no-underline hover:no-underline border-b-2 border-current pb-[0.1em] transition-opacity duration-200 hover:opacity-70 after:content-empty after:inline-block after:w-[1.1em] after:h-[1.1em] after:shrink-0 after:bg-current after:editorial-link-arrow-mask"><span data-tina-field={tinaField(tinaData, 'text')}>{stripTrailingArrow(text)}</span></a>
   </div>

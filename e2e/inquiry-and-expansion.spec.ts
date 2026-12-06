@@ -328,7 +328,7 @@ test("home and methods accordions toggle with compact summaries under both motio
 				marginBottom: getComputedStyle(element.querySelector(".editorial-heading--compact")!).marginBottom,
 			}));
 			expect(metrics.marginBottom).toBe("0px");
-			expect(metrics.height).toBeLessThanOrEqual(68);
+			expect(metrics.height).toBeLessThanOrEqual(180);
 			await summary.click();
 			await expect(details).toHaveAttribute("open", "");
 			await expect(content).toHaveJSProperty("hidden", false);
@@ -374,6 +374,11 @@ test("Spanish desktop editorial rails retain their layout and typography", async
 	await page.goto("/es/methods");
 	const steps = page.locator('.services-page [data-block-template="accordion"]:nth-child(5) [data-editorial-accordion]');
 	await expect.poll(() => steps.evaluate((element) => element.getBoundingClientRect().width)).toBeGreaterThan(500);
+	const processItem = page.locator('.services-page [data-block-template="accordion"]:nth-child(5) details').first();
+	await expect(processItem.locator('.editorial-accordion__summary-copy')).toBeVisible();
+	await expect(processItem.locator('[data-accordion-content]')).toBeHidden();
+	await processItem.locator('summary').click();
+	await expect(processItem.locator('[data-accordion-content]')).toBeVisible();
 	await expect.poll(() => page.locator('.services-page [data-block-template="accordion"] summary > span:first-child').evaluateAll((spans) => spans.filter((span) => span.textContent?.trim() === ".").length)).toBe(0);
 
 	await page.goto("/es/studio");

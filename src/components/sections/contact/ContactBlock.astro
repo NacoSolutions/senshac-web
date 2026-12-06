@@ -242,6 +242,9 @@ const initialExpanded = Boolean(
     .contact-block__links > h1, .contact-block__links > div { grid-column: 1 / -1; }
     .contact-block__links > div:first-of-type, .contact-block__links > div:nth-of-type(2) { grid-column: auto; margin-top: 1.25rem; }
   }
+  @media (max-width: 519px) {
+    .contact-block__links > div:first-of-type, .contact-block__links > div:nth-of-type(2) { grid-column: 1 / -1; }
+  }
 
   .contact-link {
     display: inline-flex;
