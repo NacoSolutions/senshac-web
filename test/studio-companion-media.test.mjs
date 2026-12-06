@@ -60,6 +60,24 @@ test("studio pairs mission and trajectory media by block structure across locali
 	assert.match(studio, /const trajectoryBlock = trajectoryMedia && studioBlocks\[studioBlocks\.indexOf\(trajectoryMedia\) - 1\]/);
 	assert.match(studio, /block === trajectoryBlock \? trajectoryMedia/);
 	assert.match(studio, /if \(isPairedStudioMedia\(block\)\) return null/);
+
+test("studio roles derive structurally across localized headings", () => {
+	for (const blocks of Object.values({
+		es: [{ _template: "text" }, { _template: "list" }, { _template: "text" }, { _template: "callout" }, { _template: "text" }],
+		ca: [{ _template: "text" }, { _template: "list" }, { _template: "text" }, { _template: "callout" }, { _template: "text" }],
+		en: [{ _template: "text" }, { _template: "list" }, { _template: "text" }, { _template: "callout" }, { _template: "text" }],
+	})) {
+		const list = blocks.find((block) => block._template === "list");
+		const proposition = list && blocks[blocks.indexOf(list) + 1];
+		const callout = blocks.findIndex((block) => block._template === "callout");
+		const project = callout > 0 ? blocks[callout - 1] : undefined;
+		assert.equal(project, blocks[2]);
+		assert.equal(proposition, blocks[2]);
+	}
+	assert.match(studio, /const propositionBlock = listBlock && studioBlocks\[studioBlocks\.indexOf\(listBlock\) \+ 1\]/);
+	assert.match(studio, /const projectCtaBlock = calloutIdx > 0 \? studioBlocks\[calloutIdx - 1\] : undefined/);
+	assert.match(studio, /studioRole=\{/);
+});
 	assert.match(mission, /item\.type === "h2"/);
 	assert.doesNotMatch(mission, /MISIÓN/);
 	assert.match(mission, /<R2Picture id=\{companionMedia\.mediaId/);
