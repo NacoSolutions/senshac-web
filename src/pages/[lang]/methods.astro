@@ -259,7 +259,7 @@ const currentLang = lang ?? "es";
 
     .services-page [data-block-template="accordion"]:nth-child(5) details > [data-accordion-content] p {
       font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
-      font-size: 1rem;
+      font-size: var(--type-body-compact);
       line-height: 1.5;
     }
 
@@ -271,7 +271,7 @@ const currentLang = lang ?? "es";
     .services-page [data-block-template="accordion"]:nth-child(5) details > summary > span:nth-child(1),
     .services-page [data-block-template="accordion"]:nth-child(5) details > summary > span:nth-child(2) {
       font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
-      font-size: clamp(1rem, 1.35vw, 1.25rem);
+      font-size: var(--type-accordion-title);
       font-weight: 600;
       line-height: 1.25;
       text-transform: uppercase;
