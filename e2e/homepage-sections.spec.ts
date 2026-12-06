@@ -92,6 +92,7 @@ test("Home preserves current live block order and opening carousel", async ({
 	await expect(projectCarousel).toHaveAttribute("data-scroll-step", "1");
 	const projectSlides = projectCarousel.locator("[data-project-slide]");
 	expect(await projectSlides.count()).toBeGreaterThanOrEqual(2);
+	await page.waitForTimeout(800);
 	for (let index = 0; index < 2; index += 1) {
 		const slide = projectSlides.nth(index);
 		await expect(slide.locator("h3")).toHaveText(/\S+/);
@@ -137,7 +138,7 @@ test("Home preserves current live block order and opening carousel", async ({
 			return rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1;
 		}).length;
 	});
-	expect(await fullyVisibleSlideCount()).toBe(1);
+	expect(await fullyVisibleSlideCount()).toBe(2);
 	const focusedState = await track.evaluate((element) => {
 		const slides = [...element.querySelectorAll<HTMLElement>("[data-project-slide]")];
 		const visible = slides.filter((slide) => { const r = slide.getBoundingClientRect(); const t = element.getBoundingClientRect(); return r.left >= t.left - 1 && r.left < t.right && r.right > t.left; });
@@ -145,12 +146,24 @@ test("Home preserves current live block order and opening carousel", async ({
 	});
 	expect(focusedState.focused).toBe(1);
 	expect(focusedState.visibleWidths[0]).toBeGreaterThan(0);
+	const slideWidths = () => projectSlides.evaluateAll((slides) => slides.map((slide) => slide.getBoundingClientRect().width));
+	const initialWidths = await slideWidths();
+	const viewportWidth = await page.evaluate(() => window.innerWidth);
+	expect(Math.abs((initialWidths[0] ?? 0) - viewportWidth * 0.42)).toBeLessThanOrEqual(6);
+	expect(await projectSlides.nth(1).getAttribute("data-focused")).toBe("true");
+	expect(Math.abs((initialWidths[1] ?? 0) - viewportWidth * 0.58)).toBeLessThanOrEqual(6);
 	const scrollBefore = await track.evaluate((element) => element.scrollLeft);
 	const nextButton = projectCarousel.getByRole("button", { name: "Siguiente diapositiva" });
 	await nextButton.click();
 	await expect.poll(() => projectCarousel.locator('[data-project-slide][data-focused="true"]').count()).toBe(1);
 	await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBeGreaterThan(scrollBefore + 100);
-	expect(await fullyVisibleSlideCount()).toBe(1);
+	await page.waitForTimeout(800);
+	const movedWidths = await slideWidths();
+	expect(await projectSlides.nth(1).getAttribute("data-focused")).toBeNull();
+	expect(Math.abs((movedWidths[1] ?? 0) - viewportWidth * 0.42)).toBeLessThanOrEqual(6);
+	expect(await projectSlides.nth(2).getAttribute("data-focused")).toBe("true");
+	expect(Math.abs((movedWidths[2] ?? 0) - viewportWidth * 0.58)).toBeLessThanOrEqual(6);
+	expect(await fullyVisibleSlideCount()).toBe(2);
 	const focusedBeforeRapidMoves = await projectCarousel.locator('[data-project-slide][data-focused="true"]').count();
 	await nextButton.click();
 	await nextButton.click();
@@ -346,7 +359,7 @@ for (const locale of locales) {
 			processHeading: 18,
 			processTitle: 21.6,
 			processBody: 18,
-			inquiryTitle: 28.8,
+			inquiryTitle: 34.6,
 			feedTitle: 18,
 		};
 		for (const [name, target] of Object.entries(typeTargets)) {

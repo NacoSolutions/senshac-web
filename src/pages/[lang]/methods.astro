@@ -113,13 +113,13 @@ const currentLang = lang ?? "es";
 
     .services-page [data-block-template="list"]:nth-child(3) article h2,
     .services-page [data-block-template="list"]:nth-child(3) article h3 {
-      font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
-      font-weight: 400;
-      font-size: clamp(0.95rem, 1.15vw, 1.1rem);
-      letter-spacing: 0.04em;
-      line-height: 1.35;
+      font-family: var(--site-font-display);
+      font-weight: 300;
+      font-size: var(--type-service-card-title);
+      letter-spacing: 0.02em;
+      line-height: 1.2;
       text-transform: uppercase;
-      color: #525252;
+      color: #111;
     }
 
     .services-page [data-block-template="list"]:nth-child(3) article h2 a span,
@@ -129,7 +129,7 @@ const currentLang = lang ?? "es";
 
     .services-page [data-block-template="list"]:nth-child(3) article p {
       font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
-      font-size: clamp(0.95rem, 1.15vw, 1.1rem);
+      font-size: var(--type-body-compact);
       line-height: 1.45;
     }
 
@@ -161,9 +161,6 @@ const currentLang = lang ?? "es";
 
     .services-page [data-block-template="list"]:nth-child(3) article:not([data-expanded="true"]) p:nth-of-type(n+2),
     .services-page [data-block-template="list"]:nth-child(3) article:not([data-expanded="true"]) .editorial-link { display: none; }
-    .services-page [data-block-template="list"]:nth-child(3) article h3 { font-family: var(--site-font-display); font-size: var(--type-service-card-title); font-weight: 300; color: #111; }
-    .services-page [data-block-template="list"]:nth-child(3) article > p:first-of-type { font-family: var(--site-font-body); font-size: var(--type-body-compact); font-weight: 600; }
-    .services-page [data-block-template="list"]:nth-child(3) article [data-service-details] { font-family: var(--site-font-body); font-size: var(--type-body-compact); font-weight: 400; }
 
     .services-page [data-block-template="list"]:nth-child(3) article [data-service-toggle] {
       display: grid;
