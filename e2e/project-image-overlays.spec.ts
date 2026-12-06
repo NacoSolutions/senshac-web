@@ -205,7 +205,6 @@ test("works index mini galleries overlay paired controls inside full-height medi
 			mediaFillsCard: Math.abs(media.top - card.top) <= 1 && Math.abs(media.bottom - card.bottom) <= 1,
 			controlsInsideBottom: previous.top >= media.top && previous.bottom <= media.bottom - 8 && next.bottom <= media.bottom - 8,
 			previousWidth: previous.width, previousHeight: previous.height,
-			previousMinWidth: getComputedStyle(root.querySelector("[data-carousel-prev]")!).minWidth,
 			nextWidth: next.width, nextHeight: next.height,
 			controlsZ: Number(controlStyle.zIndex), scrimZ: Number(scrimStyle.zIndex), overlayZ: Number(overlayStyle.zIndex),
 			cardBackground: getComputedStyle(root.closest(".works-index__card")!).backgroundColor,
@@ -214,7 +213,7 @@ test("works index mini galleries overlay paired controls inside full-height medi
 	});
 	expect(mediaAlignment.mediaFillsCard).toBe(true);
 	expect(mediaAlignment.controlsInsideBottom).toBe(true);
-	expect(mediaAlignment).toMatchObject({ previousMinWidth: "2.75rem", previousHeight: 44, nextHeight: 44, controlsZ: 4, scrimZ: 2, overlayZ: 3, cardBackground: "rgb(222, 222, 222)" });
+	expect(mediaAlignment).toMatchObject({ previousWidth: 44, previousHeight: 44, nextWidth: 44, nextHeight: 44, controlsZ: 4, scrimZ: 2, overlayZ: 3, cardBackground: "rgb(222, 222, 222)" });
 	for (const [carouselId, heroId] of [["doley-desk", "doley-salon"], ["la-trobada-carta", "la-trobada-bar"]]) {
 		const aligned = await page.locator(`[data-works-card="${carouselId}"]`).evaluate((card, siblingId) => {
 			const slides = card.querySelector(".works-index__carousel-slides")!.getBoundingClientRect();
