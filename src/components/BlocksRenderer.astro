@@ -26,11 +26,12 @@ interface Props {
 	index: number;
 	parentData: any;
 	companionMedia?: any;
+	studioRole?: "trajectory" | "proposition" | "project-cta";
 }
 
-const { block, index, parentData, companionMedia } = Astro.props;
+const { block, index, parentData, companionMedia, studioRole } = Astro.props;
 const template = block._template;
-const studioRole = block.title === "TRAYECTORIA" ? "trajectory" : block.title === "¿POR QUÉ TRABAJAR CON SENS*HAC?" ? "proposition" : block.title === "¿Tienes un proyecto entre manos?" ? "project-cta" : undefined;
+const resolvedStudioRole = studioRole;
 const supportedTemplates = new Set([
 	"accordion",
 	"banner",
@@ -67,7 +68,7 @@ function mediaId(value?: string | null) {
 }
 ---
 
-<div data-tina-field={tinaField(block)} data-block-template={template} data-studio-role={studioRole}>
+<div data-tina-field={tinaField(block)} data-block-template={template} data-studio-role={resolvedStudioRole}>
   {template === 'banner' && <EditorialBanner {...block} tinaData={block} eager={index === 0} />}
   {template === 'hero' && <EditorialHero {...block} tinaData={block} eager={index === 0} />}
   {template === 'text' && !['brief', 'concept', 'strategy'].includes(block.variant) && <EditorialCopy {...block} tinaData={block} companionMedia={companionMedia} />}
