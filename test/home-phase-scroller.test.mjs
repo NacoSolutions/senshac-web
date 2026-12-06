@@ -25,7 +25,10 @@ test("phase-scroll renders an accessible horizontal image-and-card rail", () => 
 	assert.match(rows, /role="region"/);
 	assert.match(rows, /<CarouselControls class="editorial-phase-scroll__controls"[\s\S]*previousLabel=\{previousSlideLabel\}/);
 	assert.match(rows, /nextLabel=\{nextSlideLabel\}/);
-	assert.match(rows, /\.editorial-phase-scroll__layout::before/);
-	assert.match(rows, /\.editorial-phase-scroll__layout::after/);
+	assert.match(rows, /\.editorial-phase-scroll__carousel\s*\{[^}]*border-top:\s*1px solid #111/s);
+	assert.doesNotMatch(rows, /\.editorial-phase-scroll__layout::before/);
+	assert.doesNotMatch(rows, /\.editorial-phase-scroll__layout::after/);
+	assert.doesNotMatch(rows, /\.editorial-phase-scroll__number::after/);
+	assert.match(rows, /font-family:\s*var\(--site-font-body[^;]*\);\s*font-weight:\s*600/);
 	assert.match(rows, /tinaField\(tinaData\.items\[index\], "number"\)/);
 });

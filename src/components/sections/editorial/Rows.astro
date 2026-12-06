@@ -123,9 +123,9 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
         {items.map((item, index) => (
           <article class="grid gap-[var(--card-gap)] py-[var(--accordion-item-pad)] border-b border-[#111] last:border-b md:grid-cols-2 md:gap-[var(--block-gap)] md:py-[var(--accordion-item-pad)]">
             {itemHeadingLevel === "h3" ? (
-              <h3 data-tina-field={tinaField(tinaData.items[index], 'title')} class="m-0 text-[clamp(1.15rem,2.3vw,2rem)] font-medium leading-[1.05] uppercase">{item.href ? <a href={item.href} class="no-underline transition-opacity">{item.title} <span aria-hidden="true" class={inquiryStyle && index < 3 ? "editorial-inquiry-arrow" : undefined}>↗</span></a> : item.title}</h3>
+              <h3 data-tina-field={tinaField(tinaData.items[index], 'title')} class="m-0 text-[var(--type-h3)] font-semibold leading-[1.2] uppercase">{item.href ? <a href={item.href} class="no-underline transition-opacity">{item.title} <span aria-hidden="true" class={inquiryStyle && index < 3 ? "editorial-inquiry-arrow" : undefined}>↗</span></a> : item.title}</h3>
             ) : (
-              <h2 data-tina-field={tinaField(tinaData.items[index], 'title')} class="m-0 text-[clamp(1.15rem,2.3vw,2rem)] font-medium leading-[1.05] uppercase">{item.href ? <a href={item.href} class="no-underline transition-opacity">{item.title} <span aria-hidden="true" class={inquiryStyle && index < 3 ? "editorial-inquiry-arrow" : undefined}>↗</span></a> : item.title}</h2>
+              <h2 data-tina-field={tinaField(tinaData.items[index], 'title')} class="m-0 text-[var(--type-h3)] font-semibold leading-[1.2] uppercase">{item.href ? <a href={item.href} class="no-underline transition-opacity">{item.title} <span aria-hidden="true" class={inquiryStyle && index < 3 ? "editorial-inquiry-arrow" : undefined}>↗</span></a> : item.title}</h2>
             )}
             {(item.text || (item.ctaText && item.href)) && (
               <div>
@@ -181,7 +181,7 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
   .editorial-inquiry-flows article:nth-child(-n + 3) h3 {
     font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
     font-size: clamp(1.125rem, 1.5vw, 1.375rem);
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.1;
     text-transform: none;
   }
@@ -205,7 +205,7 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
   .editorial-inquiry-flows .editorial-inquiry-arrow {
     display: inline-block;
     font-style: normal;
-    font-weight: 700;
+    font-weight: 600;
     transform: translateY(-0.2em);
   }
 
@@ -238,28 +238,9 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
     border: 0;
   }
 
-  .editorial-phase-scroll__layout::before,
-  .editorial-phase-scroll__layout::after {
-    position: absolute;
-    z-index: 1;
-    inset-inline: 0;
-    height: 1px;
-    background: #111;
-    content: "";
-    pointer-events: none;
-  }
-
-  .editorial-phase-scroll__layout::before {
-    top: 1rem;
-  }
-
-  .editorial-phase-scroll__layout::after {
-    bottom: 1rem;
-  }
-
   .editorial-phase-scroll__image {
     align-self: stretch;
-    padding: 1.25rem 0;
+    padding: 0;
   }
 
   .editorial-phase-scroll__image :global(> div) {
@@ -271,7 +252,9 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 1.25rem 0;
+    padding: 0;
+    border-top: 1px solid #111;
+    border-bottom: 1px solid #111;
   }
 
   .editorial-phase-scroll__track {
@@ -305,18 +288,15 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
     display: block;
     margin: 1.5rem 0 clamp(2rem, 4vw, 3rem);
     font-size: clamp(2.5rem, 5vw, 4.5rem);
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.1;
-  }
-
-  .editorial-phase-scroll__number::after {
-    content: ".";
   }
 
   .editorial-phase-scroll__card h3 {
     margin: 0 0 1rem;
     font-size: clamp(1.2rem, 1.6vw, 1.6rem);
-    font-weight: 700;
+    font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
+    font-weight: 600;
     line-height: 1.15;
   }
 
@@ -340,13 +320,6 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
       flex-basis: calc(50% - 1.5rem);
     }
 
-    .editorial-phase-scroll__layout::before {
-      top: 1.25rem;
-    }
-
-    .editorial-phase-scroll__layout::after {
-      bottom: 1.25rem;
-    }
   }
 
   @media (max-width: 767px) {
@@ -366,7 +339,7 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
 
     .editorial-phase-scroll__carousel {
       padding-top: 0.5rem;
-      padding-bottom: 0.75rem;
+      padding-bottom: 0;
     }
 
     .editorial-phase-scroll__track {

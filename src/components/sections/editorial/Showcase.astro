@@ -132,6 +132,11 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
           currentIndex: 0,
           pendingIndex: null,
           loopOffset: 0,
+          syncFocus() {
+            const slides = Array.from(this.$refs.track.querySelectorAll("[data-project-slide]"));
+            slides.forEach((slide) => slide.removeAttribute("data-focused"));
+            if (this.visibleProjectCount === 2) slides[this.currentIndex + 1]?.setAttribute("data-focused", "true");
+          },
           autoplayTimer: null,
           startAutoplay() {
             if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || this.autoplayTimer) return;
@@ -153,16 +158,20 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
             const slides = Array.from(track.querySelectorAll("[data-project-slide]:not([data-project-clone])"));
             const index = slides.findIndex((slide) => slide.getBoundingClientRect().right > track.getBoundingClientRect().left + 1);
             if (index >= 0 && this.pendingIndex === null) this.currentIndex = index;
+            this.syncFocus();
             this.canGoBack = slides.length > this.visibleProjectCount;
             this.canGoForward = slides.length > this.visibleProjectCount;
           },
           finishScroll() {
             if (this.loopOffset && this.$refs.track.scrollLeft >= this.loopOffset - 1) {
+              this.$refs.track.dataset.wrapping = "true";
               this.$refs.track.scrollTo({ left: this.$refs.track.scrollLeft - this.loopOffset, behavior: "auto" });
+              requestAnimationFrame(() => { delete this.$refs.track.dataset.wrapping; });
             }
             this.loopOffset = 0;
             this.pendingIndex = null;
             this.updateScrollState();
+            this.syncFocus();
           },
           move(direction) {
             const track = this.$refs.track;
@@ -174,10 +183,13 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
               const clone = track.querySelector("[data-project-clone]");
               if (!clone) targetIndex = 0;
               else {
-                this.loopOffset = clone.offsetLeft - slides[0].offsetLeft;
-                this.pendingIndex = 0;
+                const smallWidth = this.visibleProjectCount === 2 ? track.clientWidth * 0.417 : slides[0].getBoundingClientRect().width;
+                const gap = this.visibleProjectCount === 2 ? track.clientWidth * 0.0055 : parseFloat(getComputedStyle(track).columnGap) || 0;
+                this.loopOffset = (slides.length - 1) * (smallWidth + gap);
+                this.pendingIndex = maxIndex + 1;
+                this.currentIndex = maxIndex + 1;
+                this.syncFocus();
                 track.scrollTo({ left: this.loopOffset, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-                this.currentIndex = 0;
                 return;
               }
             }
@@ -185,7 +197,10 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
             if (targetIndex === this.currentIndex) return;
             this.currentIndex = targetIndex;
             this.pendingIndex = targetIndex;
-            track.scrollTo({ left: slides[targetIndex].offsetLeft - slides[0].offsetLeft, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+            this.syncFocus();
+            const smallWidth = this.visibleProjectCount === 2 ? track.clientWidth * 0.417 : slides[0].getBoundingClientRect().width;
+            const gap = this.visibleProjectCount === 2 ? track.clientWidth * 0.0055 : parseFloat(getComputedStyle(track).columnGap) || 0;
+            track.scrollTo({ left: targetIndex * (smallWidth + gap), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
           },
         }`}
         x-init="updateScrollState(); startAutoplay()"
@@ -246,7 +261,7 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
               </div>
             </a>
           ))}
-          {projectSlides.length > visibleProjectCount && (
+          {projectSlides.length > visibleProjectCount && visibleProjectCount !== 2 && (
             <div class="showcase-project-carousel__slide" data-project-slide data-project-clone aria-hidden="true" inert>
               <div class="showcase-project-carousel__media">
                 {projectSlides[0].mediaId ? (
@@ -255,6 +270,11 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
               </div>
             </div>
           )}
+          {visibleProjectCount === 2 && projectSlides.length > 1 && projectSlides.slice(0, 2).map((slide) => (
+            <div class="showcase-project-carousel__slide" data-project-slide data-project-clone aria-hidden="true" inert>
+              <div class="showcase-project-carousel__media">{slide.mediaId ? <R2Picture id={slide.mediaId} alt="" class="w-full h-full object-cover" mediaSlot="full" sizes="100vw" /> : <div class="showcase-project-carousel__placeholder" aria-hidden="true">{placeholderLabel ?? slide.title}</div>}</div>
+            </div>
+          ))}
         </div>
         {projectSlides.length > visibleProjectCount && (
           <CarouselControls class="showcase-project-carousel__controls" previousLabel={previousSlideLabel} nextLabel={nextSlideLabel} previousDisabled="!canGoBack" nextDisabled="!canGoForward" previousClick="move(-1)" nextClick="move(1)" />
@@ -367,6 +387,13 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
     scroll-snap-stop: always;
   }
 
+  @media (min-width: 768px) {
+    .showcase-project-carousel[data-visible-items="2"] .showcase-project-carousel__track { gap: clamp(0.375rem, 0.55vw, 0.625rem); scroll-snap-type: none; }
+    .showcase-project-carousel[data-visible-items="2"] .showcase-project-carousel__slide { flex: 0 0 calc(42vw - 0.3vw); height: clamp(18rem, 39.35vw, 44rem); aspect-ratio: auto; transition: flex-basis var(--duration-carousel, 650ms) var(--site-ease); }
+    .showcase-project-carousel[data-visible-items="2"] .showcase-project-carousel__slide[data-focused="true"] { flex-basis: calc(58vw - 0.3vw); }
+    .showcase-project-carousel__track[data-wrapping="true"] .showcase-project-carousel__slide { transition: none !important; }
+  }
+
   .showcase-project-carousel__slide::before {
     position: absolute;
     z-index: 1;
@@ -466,7 +493,7 @@ const nextSlideLabel = carouselTranslations?.accessibility.nextSlide ?? "Next sl
     gap: 0.4em;
     font-family: var(--font-jozsika, "Jozsika", serif);
     font-size: clamp(1rem, 1.35vw, 1.25rem);
-    font-weight: 500;
+    font-weight: 300;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     white-space: nowrap;

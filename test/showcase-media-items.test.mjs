@@ -21,6 +21,9 @@ test("project showcases cap content and use responsive multi-card scroll snappin
 	assert.match(showcase, /data-project-carousel/);
 	assert.match(showcase, /data-visible-items=\{visibleProjectCount\}/);
 	assert.match(showcase, /scroll-snap-type:\s*x mandatory/);
+	assert.match(showcase, /data-visible-items="2"\] \.showcase-project-carousel__track \{[^}]*scroll-snap-type:\s*none/s);
+	assert.match(showcase, /data-focused="true"/);
+	assert.match(showcase, /targetIndex \* \(smallWidth \+ gap\)/);
 	assert.match(showcase, /scroll-snap-stop:\s*always/);
 	assert.match(showcase, /slide\.description/);
 	assert.match(showcase, /<h3[^>]*>\{slide\.title\}<\/h3>/);
