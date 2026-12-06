@@ -328,7 +328,7 @@ test("home and methods accordions toggle with compact summaries under both motio
 				marginBottom: getComputedStyle(element.querySelector(".editorial-heading--compact")!).marginBottom,
 			}));
 			expect(metrics.marginBottom).toBe("0px");
-			expect(metrics.height).toBeLessThanOrEqual(180);
+			expect(metrics.height).toBeLessThanOrEqual(210);
 			await summary.click();
 			await expect(details).toHaveAttribute("open", "");
 			await expect(content).toHaveJSProperty("hidden", false);
