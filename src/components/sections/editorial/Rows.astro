@@ -180,7 +180,7 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
   .editorial-inquiry-flows article:nth-child(-n + 3) h2,
   .editorial-inquiry-flows article:nth-child(-n + 3) h3 {
     font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
-    font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+    font-size: var(--type-h3);
     font-weight: 600;
     line-height: 1.1;
     text-transform: none;
@@ -194,6 +194,10 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
     justify-content: space-between;
     white-space: nowrap;
     text-decoration: none;
+  }
+
+  @media (max-width: 47.999rem) {
+    .editorial-inquiry-flows article:nth-child(-n + 3) a { white-space: normal; }
   }
 
   .editorial-inquiry-flows article:nth-child(-n + 3) a span {
@@ -218,8 +222,8 @@ const stripTrailingArrow = (text?: string) => text?.replace(/\s*↗[\uFE0E\uFE0F
 
   .editorial-inquiry-flows article:last-child h2,
   .editorial-inquiry-flows article:last-child h3 {
-    font-size: clamp(1rem, 1.25vw, 1.1875rem);
-    font-weight: 400;
+    font-size: clamp(1.125rem, 1.65vw, 1.5rem);
+    font-weight: 300;
     line-height: 1.2;
     text-transform: none;
   }
