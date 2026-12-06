@@ -37,7 +37,7 @@ const items = itemList ?? [];
       {items.map((item, index) => (
         <details class="border-b border-[#111] group" open={item.open}>
           <summary class:list={["editorial-accordion__summary grid grid-cols-[auto_1fr_1.5rem] items-baseline gap-x-2 py-[var(--accordion-item-pad)] cursor-pointer list-none [&::-webkit-details-marker]:hidden", { "editorial-accordion__summary--stacked": layout === "stacked-summary" }]}>
-            <span data-tina-field={tinaField(tinaData.items[index], 'number')} class="editorial-accordion__number">{item.number?.trim() ? item.number.trim().replace(/\.$/, "") : ""}</span>
+            <span data-tina-field={tinaField(tinaData.items[index], 'number')} class="editorial-accordion__number">{item.number?.trim() ? (layout === "stacked-summary" ? item.number.trim().replace(/\.$/, "") : item.number.trim().replace(/\.?$/, ".")) : ""}</span>
             <span data-tina-field={tinaField(tinaData.items[index], 'title')} class="editorial-accordion__title editorial-heading--compact mb-0">{item.title}</span>
             <span class="editorial-toggle" aria-hidden="true"></span>
             {layout === "stacked-summary" && item.summary && <span class="editorial-accordion__summary-copy" data-tina-field={tinaField(tinaData.items[index], 'summary')}>{item.summary}</span>}
@@ -163,7 +163,7 @@ const items = itemList ?? [];
   .editorial-accordion__title { text-transform: uppercase; }
   .editorial-accordion__summary--stacked { grid-template-columns: minmax(0, 1fr) 1.5rem; align-items: start; row-gap: 0.15rem; }
   .editorial-accordion__summary--stacked .editorial-accordion__number, .editorial-accordion__summary--stacked .editorial-accordion__title, .editorial-accordion__summary--stacked .editorial-accordion__summary-copy { grid-column: 1 / -1; }
-  .editorial-accordion__summary--stacked .editorial-accordion__summary-copy { font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif); font-size: var(--type-body-compact); font-weight: 400; line-height: 1.45; text-transform: none; }
+  .editorial-accordion__summary--stacked .editorial-accordion__summary-copy { grid-column: 1; grid-row: 3; margin-top: 0.5rem; padding-right: 1rem; font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif); font-size: var(--type-body-compact); font-weight: 400; line-height: 1.45; text-transform: none; }
   .editorial-accordion__summary--stacked .editorial-toggle { grid-column: 2; grid-row: 3; align-self: end; justify-self: end; }
   .editorial-accordion__detail-text { font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif); font-size: var(--type-body-compact); line-height: 1.45; }
   .editorial-accordion__detail-text :global(p) { margin: 0; }
