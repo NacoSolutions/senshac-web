@@ -194,6 +194,24 @@ const isPairedStudioMedia = (block: any) => block === missionSketch || block ===
         margin-inline: auto;
       }
     }
+    .studio-page [data-block-template="text"][data-studio-role="proposition"] .editorial-copy-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      width: 100%;
+      max-width: 52rem;
+      margin-inline: auto;
+      text-align: center;
+    }
+
+    .studio-page [data-block-template="text"][data-studio-role="proposition"] .editorial-heading,
+    .studio-page [data-block-template="text"][data-studio-role="proposition"] .editorial-body {
+      max-width: 52rem;
+      margin-inline: auto;
+      text-align: center;
+    }
+
 
     @media (min-width: 768px) {
       .studio-page [data-block-template="statement"] .studio-mission-detail .editorial-shell {
@@ -315,21 +333,6 @@ const isPairedStudioMedia = (block: any) => block === missionSketch || block ===
         justify-self: start;
       }
 
-      .studio-page [data-block-template="text"][data-studio-role="proposition"] .editorial-copy-content {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 1.5rem;
-        width: 100%;
-      }
-
-      .studio-page [data-block-template="text"][data-studio-role="proposition"] .editorial-copy-content,
-      .studio-page [data-block-template="text"][data-studio-role="proposition"] .editorial-heading,
-      .studio-page [data-block-template="text"][data-studio-role="proposition"] .editorial-body {
-        max-width: 52rem;
-        margin-inline: auto;
-        text-align: center;
-      }
 
       .studio-page [data-block-template="text"][data-studio-role="proposition"] .editorial-shell {
         display: flex;
@@ -351,9 +354,9 @@ const isPairedStudioMedia = (block: any) => block === missionSketch || block ===
         gap: 1.25rem;
       }
 
-      .studio-page [data-block-template="text"][data-studio-role="project-cta"] .editorial-heading,
-      .studio-page [data-block-template="text"][data-studio-role="project-cta"] .editorial-body {
-        grid-column: 6 / 13;
+      .studio-page [data-block-template="text"][data-studio-role="project-cta"] .editorial-copy-content .editorial-heading,
+      .studio-page [data-block-template="text"][data-studio-role="project-cta"] .editorial-copy-content .editorial-body {
+        grid-column: auto;
       }
 
       .studio-page [data-block-template="callout"] .editorial-section {
