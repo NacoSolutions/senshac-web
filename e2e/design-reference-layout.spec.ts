@@ -240,6 +240,35 @@ test("Studio founder caption sits immediately below the portrait on desktop and 
 	}
 });
 
+test("Studio structural roles preserve centered and right-column layouts across locales and viewports", async ({ page }) => {
+	for (const locale of ["es", "ca", "en"]) {
+		for (const width of [390, 820, 1440]) {
+			await page.setViewportSize({ width, height: 900 });
+			await page.goto(`/${locale}/studio`);
+			const proposition = page.locator('.studio-page [data-studio-role="proposition"]');
+			const heading = proposition.locator(".editorial-heading");
+			const body = proposition.locator(".editorial-body");
+			const [headingBox, bodyBox, shellBox] = await Promise.all([heading.boundingBox(), body.boundingBox(), proposition.locator(".editorial-shell").boundingBox()]);
+			if (!headingBox || !bodyBox || !shellBox) throw new Error(`${locale} proposition bounds unavailable`);
+			expect(Math.abs(headingBox.x + headingBox.width / 2 - (shellBox.x + shellBox.width / 2))).toBeLessThan(4);
+			expect(Math.abs(bodyBox.x + bodyBox.width / 2 - (shellBox.x + shellBox.width / 2))).toBeLessThan(4);
+			if (width >= 768) {
+				const trajectory = page.locator('.studio-page [data-studio-role="trajectory"]');
+				const imageBox = await trajectory.locator("img").first().boundingBox();
+				const trajectoryHeading = await trajectory.locator(".editorial-heading").boundingBox();
+				const awards = page.locator('.studio-page [data-block-template="list"]');
+				const awardsHeading = await awards.locator(".editorial-heading").boundingBox();
+				const awardsRows = await awards.locator(".editorial-shell > :is(.border-t, .border-t-0)").boundingBox();
+				const cta = page.locator('.studio-page [data-studio-role="project-cta"]');
+				const ctaHeading = await cta.locator(".editorial-heading").boundingBox();
+				const ctaBody = await cta.locator(".editorial-body").boundingBox();
+				if (!imageBox || !trajectoryHeading || !awardsHeading || !awardsRows || !ctaHeading || !ctaBody) throw new Error(`${locale} studio columns unavailable`);
+				expect(imageBox.x + imageBox.width).toBeLessThanOrEqual(trajectoryHeading.x);
+				for (const box of [awardsHeading, awardsRows, ctaHeading, ctaBody]) expect(Math.abs(box.x - trajectoryHeading.x)).toBeLessThanOrEqual(4);
+			}
+		}
+	}
+});
 test("Studio proposition is centered and project CTA copy shares the right column", async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.goto("/es/studio");

@@ -30,6 +30,10 @@ const studioBlocks = blocks ?? [];
 const missionSketch = studioBlocks.find((block) => block._template === "media" && block.mediaId?.includes("monochrome-shop-interior-sketch"));
 const trajectoryMedia = studioBlocks.find((block) => block._template === "media" && block.mediaId?.includes("crushed-rock"));
 const trajectoryBlock = trajectoryMedia && studioBlocks[studioBlocks.indexOf(trajectoryMedia) - 1];
+const listBlock = studioBlocks.find((block) => block._template === "list");
+const propositionBlock = listBlock && studioBlocks[studioBlocks.indexOf(listBlock) + 1];
+const calloutIdx = studioBlocks.findIndex((block) => block._template === "callout");
+const projectCtaBlock = calloutIdx > 0 ? studioBlocks[calloutIdx - 1] : undefined;
 const isPairedStudioMedia = (block: any) => block === missionSketch || block === trajectoryMedia;
 ---
 
@@ -40,7 +44,7 @@ const isPairedStudioMedia = (block: any) => block === missionSketch || block ===
         {studioBlocks.map((block: any, index: number) => {
           if (isPairedStudioMedia(block)) return null;
           const companionMedia = block._template === "statement" ? missionSketch : block === trajectoryBlock ? trajectoryMedia : undefined;
-          return <BlocksRenderer block={block} index={index} parentData={page.data} companionMedia={companionMedia} />;
+          return <BlocksRenderer block={block} index={index} parentData={page.data} companionMedia={companionMedia} studioRole={block === trajectoryBlock ? "trajectory" : block === propositionBlock ? "proposition" : block === projectCtaBlock ? "project-cta" : undefined} />;
         })}
       </div>
     </main>
@@ -191,7 +195,7 @@ const isPairedStudioMedia = (block: any) => block === missionSketch || block ===
       }
     }
 
-    @media (min-width: 1024px) {
+    @media (min-width: 768px) {
       .studio-page [data-block-template="statement"] .studio-mission-detail .editorial-shell {
         display: grid;
         grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -252,12 +256,27 @@ const isPairedStudioMedia = (block: any) => block === missionSketch || block ===
         align-items: start;
       }
 
-      .studio-page [data-block-template="text"] .editorial-heading,
-      .studio-page [data-block-template="list"] .editorial-heading {
+      .studio-page [data-block-template="text"] .editorial-heading {
         grid-column: 1 / 5;
         margin-bottom: 0;
       }
 
+      .studio-page [data-block-template="list"] .editorial-heading {
+        grid-column: 6 / 13;
+        margin-bottom: 0.25rem;
+        font-size: var(--type-body-compact);
+        font-weight: 400;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+
+      .studio-page [data-block-template="list"] .editorial-section {
+        padding-top: 0;
+      }
+
+      .studio-page [data-block-template="list"] .editorial-shell > :is(.border-t, .border-t-0) {
+        grid-column: 6 / 13;
+      }
       .studio-page [data-block-template="text"] .editorial-body,
       .studio-page [data-block-template="list"] .editorial-shell > :is(.border-t, .border-t-0) {
         grid-column: 6 / 13;
@@ -296,6 +315,22 @@ const isPairedStudioMedia = (block: any) => block === missionSketch || block ===
         justify-self: start;
       }
 
+      .studio-page [data-block-template="text"][data-studio-role="proposition"] .editorial-copy-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.5rem;
+        width: 100%;
+      }
+
+      .studio-page [data-block-template="text"][data-studio-role="proposition"] .editorial-copy-content,
+      .studio-page [data-block-template="text"][data-studio-role="proposition"] .editorial-heading,
+      .studio-page [data-block-template="text"][data-studio-role="proposition"] .editorial-body {
+        max-width: 52rem;
+        margin-inline: auto;
+        text-align: center;
+      }
+
       .studio-page [data-block-template="text"][data-studio-role="proposition"] .editorial-shell {
         display: flex;
         flex-direction: column;
@@ -310,9 +345,19 @@ const isPairedStudioMedia = (block: any) => block === missionSketch || block ===
         text-align: center;
       }
 
+      .studio-page [data-block-template="text"][data-studio-role="project-cta"] .editorial-copy-content {
+        display: grid;
+        grid-column: 6 / 13;
+        gap: 1.25rem;
+      }
+
       .studio-page [data-block-template="text"][data-studio-role="project-cta"] .editorial-heading,
       .studio-page [data-block-template="text"][data-studio-role="project-cta"] .editorial-body {
         grid-column: 6 / 13;
+      }
+
+      .studio-page [data-block-template="callout"] .editorial-section {
+        padding-top: 0;
       }
     }
   </style>
