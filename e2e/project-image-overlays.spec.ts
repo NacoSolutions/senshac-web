@@ -166,7 +166,7 @@ test("Calma gallery responds to touch swipes and respects reduced motion", async
 	await context.close();
 });
 
-test("works index mini galleries keep paired controls below media with Showcase state cues", async ({ page }) => {
+test("works index mini galleries overlay paired controls inside full-height media aligned with row siblings", async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.goto("/es/works/");
 	const gallery = page.locator("[data-works-mini-carousel]").first();

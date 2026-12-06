@@ -25,7 +25,8 @@ test("works page models full and split blocks with mini-carousel, video slot, he
 	assert.match(works, /data-carousel-next/);
 	assert.match(works, /data-carousel-prev[\s\S]*?disabled/);
 	assert.match(works, /current === total - 1/);
-	assert.match(works, /grid-template-rows: minmax\(0, 1fr\) auto/);
+	assert.match(works, /\.works-index__carousel-slides\s*\{[^}]*height: 100%/s);
+	assert.match(works, /\.works-index__carousel-controls\s*\{[^}]*position: absolute/);
 	assert.match(works, /width: 2\.75rem/);
 	assert.doesNotMatch(works, /data-carousel-dot|carousel-dots/);
 	assert.match(works, /<script is:inline data-astro-rerun>/);
