@@ -390,6 +390,32 @@ const copy = content[lang];
 
 					<!-- Right Rail (cols 6-12): Frosted-glass Cards -->
 					<div class="editorial-rail-main space-y-6">
+						<section
+							class="rounded-[2rem] bg-white/90 backdrop-blur-md p-4 sm:p-6 text-black shadow-sm space-y-4"
+							aria-labelledby="consultation-calendar-heading"
+						>
+							<h2
+								id="consultation-calendar-heading"
+								class="m-0 px-2 pt-1 text-xs font-semibold tracking-[0.08em] uppercase text-neutral-600"
+							>
+								{copy.calendarHeading}
+							</h2>
+							{bookingUrl ? (
+								<div class="overflow-hidden rounded-[1.25rem] border border-black/10 bg-white">
+									<iframe
+										src={bookingUrl}
+										title={copy.calendarTitle}
+										loading="lazy"
+										class="min-h-[680px] w-full border-0"
+									/>
+								</div>
+							) : (
+								<div class="rounded-[1.25rem] border border-black/10 bg-white/70 p-6 text-sm md:text-base leading-relaxed text-neutral-700">
+									{copy.calendarFallback}
+								</div>
+							)}
+						</section>
+
 						<section class="rounded-[2rem] bg-white/85 backdrop-blur-md p-6 sm:p-8 lg:p-10 text-black shadow-sm space-y-8">
 							<div class="space-y-4">
 								<h2 class="m-0 text-xs font-semibold tracking-[0.08em] uppercase text-neutral-600">
@@ -419,33 +445,6 @@ const copy = content[lang];
 								</ul>
 							</div>
 						</section>
-
-						<section
-							class="rounded-[2rem] bg-white/90 backdrop-blur-md p-4 sm:p-6 text-black shadow-sm space-y-4"
-							aria-labelledby="consultation-calendar-heading"
-						>
-							<h2
-								id="consultation-calendar-heading"
-								class="m-0 px-2 pt-1 text-xs font-semibold tracking-[0.08em] uppercase text-neutral-600"
-							>
-								{copy.calendarHeading}
-							</h2>
-							{bookingUrl ? (
-								<div class="overflow-hidden rounded-[1.25rem] border border-black/10 bg-white">
-									<iframe
-										src={bookingUrl}
-										title={copy.calendarTitle}
-										loading="lazy"
-										class="min-h-[680px] w-full border-0"
-									/>
-								</div>
-							) : (
-								<div class="rounded-[1.25rem] border border-black/10 bg-white/70 p-6 text-sm md:text-base leading-relaxed text-neutral-700">
-									{copy.calendarFallback}
-								</div>
-							)}
-						</section>
-
 						<section
 							class="rounded-[2rem] bg-white/85 backdrop-blur-md p-6 sm:p-8 lg:p-10 text-black shadow-sm space-y-6"
 							aria-labelledby="consultation-form-heading"
