@@ -32,7 +32,23 @@ test.beforeEach(async ({ page }) => {
 		route.fulfill({ json: instagramPosts }),
 	);
 });
-
+test("works index hides secondary cards only on mobile", async ({ page }) => {
+	for (const locale of ["es", "en"]) {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto(`/${locale}/works/`);
+		const secondary = page.locator('[data-works-block="split-small"]');
+		await expect(secondary).toHaveCount(4);
+		for (const card of await secondary.all()) await expect(card).toBeHidden();
+		const main = page.locator('[data-works-block="full"], [data-works-block="split-hero"]');
+		await expect(main).toHaveCount(6);
+		for (const card of await main.all()) await expect(card).toBeVisible();
+	}
+	await page.setViewportSize({ width: 820, height: 900 });
+	await page.goto("/es/works/");
+	for (const card of await page.locator('[data-works-block="split-small"]').all()) await expect(card).toBeVisible();
+	await page.setViewportSize({ width: 1440, height: 900 });
+	for (const card of await page.locator('[data-works-block="split-small"]').all()) await expect(card).toBeVisible();
+});
 test("works index descriptions and titles stay within cards at desktop and mobile widths", async ({ page }) => {
 	for (const width of [1440, 390]) {
 		await page.setViewportSize({ width, height: 900 });
@@ -189,6 +205,7 @@ test("works index mini galleries overlay paired controls inside full-height medi
 			mediaFillsCard: Math.abs(media.top - card.top) <= 1 && Math.abs(media.bottom - card.bottom) <= 1,
 			controlsInsideBottom: previous.top >= media.top && previous.bottom <= media.bottom - 8 && next.bottom <= media.bottom - 8,
 			previousWidth: previous.width, previousHeight: previous.height,
+			previousMinWidth: getComputedStyle(root.querySelector("[data-carousel-prev]")!).minWidth,
 			nextWidth: next.width, nextHeight: next.height,
 			controlsZ: Number(controlStyle.zIndex), scrimZ: Number(scrimStyle.zIndex), overlayZ: Number(overlayStyle.zIndex),
 			cardBackground: getComputedStyle(root.closest(".works-index__card")!).backgroundColor,
@@ -197,7 +214,7 @@ test("works index mini galleries overlay paired controls inside full-height medi
 	});
 	expect(mediaAlignment.mediaFillsCard).toBe(true);
 	expect(mediaAlignment.controlsInsideBottom).toBe(true);
-	expect(mediaAlignment).toMatchObject({ previousWidth: 44, previousHeight: 44, nextWidth: 44, nextHeight: 44, controlsZ: 4, scrimZ: 2, overlayZ: 3, cardBackground: "rgb(222, 222, 222)" });
+	expect(mediaAlignment).toMatchObject({ previousMinWidth: "2.75rem", previousHeight: 44, nextHeight: 44, controlsZ: 4, scrimZ: 2, overlayZ: 3, cardBackground: "rgb(222, 222, 222)" });
 	for (const [carouselId, heroId] of [["doley-desk", "doley-salon"], ["la-trobada-carta", "la-trobada-bar"]]) {
 		const aligned = await page.locator(`[data-works-card="${carouselId}"]`).evaluate((card, siblingId) => {
 			const slides = card.querySelector(".works-index__carousel-slides")!.getBoundingClientRect();
@@ -258,7 +275,7 @@ test("works index mini galleries overlay paired controls inside full-height medi
 		expect(overlaps).toBe(true);
 	};
 	await assertNoOverlayOverlap();
-	await page.setViewportSize({ width: 390, height: 844 });
+	await page.setViewportSize({ width: 820, height: 900 });
 	await assertNoOverlayOverlap();
 	await next.click();
 	await expect(previous).toBeEnabled();
