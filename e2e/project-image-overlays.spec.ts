@@ -175,19 +175,46 @@ test("works index mini galleries overlay paired controls inside full-height medi
 	await expect(gallery).toHaveAttribute("aria-roledescription", "carousel");
 	await expect(previous).toBeDisabled();
 	await expect(next).toBeEnabled();
-	const controlsBelowMedia = await gallery.evaluate((root) => {
+	const mediaAlignment = await gallery.evaluate((root) => {
 		const media = root.querySelector(".works-index__carousel-slides")!.getBoundingClientRect();
+		const card = root.closest(".works-index__card")!.getBoundingClientRect();
+		const controls = root.querySelector(".works-index__carousel-controls")!.getBoundingClientRect();
 		const previous = root.querySelector("[data-carousel-prev]")!.getBoundingClientRect();
 		const next = root.querySelector("[data-carousel-next]")!.getBoundingClientRect();
-		return previous.top >= media.bottom && next.top >= media.bottom;
+		const controlStyle = getComputedStyle(root.querySelector(".works-index__carousel-controls")!);
+		const mediaStyle = getComputedStyle(root.querySelector(".works-index__carousel-slides")!);
+		const scrimStyle = getComputedStyle(root.querySelector(".works-index__carousel-slides")!, "::before");
+		const overlayStyle = getComputedStyle(root.querySelector(".works-index__overlay")!);
+		return {
+			mediaFillsCard: Math.abs(media.top - card.top) <= 1 && Math.abs(media.bottom - card.bottom) <= 1,
+			controlsInsideBottom: previous.top >= media.top && previous.bottom <= media.bottom - 8 && next.bottom <= media.bottom - 8,
+			previousWidth: previous.width, previousHeight: previous.height,
+			nextWidth: next.width, nextHeight: next.height,
+			controlsZ: Number(controlStyle.zIndex), scrimZ: Number(scrimStyle.zIndex), overlayZ: Number(overlayStyle.zIndex),
+			cardBackground: getComputedStyle(root.closest(".works-index__card")!).backgroundColor,
+			mediaBackground: mediaStyle.backgroundColor,
+		};
 	});
-	expect(controlsBelowMedia).toBe(true);
+	expect(mediaAlignment.mediaFillsCard).toBe(true);
+	expect(mediaAlignment.controlsInsideBottom).toBe(true);
+	expect(mediaAlignment).toMatchObject({ previousWidth: 44, previousHeight: 44, nextWidth: 44, nextHeight: 44, controlsZ: 4, scrimZ: 2, overlayZ: 3, cardBackground: "rgb(222, 222, 222)" });
+	for (const [carouselId, heroId] of [["doley-desk", "doley-salon"], ["la-trobada-carta", "la-trobada-bar"]]) {
+		const aligned = await page.locator(`[data-works-card="${carouselId}"]`).evaluate((card, siblingId) => {
+			const slides = card.querySelector(".works-index__carousel-slides")!.getBoundingClientRect();
+			const sibling = document.querySelector(`[data-works-card="${siblingId}"] .works-index__surface`)!.getBoundingClientRect();
+			return Math.abs(slides.top - sibling.top) <= 1 && Math.abs(slides.bottom - sibling.bottom) <= 1;
+		}, heroId);
+		expect(aligned, `${carouselId} aligns with ${heroId}`).toBe(true);
+	}
 	await expect(previous).toHaveCSS("width", "44px");
+	await expect(previous).toHaveCSS("height", "44px");
 	await expect(next).toHaveCSS("width", "44px");
+	await expect(next).toHaveCSS("height", "44px");
 	await expect(previous.locator("span")).toHaveClass(/i-lucide-arrow-left/);
 	await expect(next.locator("span")).toHaveClass(/i-lucide-arrow-right/);
 	await expect(previous).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-	await expect(previous).toHaveCSS("color", "rgb(156, 163, 175)");
+	await expect(previous).toHaveCSS("color", "rgba(255, 255, 255, 0.5)");
+	await expect(next).toHaveCSS("color", "rgb(255, 255, 255)");
 	const frame = gallery.locator(".works-index__carousel-slides");
 	await frame.hover();
 	await expect.poll(() => frame.evaluate((element) => getComputedStyle(element, "::before").opacity)).toBe("1");
@@ -203,20 +230,36 @@ test("works index mini galleries overlay paired controls inside full-height medi
 			scrimOpacity: getComputedStyle(frame, "::before").opacity,
 			activeZ: Number(getComputedStyle(active).zIndex),
 			scrimZ: Number(getComputedStyle(frame, "::before").zIndex),
+			controlsZ: Number(getComputedStyle(root.querySelector(".works-index__carousel-controls")!).zIndex),
+			overlayZ: Number(getComputedStyle(root.querySelector(".works-index__overlay")!).zIndex),
 			controlBackground: getComputedStyle(control).backgroundColor,
 			controlOpacity: getComputedStyle(control).opacity,
 		};
 	});
 	expect(scrimStack).toEqual({
-		cardBackground: "rgba(0, 0, 0, 0)",
+		cardBackground: "rgb(222, 222, 222)",
 		frameBackground: "rgb(222, 222, 222)",
 		scrim: "rgba(0, 0, 0, 0.58)",
 		scrimOpacity: "1",
 		activeZ: 1,
 		scrimZ: 2,
+		controlsZ: 4,
+		overlayZ: 3,
 		controlBackground: "rgba(0, 0, 0, 0)",
 		controlOpacity: "1",
 	});
+	const assertNoOverlayOverlap = async () => {
+		await frame.hover();
+		const overlaps = await gallery.evaluate((root) => {
+			const controls = root.querySelector(".works-index__carousel-controls")!.getBoundingClientRect();
+			const bar = root.querySelector(".works-index__overlay-bar")!.getBoundingClientRect();
+			return controls.top > bar.bottom + 16;
+		});
+		expect(overlaps).toBe(true);
+	};
+	await assertNoOverlayOverlap();
+	await page.setViewportSize({ width: 390, height: 844 });
+	await assertNoOverlayOverlap();
 	await next.click();
 	await expect(previous).toBeEnabled();
 	await expect(gallery.locator('[data-carousel-slide="1"]')).toHaveAttribute("aria-hidden", "false");
